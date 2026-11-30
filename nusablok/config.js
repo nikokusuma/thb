@@ -3,6 +3,6 @@
    JANGAN pernah menaruh kunci "secret" atau "service_role" di sini.
    Kosongkan kedua nilai untuk mode coba (data hanya di perangkat). */
 window.NB_CONFIG = {
-  SUPABASE_URL: 'https://mosyezvttrfmsowookoy.supabase.co',
-  SUPABASE_ANON_KEY: 'sb_publishable__Xu41kEy4A5xrdewq7DbsA_Ck2JTw6R'
+  SUPABASE_URL: 'https://lrhagtxqswcwnpdorbuk.supabase.co',
+  SUPABASE_ANON_KEY: 'sb_publishable_O4xp8AHLKTgwcorGihycLA_dbb8LK6a'
 };
