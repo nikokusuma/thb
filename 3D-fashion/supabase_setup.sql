@@ -1,0 +1,2 @@
+-- 3D Fashion v1.1.0 — tabel & fungsi simpan progres (sudah dijalankan di project thb)
+-- Lihat migrasi "fashion_3d_pemain": tabel public.fashion_pemain (RLS aktif), fungsi fashion_login & fashion_simpan.
