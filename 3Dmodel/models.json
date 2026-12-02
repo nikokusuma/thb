@@ -391,6 +391,15 @@
    "glb": "models/tanaman/pohon_pisang.glb",
    "pratinjau": "models/tanaman/pohon_pisang.jpg",
    "versi": "1.5.1"
+  },
+  {
+   "id": "ayunan",
+   "nama": "Ayunan",
+   "kategori": "benda",
+   "grup": "Model harian",
+   "glb": "models/benda/ayunan.glb",
+   "pratinjau": "models/benda/ayunan.jpg",
+   "versi": "1.5.1"
   }
  ]
 }
