@@ -1,0 +1,746 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Belajar 3D</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE: ramah dan jelas, seperti alat peraga di meja guru
+   IDEA: meja peraga - model 3D di atas papan, kartu keterangan di sampingnya
+   PICTURE: panggung 3D besar yang langsung bisa diputar, dibuka, dan dianimasikan
+   COLOUR and TYPE: kobalt sebagai bidang utama; jingga Matematika, hijau IPA, biru langit IPS; Fredoka + Nunito
+   LAYOUT: judul kecil, tab mapel, pilihan model, panggung + panel; ditumpuk di bawah 900px */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0d1424);--ink:light-dark(#14213d,#e8eefc);--mut:light-dark(#5a6785,#9fb0d4);
+--card:light-dark(#f3f6ff,#16213a);--line:light-dark(#d9e1f5,#26345a);--cob:#1f4fd8;--acc:#f59e0b;--mtk:#f59e0b;--ipa:#16a34a;--ips:#0284c7;--stage:light-dark(#e9eefb,#111a30)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Nunito,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:Fredoka,Nunito,sans-serif;line-height:1.05;margin:0;text-wrap:balance}
+.band{padding:clamp(14px,2.4vw,28px) max(4vw,14px)}
+.wrap{max-width:1240px;margin:0 auto}
+.top{background:var(--cob);color:#fff;padding-bottom:0}
+.top .wrap{display:flex;flex-wrap:wrap;align-items:flex-end;gap:10px 22px}
+.top h1{font-size:clamp(32px,4.4vw,46px);font-weight:700}
+.top p{margin:0 0 4px;max-width:60ch;color:#dbe5ff}
+.ver{font-size:13px;font-weight:800;background:#fff;color:var(--cob);border-radius:99px;padding:2px 10px;align-self:center}
+nav.mapel{display:flex;gap:8px;margin-top:14px;flex-wrap:wrap}
+nav.mapel button{font:600 18px Fredoka,sans-serif;border:0;border-radius:14px 14px 0 0;padding:12px 22px;min-height:48px;cursor:pointer;background:#2f5fe6;color:#dbe5ff}
+nav.mapel button[aria-selected=true]{background:var(--bg);color:var(--ink);box-shadow:inset 0 5px 0 var(--c)}
+nav.mapel button:focus-visible,button:focus-visible,input:focus-visible{outline:3px solid #ffbf3c;outline-offset:2px}
+.models{display:flex;gap:8px;flex-wrap:wrap;margin:0 0 14px}
+.chip{font:700 15px Nunito,sans-serif;min-height:44px;padding:8px 16px;border-radius:99px;border:2px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer}
+.chip[aria-pressed=true]{background:var(--c,var(--cob));border-color:var(--c,var(--cob));color:#fff}
+.grid{display:grid;grid-template-columns:minmax(0,1.65fr) minmax(0,1fr);gap:18px;align-items:start}
+.stagecard{background:var(--card);border:2px solid var(--line);border-radius:18px;overflow:hidden}
+.fig{position:relative;min-height:340px;height:min(62vh,600px);background:var(--stage)}
+.fig>canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:none;display:block}
+.stagecard:fullscreen{border-radius:0;overflow:auto}.stagecard:fullscreen .fig{height:calc(100vh - 190px)}
+.tools{position:absolute;top:10px;right:10px;display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end}
+.tools button{min-width:44px;min-height:44px;border-radius:12px;border:0;background:light-dark(#ffffffe6,#1c2945e6);color:var(--ink);font:700 14px Nunito,sans-serif;padding:0 12px;cursor:pointer;box-shadow:0 2px 6px #0002}
+.tools button[aria-pressed=true]{background:var(--cob);color:#fff}
+.hint{position:absolute;left:12px;bottom:10px;font-size:13px;color:var(--mut);background:light-dark(#ffffffcc,#0d1424cc);padding:3px 10px;border-radius:99px;pointer-events:none}
+#load{position:absolute;inset:0;display:grid;place-items:center;font:600 18px Fredoka,sans-serif;color:var(--mut);background:var(--stage)}
+#load[hidden]{display:none}
+#bubble{position:absolute;max-width:260px;background:light-dark(#fff,#1c2945);color:var(--ink);border:2px solid var(--c,var(--cob));border-radius:12px;padding:8px 12px;font-size:14px;box-shadow:0 6px 18px #0003;pointer-events:none;transform:translate(-50%,calc(-100% - 14px))}
+#bubble b{display:block;font:600 16px Fredoka,sans-serif}
+#bubble[hidden]{display:none}
+.ctrl{padding:14px 16px 16px;display:grid;gap:12px}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.act{font:700 15px Nunito,sans-serif;min-height:44px;padding:8px 14px;border-radius:12px;border:2px solid var(--line);background:var(--bg);color:var(--ink);cursor:pointer}
+.act[aria-pressed=true]{background:var(--c,var(--cob));border-color:var(--c,var(--cob));color:#fff}
+.act.big{background:var(--c,var(--cob));border-color:var(--c,var(--cob));color:#fff}
+.slide{display:grid;grid-template-columns:auto minmax(0,1fr) 4.2em;gap:12px;align-items:center}
+.slide label{font-weight:800;white-space:nowrap}
+.slide output{font:600 18px Fredoka,sans-serif;text-align:right;font-variant-numeric:tabular-nums}
+input[type=range]{width:100%;height:44px;accent-color:var(--c,var(--cob))}
+.spd{margin-left:auto;display:flex;gap:4px;align-items:center;font-size:14px;color:var(--mut)}
+.spd button{min-height:40px;min-width:48px;border-radius:10px;border:2px solid var(--line);background:var(--bg);color:var(--ink);font:700 14px Nunito,sans-serif;cursor:pointer}
+.spd button[aria-pressed=true]{border-color:var(--c,var(--cob));color:var(--c,var(--cob))}
+.panel{display:grid;gap:14px}
+.card{background:var(--card);border:2px solid var(--line);border-radius:18px;padding:16px 18px}
+.badge{display:inline-block;font:800 13px Nunito,sans-serif;color:#fff;background:var(--c,var(--cob));border-radius:99px;padding:2px 10px;margin-bottom:8px}
+.card h2{font-size:clamp(28px,3vw,36px);font-weight:600}
+.card h3{font-size:19px;font-weight:600;margin-bottom:8px}
+.card p{margin:8px 0 0}
+dl.facts{display:grid;grid-template-columns:auto minmax(0,1fr);gap:4px 14px;margin:12px 0 0}
+dl.facts dt{color:var(--mut);font-weight:700}
+dl.facts dd{margin:0;font-weight:800}
+.parts{display:flex;flex-wrap:wrap;gap:6px}
+.parts button{font:700 14px Nunito,sans-serif;min-height:40px;padding:6px 12px;border-radius:99px;border:2px solid var(--line);background:var(--bg);color:var(--ink);cursor:pointer;display:inline-flex;gap:6px;align-items:center}
+.parts button i{width:12px;height:12px;border-radius:50%;display:inline-block;flex:none}
+.parts button[aria-pressed=true]{border-color:var(--c,var(--cob));background:var(--c,var(--cob));color:#fff}
+#partinfo{margin-top:10px;min-height:3em;border-left:5px solid var(--c,var(--cob));padding:4px 0 4px 12px}
+#partinfo b{font-family:Fredoka,sans-serif;font-weight:600;font-size:17px}
+.calc{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:10px;margin-top:10px}
+.calc label{display:grid;gap:4px;font-weight:700;font-size:14px}
+.calc input{font:700 16px Nunito,sans-serif;min-height:44px;border-radius:10px;border:2px solid var(--line);padding:6px 10px;background:var(--bg);color:var(--ink);width:100%}
+.res{display:grid;gap:6px;margin-top:12px}
+.res div{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;background:var(--bg);border-radius:10px;padding:8px 12px}
+.res span{color:var(--mut);font-weight:700}
+.res strong{font:600 20px Fredoka,sans-serif;font-variant-numeric:tabular-nums;white-space:nowrap}
+.rumus{font-size:15px;margin-top:8px;color:var(--mut)}
+.rumus b{color:var(--ink)}
+.note{font-size:13px;color:var(--mut)}
+footer{color:var(--mut);font-size:14px}
+footer a{color:inherit}
+.tag3d{position:absolute;transform:translate(-50%,-50%);font:700 14px Fredoka,Nunito,sans-serif;letter-spacing:.5px;color:#fff;padding:3px 10px;border-radius:99px;pointer-events:none;white-space:nowrap;box-shadow:0 2px 8px #0004}
+#lab-alas{background:#14213d}#lab-tutup{background:#e11d48}
+.tag3d[hidden]{display:none}
+#bubble::after{content:"";position:absolute;left:50%;bottom:-9px;transform:translateX(-50%);border:8px solid transparent;border-top-color:var(--c,var(--cob));border-bottom:0}
+#netui{display:grid;gap:10px}
+#netui[hidden]{display:none}
+.lbl{font-weight:800;margin-right:4px}
+.chip.dot{display:inline-flex;align-items:center;gap:8px}
+.chip.dot i{width:14px;height:14px;border-radius:4px;flex:none;border:1px solid #0003}
+.jenis{display:flex;gap:8px;overflow-x:auto;scroll-snap-type:x mandatory;padding:2px 2px 8px}
+.thumb{flex:none;scroll-snap-align:start;width:112px;min-height:104px;border-radius:12px;border:2px solid var(--line);background:var(--bg);color:var(--ink);cursor:pointer;padding:6px;display:grid;gap:4px;justify-items:center;font:700 13px Nunito,sans-serif}
+.thumb svg{width:96px;height:68px}
+.thumb[aria-pressed=true]{border-color:var(--c,var(--cob));box-shadow:inset 0 0 0 2px var(--c,var(--cob))}
+#quizmsg{border-left:5px solid var(--c,var(--cob));padding:6px 12px;background:var(--bg);border-radius:0 10px 10px 0;font-weight:700}
+#quizmsg:empty{display:none}
+.neg{display:flex;flex-wrap:wrap;gap:6px;max-height:300px;overflow:auto;padding:2px}
+.neg button{font:700 13px Nunito,sans-serif;min-height:36px;padding:4px 10px;border-radius:99px;border:2px solid var(--line);background:var(--bg);color:var(--ink);cursor:pointer}
+.neg button[aria-pressed=true]{background:#ff2d55;border-color:#ff2d55;color:#fff}
+@media(max-width:900px){.grid{grid-template-columns:minmax(0,1fr)}.fig{height:min(56vh,460px)}}
+@media(max-width:600px){nav.mapel button{padding:10px 14px;font-size:16px}.slide{grid-template-columns:minmax(0,1fr) 4em}.slide label{grid-column:1/-1}.spd{margin-left:0}}
+@media(prefers-reduced-motion:reduce){*{scroll-behavior:auto}}
+</style>
+</head>
+<body>
+<header class="band top"><div class="wrap">
+  <h1>Belajar 3D</h1><span class="ver" id="ver">v1.1.0</span>
+  <p>Model 3D untuk Matematika, IPA, dan IPS. Putar dengan jari atau tetikus, buka bagiannya, lalu jalankan animasinya.</p>
+  <nav class="mapel" role="tablist" aria-label="Mata pelajaran">
+    <button role="tab" data-mp="mtk" style="--c:var(--mtk)" aria-selected="true">Matematika</button>
+    <button role="tab" data-mp="ipa" style="--c:var(--ipa)" aria-selected="false">IPA</button>
+    <button role="tab" data-mp="ips" style="--c:var(--ips)" aria-selected="false">IPS</button>
+  </nav>
+</div></header>
+
+<main class="band"><div class="wrap">
+  <div class="models" id="models" role="group" aria-label="Pilih model"></div>
+  <div class="grid">
+    <section class="stagecard" id="stagecard">
+      <div class="fig" id="fig">
+        <canvas id="cv" aria-label="Penampil model 3D"></canvas>
+        <div class="tools">
+          <button id="b-spin" aria-pressed="false" title="Putar otomatis">Putar otomatis</button>
+          <button id="b-fit" title="Paskan kamera">Pas</button>
+          <button id="b-full" title="Layar penuh">Layar penuh</button>
+        </div>
+        <div class="hint">Geser: putar · Cubit/scroll: perbesar · Ketuk bagian: lihat namanya</div>
+        <div class="tag3d" id="lab-alas" hidden>ALAS</div><div class="tag3d" id="lab-tutup" hidden>TUTUP</div>
+        <div id="bubble" hidden></div>
+        <div id="load">Memuat model…</div>
+      </div>
+      <div class="ctrl">
+        <div class="slide"><label for="sl" id="sl-lab">Buka</label><input type="range" id="sl" min="0" max="1000" value="0"><output id="sl-out">0%</output></div>
+        <div class="row" id="acts"></div>
+        <div id="netui" hidden>
+          <div class="row" id="alasrow"><span class="lbl">Pilih alas:</span><span class="row" id="alas" role="group" aria-label="Pilih sisi alas"></span></div>
+          <div><span class="lbl">Jenis jaring-jaring</span> <span class="note" id="jml-jenis"></span><div class="jenis" id="jenis" role="group" aria-label="Pilih jenis jaring-jaring"></div></div>
+          <div id="quizmsg" aria-live="polite"></div>
+        </div>
+        <div class="row">
+          <label class="row" style="gap:6px;font-weight:700" id="tv-wrap"><input type="checkbox" id="tv" checked style="width:22px;height:22px"> <span id="tv-lab">Titik sudut</span></label>
+          <div class="spd" role="group" aria-label="Kecepatan animasi">Kecepatan
+            <button data-s="0.5" aria-pressed="false">0,5×</button><button data-s="1" aria-pressed="true">1×</button><button data-s="2" aria-pressed="false">2×</button></div>
+        </div>
+      </div>
+    </section>
+    <aside class="panel">
+      <div class="card" id="info"></div>
+      <div class="card" id="partcard"><h3 id="parts-h">Bagian-bagian</h3><div class="parts" id="parts"></div><div id="partinfo" aria-live="polite"></div></div>
+      <div class="card" id="extra"></div>
+    </aside>
+  </div>
+</div></main>
+<footer class="band"><div class="wrap">Semua model dibuat orisinal, lengkap dengan rig (tulang) dan animasi, dan juga tersimpan di Koleksi Model 3D. Data peta: Natural Earth (domain publik). Hitungan memakai π = 3,14.<br>Versi 1.1.0: bangun ruang bisa memilih alas, memilih jenis jaring-jaring, dan menebak tutup; bagian yang dipilih berwarna terang dan bagian lain dipudarkan; benua yang diketuk menampilkan negara-negaranya. Versi 1.0.0: rilis pertama.</div></footer>
+
+<script type="importmap">{"imports":{"three":"./lib/three.module.min.js","three/addons/":"./lib/addons/"}}</script>
+<script type="module">
+import * as THREE from 'three';
+import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
+import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
+{
+const VER = '1.1.0';
+const P = (n, k) => ({ n, k });
+const SISI = { sisi_alas: P('Sisi alas', 'Sisi bawah tempat bangun ruang berdiri.'), sisi_atas: P('Sisi atas (tutup)', 'Sisi yang berhadapan dengan alas.'),
+  sisi_depan: P('Sisi depan', 'Sisi tegak bagian depan.'), sisi_belakang: P('Sisi belakang', 'Sisi tegak bagian belakang.'), sisi_kanan: P('Sisi kanan', 'Sisi tegak bagian kanan.'),
+  sisi_kiri: P('Sisi kiri', 'Sisi tegak bagian kiri.'), tepi: P('Rusuk', 'Garis pertemuan dua sisi.'), titik_sudut: P('Titik sudut', 'Titik pertemuan tiga rusuk atau lebih.') };
+const TEG = (n) => Object.fromEntries(Array.from({ length: n }, (_, i) => [`sisi_tegak_${i + 1}`, P(`Sisi tegak ${i + 1}`, 'Sisi yang menghubungkan alas dengan atas atau puncak.')]));
+const BUKA = { buka: 'Buka jaring-jaring', tutup: 'Tutup lagi', sl: 'Jaring-jaring' };
+const BANGUN = (id, nama, f, calc, extra = {}) => ({ id, mp: 'mtk', nama, net: true, open: 'Buka_Jaring', ui: BUKA, loops: [['Putar', 'Putar']], cam: [2.4, 2.1, 3.2], tgt: [0, 0.4, 0], vert: true, ...extra, f, calc });
+const M = [
+  BANGUN('kubus', 'Kubus', [['Sisi', '6 persegi sama besar'], ['Rusuk', '12, sama panjang'], ['Titik sudut', '8']], 'kubus',
+    { d: 'Bangun ruang yang dibatasi 6 persegi yang sama besar. Contohnya dadu dan kotak rubik.', parts: { ...SISI } }),
+  BANGUN('balok', 'Balok', [['Sisi', '6 persegi panjang (3 pasang sama besar)'], ['Rusuk', '12'], ['Titik sudut', '8']], 'balok',
+    { d: 'Bangun ruang yang dibatasi 3 pasang persegi panjang yang sama besar. Contohnya kotak pensil dan lemari.', parts: { ...SISI } }),
+  BANGUN('prisma_segitiga', 'Prisma segitiga', [['Sisi', '5 (2 segitiga, 3 persegi panjang)'], ['Rusuk', '9'], ['Titik sudut', '6']], 'prisma',
+    { d: 'Bangun ruang dengan alas dan atas berbentuk segitiga yang sama, dan sisi tegak berbentuk persegi panjang. Contohnya atap tenda.', parts: { sisi_alas: SISI.sisi_alas, sisi_atas: SISI.sisi_atas, ...TEG(3), tepi: SISI.tepi, titik_sudut: SISI.titik_sudut } }),
+  BANGUN('limas_segi_empat', 'Limas segi empat', [['Sisi', '5 (1 persegi, 4 segitiga)'], ['Rusuk', '8'], ['Titik sudut', '5']], 'limas',
+    { d: 'Bangun ruang beralas persegi dengan 4 sisi tegak berbentuk segitiga yang bertemu di satu titik puncak. Contohnya piramida.', parts: { sisi_alas: SISI.sisi_alas, ...TEG(4), tepi: SISI.tepi, titik_sudut: P('Titik sudut', 'Ada 5: empat di alas dan satu titik puncak.') } }),
+  BANGUN('tabung', 'Tabung', [['Sisi', '3 (alas, tutup, selimut)'], ['Rusuk', '2 (lengkung)'], ['Titik sudut', 'Tidak ada']], 'tabung',
+    { d: 'Bangun ruang dengan alas dan tutup berbentuk lingkaran. Selimutnya kalau dibuka berbentuk persegi panjang. Contohnya kaleng dan pipa.', vert: false,
+      cam: [2.6, 2.6, 3.8], tgt: [0, 0.4, 0.5],
+      parts: { sisi_alas: P('Sisi alas', 'Lingkaran di bawah.'), sisi_atas: P('Sisi tutup', 'Lingkaran di atas, sama besar dengan alas.'), selimut: P('Selimut', 'Sisi lengkung. Kalau dibuka menjadi persegi panjang dengan panjang 2πr dan lebar t.'), tepi: P('Rusuk lengkung', 'Tabung punya 2 rusuk lengkung.') } }),
+  BANGUN('kerucut', 'Kerucut', [['Sisi', '2 (alas, selimut)'], ['Rusuk', '1 (lengkung)'], ['Titik puncak', '1']], 'kerucut',
+    { d: 'Bangun ruang beralas lingkaran dengan satu titik puncak. Selimutnya kalau dibuka berbentuk juring lingkaran. Contohnya topi ulang tahun dan cone es krim.', vert: false,
+      cam: [2.4, 2.4, 3.4], tgt: [0, 0.4, 0.4],
+      parts: { sisi_alas: P('Sisi alas', 'Lingkaran di bawah.'), selimut: P('Selimut', 'Sisi lengkung. Kalau dibuka menjadi juring lingkaran dengan jari-jari s (garis pelukis).'), tepi: P('Rusuk lengkung', 'Kerucut punya 1 rusuk lengkung.'), titik_puncak: P('Titik puncak', 'Titik paling atas kerucut.') } }),
+  { id: 'bola', mp: 'mtk', nama: 'Bola', open: 'Buka_Belahan', ui: { buka: 'Belah bola', tutup: 'Satukan', sl: 'Belah' }, loops: [['Putar', 'Putar']], cam: [1.9, 1.7, 2.3], tgt: [0, 0.6, 0], calc: 'bola',
+    d: 'Bangun ruang dengan satu sisi lengkung. Semua titik di permukaannya berjarak sama (jari-jari) dari titik pusat. Bola tidak punya jaring-jaring.',
+    f: [['Sisi', '1 (lengkung)'], ['Rusuk', 'Tidak ada'], ['Titik sudut', 'Tidak ada']],
+    parts: { belahan_atas: P('Belahan atas', 'Setengah bola (belahan bola).'), belahan_bawah: P('Belahan bawah', 'Setengah bola (belahan bola).'), penampang: P('Penampang', 'Bidang lingkaran saat bola dibelah tepat di tengah.'), jari_jari: P('Jari-jari (r)', 'Jarak dari titik pusat ke permukaan bola.'), titik_pusat: P('Titik pusat', 'Titik tengah bola.') } },
+  { id: 'rangka_manusia', mp: 'ipa', nama: 'Rangka manusia', open: 'Urai', ui: { buka: 'Pisahkan tulang', tutup: 'Satukan', sl: 'Pisahkan' },
+    loops: [['Diam', 'Diam'], ['Jalan', 'Berjalan'], ['Lambai', 'Melambai'], ['Bicara', 'Membuka rahang']], cam: [1.25, 1.35, 2.7], tgt: [0, 0.95, 0], first: 'Diam',
+    d: 'Rangka adalah alat gerak pasif. Tulang digerakkan oleh otot (alat gerak aktif) pada sendi. Rangka orang dewasa tersusun dari ± 206 tulang.',
+    f: [['Jumlah tulang', '± 206 (dewasa)'], ['Fungsi', 'Menegakkan tubuh, memberi bentuk, melindungi organ, tempat melekat otot, membentuk sel darah']],
+    parts: { tengkorak: P('Tengkorak', 'Melindungi otak dan membentuk wajah.'), rongga: P('Rongga mata dan hidung', 'Bagian tengkorak tempat mata dan hidung.'), gigi: P('Gigi', 'Memotong dan mengunyah makanan.'),
+      rahang_bawah: P('Rahang bawah', 'Tulang tengkorak yang dapat bergerak, untuk mengunyah dan berbicara.'), tulang_belakang: P('Tulang belakang', '33 ruas: 7 leher, 12 punggung, 5 pinggang, 5 kelangkang, 4 ekor. Menegakkan tubuh dan melindungi sumsum tulang belakang. Model ini disederhanakan.'),
+      tulang_rusuk: P('Tulang rusuk', '12 pasang: 7 pasang rusuk sejati, 3 pasang rusuk palsu, 2 pasang rusuk melayang. Melindungi jantung dan paru-paru.'), tulang_rawan: P('Tulang rawan', 'Lentur. Menghubungkan rusuk ke tulang dada dan menjadi bantalan antarruas tulang belakang.'),
+      tulang_dada: P('Tulang dada', 'Tempat melekatnya tulang rusuk di bagian depan.'), tulang_selangka: P('Tulang selangka', 'Menghubungkan lengan dengan badan.'), tulang_belikat: P('Tulang belikat', 'Tulang pipih di punggung, tempat melekat otot bahu dan lengan.'),
+      tulang_lengan_atas: P('Tulang lengan atas', 'Humerus, dari bahu sampai siku.'), hasta_pengumpil: P('Tulang hasta dan pengumpil', 'Dua tulang lengan bawah, dari siku sampai pergelangan.'), tulang_tangan: P('Tulang tangan', 'Tulang pergelangan, telapak, dan jari tangan.'),
+      tulang_panggul: P('Tulang panggul', 'Menopang badan dan melindungi organ perut bagian bawah.'), tulang_paha: P('Tulang paha', 'Femur, tulang terpanjang dan terkuat di tubuh.'), tempurung_lutut: P('Tempurung lutut', 'Melindungi sendi lutut.'),
+      tulang_kering_betis: P('Tulang kering dan betis', 'Dua tulang kaki bagian bawah, dari lutut sampai pergelangan.'), tulang_kaki: P('Tulang kaki', 'Tulang pergelangan, telapak, dan jari kaki.') } },
+  { id: 'sistem_pernapasan', mp: 'ipa', nama: 'Sistem pernapasan', open: 'Buka', ui: { buka: 'Buka lobus paru', tutup: 'Tutup', sl: 'Buka paru' }, hide: ['tubuh'],
+    loops: [['Bernapas', 'Bernapas'], ['Aliran_Udara', 'Aliran O₂ dan CO₂']], cam: [0.45, 0.62, 1.0], tgt: [0, 0.42, 0], first: 'Bernapas', tv: 'Tampilkan tubuh',
+    d: 'Udara masuk lewat hidung lalu melewati faring, laring, trakea, bronkus, dan bronkiolus sampai ke alveolus. Di alveolus oksigen masuk ke darah dan karbon dioksida keluar.',
+    f: [['Urutan', 'Hidung → faring → laring → trakea → bronkus → bronkiolus → alveolus'], ['Menarik napas', 'Diafragma turun, paru-paru mengembang'], ['Napas dewasa', '± 12–20 kali per menit']],
+    parts: { rongga_hidung: P('Rongga hidung', 'Menyaring, menghangatkan, dan melembapkan udara yang masuk.'), faring: P('Faring (tekak)', 'Persimpangan jalan udara dan jalan makanan.'), laring: P('Laring', 'Pangkal tenggorok, tempat pita suara.'),
+      trakea: P('Trakea', 'Batang tenggorok. Cincin tulang rawan menjaganya tetap terbuka.'), bronkus: P('Bronkus', 'Cabang trakea ke paru-paru kanan dan kiri.'), bronkiolus: P('Bronkiolus', 'Cabang-cabang kecil bronkus di dalam paru-paru.'),
+      alveolus: P('Alveolus', 'Gelembung udara kecil tempat pertukaran oksigen dan karbon dioksida dengan darah.'),
+      paru_kanan_atas: P('Paru-paru kanan', 'Punya 3 lobus (gelambir): atas, tengah, dan bawah.'), paru_kanan_tengah: P('Paru-paru kanan', 'Lobus tengah. Paru-paru kanan punya 3 lobus.'), paru_kanan_bawah: P('Paru-paru kanan', 'Lobus bawah. Paru-paru kanan punya 3 lobus.'),
+      paru_kiri_atas: P('Paru-paru kiri', 'Punya 2 lobus dan sedikit lebih kecil karena memberi tempat untuk jantung.'), paru_kiri_bawah: P('Paru-paru kiri', 'Lobus bawah. Paru-paru kiri punya 2 lobus.'),
+      diafragma: P('Diafragma', 'Sekat otot di bawah paru-paru. Saat menarik napas diafragma turun dan mendatar.'), oksigen: P('Oksigen (O₂)', 'Masuk saat menarik napas, lalu diserap darah di alveolus.'),
+      karbon_dioksida: P('Karbon dioksida (CO₂)', 'Sisa dari sel tubuh, dikeluarkan saat menghembuskan napas.') } },
+  { id: 'sistem_pencernaan', mp: 'ipa', nama: 'Sistem pencernaan', open: 'Buka', ui: { buka: 'Buka organ', tutup: 'Tutup', sl: 'Buka organ' }, hide: ['tubuh'],
+    loops: [['Aliran_Makanan', 'Perjalanan makanan'], ['Gerak_Lambung', 'Lambung mengaduk']], cam: [0.5, 0.6, 1.05], tgt: [0, 0.38, 0], first: 'Aliran_Makanan', tv: 'Tampilkan tubuh',
+    d: 'Makanan dicerna secara mekanis (dikunyah, diaduk) dan kimiawi (oleh enzim). Sari makanan diserap di usus halus, air diserap di usus besar.',
+    f: [['Saluran', 'Mulut → kerongkongan → lambung → usus halus → usus besar → rektum → anus'], ['Kelenjar', 'Kelenjar ludah, hati, pankreas'], ['Usus halus', '± 6–7 m (pada model dipendekkan)']],
+    parts: { rongga_mulut: P('Mulut', 'Makanan dikunyah dan dicampur air ludah.'), gigi: P('Gigi', 'Memotong, merobek, dan menghaluskan makanan.'), lidah: P('Lidah', 'Mengecap rasa, membantu mengunyah dan menelan.'),
+      kelenjar_ludah: P('Kelenjar ludah', 'Menghasilkan air ludah berisi enzim amilase (ptialin).'), kerongkongan: P('Kerongkongan', 'Mendorong makanan ke lambung dengan gerak peristaltik (meremas seperti gelombang).'),
+      lambung: P('Lambung', 'Mengaduk makanan dengan asam lambung (HCl) dan enzim pepsin sampai menjadi bubur.'), hati: P('Hati', 'Menghasilkan empedu untuk mencerna lemak.'), kantong_empedu: P('Kantong empedu', 'Menyimpan empedu dari hati.'),
+      pankreas: P('Pankreas', 'Menghasilkan enzim pencernaan yang dialirkan ke usus dua belas jari.'), usus_halus: P('Usus halus', 'Usus dua belas jari, usus kosong, dan usus penyerapan. Tempat sari makanan diserap.'),
+      usus_besar: P('Usus besar', 'Menyerap air dan garam mineral dari sisa makanan.'), usus_buntu: P('Usus buntu', 'Tonjolan kecil di pangkal usus besar.'), rektum: P('Rektum', 'Tempat penampungan sementara sisa makanan (feses).'),
+      anus: P('Anus', 'Tempat keluarnya feses.'), makanan: P('Makanan', 'Ikuti perjalanannya dari mulut sampai anus.') } },
+  { id: 'globe_peta_dunia', mp: 'ips', nama: 'Globe dan peta dunia', open: 'Buka_Peta', ui: { buka: 'Buka jadi peta', tutup: 'Jadikan globe', sl: 'Buka peta' },
+    loops: [['Putar', 'Rotasi bumi']], cam: [0.7, 1.45, 3.3], tgt: [0, 1.0, 0], first: 'Putar', globe: true,
+    d: 'Globe adalah tiruan bumi berbentuk bola. Kalau kulit globe dibuka, kita mendapat peta dunia. Ketuk globe untuk melihat nama benua atau samudra dan koordinatnya.',
+    f: [['Benua', '7'], ['Samudra', '5'], ['Sumbu bumi', 'Miring 23,5°'], ['Rotasi', '± 24 jam sekali putar'], ['Indonesia', '6° LU – 11° LS, 95° BT – 141° BT']],
+    parts: { peta_dunia: P('Permukaan bumi', 'Ketuk peta untuk melihat benua atau samudra.'), cincin_meridian: P('Cincin meridian', 'Penyangga sumbu bumi yang miring 23,5°.'), dudukan: P('Dudukan globe', 'Penyangga globe.') } }
+];
+const MP = { mtk: { c: 'var(--mtk)', hex: '#f59e0b' }, ipa: { c: 'var(--ipa)', hex: '#16a34a' }, ips: { c: 'var(--ips)', hex: '#0284c7' } };
+const BENUA = [['Asia', [244, 201, 93], 'Benua terluas, ± 44,6 juta km². Indonesia ada di benua Asia.'], ['Eropa', [138, 193, 125], 'Luas ± 10,2 juta km².'],
+  ['Afrika', [233, 135, 95], 'Benua terluas kedua, ± 30,4 juta km².'], ['Amerika Utara', [245, 143, 174], 'Luas ± 24,7 juta km².'], ['Amerika Selatan', [164, 147, 240], 'Luas ± 17,8 juta km².'],
+  ['Australia dan Oseania', [54, 197, 180], 'Benua terkecil, ± 8,5 juta km².'], ['Antartika', [243, 246, 250], 'Benua es di kutub selatan, ± 14,2 juta km².'], ['Indonesia', [230, 57, 70], 'Negara kepulauan terbesar di dunia, di antara Benua Asia dan Australia.']];
+const SAMUDRA = { Pasifik: 'Samudra terluas, ± 165 juta km².', Atlantik: 'Samudra terluas kedua, ± 106 juta km².', Hindia: 'Berbatasan dengan Indonesia di barat dan selatan, ± 70 juta km².', Arktik: 'Samudra terkecil, di sekitar kutub utara.', Selatan: 'Mengelilingi Benua Antartika.' };
+
+const $ = (s) => document.getElementById(s);
+const fig = $('fig'), cv = $('cv'), loadEl = $('load'), bubble = $('bubble'), sl = $('sl'), slOut = $('sl-out');
+const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
+const fmt = (x, d = 2) => Number.isFinite(x) ? x.toLocaleString('id-ID', { maximumFractionDigits: d }) : '–';
+
+// ---------------- 3D
+const renderer = new THREE.WebGLRenderer({ canvas: cv, antialias: true });
+renderer.setPixelRatio(Math.min(2, window.devicePixelRatio || 1)); renderer.toneMapping = THREE.ACESFilmicToneMapping;
+renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+const scene = new THREE.Scene();
+scene.environment = new THREE.PMREMGenerator(renderer).fromScene(new RoomEnvironment(), 0.04).texture; scene.environmentIntensity = 0.45;
+const cam = new THREE.PerspectiveCamera(40, 1, 0.02, 100);
+const ctl = new OrbitControls(cam, cv); ctl.enableDamping = true; ctl.autoRotateSpeed = 1.2; ctl.maxPolarAngle = Math.PI * 0.495;
+scene.add(new THREE.HemisphereLight(0xffffff, 0x8899bb, 1.25));
+const sun = new THREE.DirectionalLight(0xfff6e8, 2.3); sun.position.set(-4, 9, 6); sun.castShadow = true; sun.shadow.mapSize.set(2048, 2048);
+Object.assign(sun.shadow.camera, { left: -4, right: 4, top: 4, bottom: -4 }); sun.shadow.bias = -0.0004; scene.add(sun);
+const meja = new THREE.Mesh(new THREE.CircleGeometry(3.2, 72), new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.9 }));
+meja.rotation.x = -Math.PI / 2; meja.receiveShadow = true; scene.add(meja);
+const grid = new THREE.PolarGridHelper(3.2, 8, 6, 72, 0x9fb2e6, 0xc9d5f3); grid.position.y = 0.002; scene.add(grid);
+const dark = () => document.documentElement.dataset.theme === 'dark' || (!document.documentElement.dataset.theme && matchMedia('(prefers-color-scheme: dark)').matches);
+function theme() { const d = dark(); scene.background = new THREE.Color(d ? 0x111a30 : 0xe9eefb); meja.material.color.set(d ? 0x1c2945 : 0xffffff); }
+theme(); new MutationObserver(theme).observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
+matchMedia('(prefers-color-scheme: dark)').addEventListener('change', theme);
+
+const loader = new GLTFLoader(), cache = {};
+// lokasi model: aset artifact (/_blob/...) atau folder models/ (GitHub Pages, komputer sekolah)
+const BLOB = {"kubus": "c0c0ebcef5a35251e7fda85d69f5cc7f", "balok": "3ee5338653d6d69a2adc306fe5eb6cb7", "prisma_segitiga": "16e81bde3a66664d9cb61736566b8fc2", "limas_segi_empat": "414556a4cfbdc76b703da066f41cc002", "tabung": "43a73b2ddf7092c57310f0706015bff4", "kerucut": "ab50a6c2bd312d45937c7c53df79023b", "bola": "dec73d9538b6d63d6932ed19fdd3b30a", "rangka_manusia": "e3de6e010faaaffb7dcc167163b2df9c", "sistem_pernapasan": "0da6504f7d0f277296aa32180dac3140", "sistem_pencernaan": "7159919e651b4398a00c6cc0604024ac", "globe_peta_dunia": "989f29a82da23497095f60abc6c6a0b2"};
+const lokal = /github\.io$|^localhost$|^127\.|^$/.test(location.hostname);
+const srcs = (id) => lokal ? [`models/${id}.glb`, `/_blob/${BLOB[id]}`] : [`/_blob/${BLOB[id]}`, `models/${id}.glb`];
+let cur = null, curM = null, act = null, openAct = null, speed = 1, flyT = null, dragging = false;
+function load(m) {
+  if (cache[m.id]) return Promise.resolve(cache[m.id]);
+  loadEl.hidden = false; loadEl.textContent = 'Memuat model…';
+  const urls = srcs(m.id);
+  return new Promise((res, rej) => { const coba = (k) => loader.load(urls[k], (g) => {
+    const mats = {}, meshes = [];
+    g.scene.traverse((o) => { if (o.isMesh) { o.castShadow = true; o.receiveShadow = true; o.frustumCulled = false; meshes.push(o);
+      const mt = o.material; (mats[mt.name] = mats[mt.name] || new Set()).add(mt); mt.userData.em = mt.emissive ? mt.emissive.clone() : null; mt.userData.ei = mt.emissiveIntensity; } });
+    const mixer = new THREE.AnimationMixer(g.scene);
+    mixer.addEventListener('finished', (e) => { if (e.action === openAct) { syncSlider(); fit(true); } });
+    cache[m.id] = { root: g.scene, mixer, clips: g.animations, mats, meshes };
+    res(cache[m.id]);
+  }, (e) => { if (e.total) loadEl.textContent = `Memuat model… ${fmt(e.loaded / 1e6, 1)} / ${fmt(e.total / 1e6, 1)} MB`; }, (err) => { if (k + 1 < urls.length) coba(k + 1); else rej(err); }); coba(0); });
+}
+const clipOf = (n) => cur && cur.clips.find((c) => c.name === n);
+function playLoop(name) {
+  if (!cur) return; const c = clipOf(name); if (!c) return;
+  cur.mixer.stopAllAction(); act = cur.mixer.clipAction(c); act.reset(); act.setLoop(THREE.LoopRepeat, Infinity); act.timeScale = 1; act.play();
+  openAct = null; setSlider(0); mark(name);
+}
+function ensureOpen() {
+  const c = clipOf(curM.open); if (!c) return null;
+  const a = cur.mixer.clipAction(c);
+  if (act !== a) { const t = (Number(sl.value) / 1000) * c.duration; cur.mixer.stopAllAction(); a.reset(); a.setLoop(THREE.LoopOnce, 1); a.clampWhenFinished = true; a.play(); a.time = t; act = a; }
+  openAct = a; return a;
+}
+function openDir(dir) {
+  const a = ensureOpen(); if (!a) return; const d = a.getClip().duration; let t = a.time;
+  if (dir > 0 && t >= d - 1e-3) t = 0; if (dir < 0 && t <= 1e-3) t = d;
+  a.reset(); a.setLoop(THREE.LoopOnce, 1); a.clampWhenFinished = true; a.timeScale = dir; a.time = t; a.play(); mark(dir > 0 ? '__buka' : '__tutup');
+}
+function scrub(v) {
+  const a = ensureOpen(); if (!a) return; a.paused = true; a.time = v * a.getClip().duration; cur.mixer.update(0); mark('__geser');
+}
+function setSlider(v) { sl.value = String(Math.round(v * 1000)); slOut.textContent = `${Math.round(v * 100)}%`; }
+function syncSlider() { if (openAct && act === openAct) setSlider(openAct.time / openAct.getClip().duration); }
+function mark(k) { for (const b of $('acts').querySelectorAll('button')) b.setAttribute('aria-pressed', String(b.dataset.k === k)); }
+
+// kamera: paskan ke bentuk saat ini (ikut tulang dan morph)
+const box = new THREE.Box3(), tmpS = new THREE.Sphere();
+function fit(smooth) {
+  if (!cur) return; box.makeEmpty(); cur.root.updateMatrixWorld(true);
+  for (const o of cur.meshes) if (o.skeleton) o.skeleton.update();
+  for (const o of cur.meshes) if (o.visible && o.material.name !== 'tubuh') box.expandByObject(o, true);
+  if (box.isEmpty()) return; box.getBoundingSphere(tmpS);
+  const dir = cam.position.clone().sub(ctl.target).normalize(); const dist = tmpS.radius / Math.sin(THREE.MathUtils.degToRad(cam.fov / 2)) * (cam.aspect < 1 ? 1.2 / Math.max(cam.aspect, 0.55) : 1.22);
+  const to = { p: tmpS.center.clone().add(dir.multiplyScalar(dist)), t: tmpS.center.clone() };
+  if (!smooth) { cam.position.copy(to.p); ctl.target.copy(to.t); ctl.update(); } else flyT = { from: { p: cam.position.clone(), t: ctl.target.clone() }, to, k: 0 };
+  cam.near = Math.max(0.01, dist * 0.02); cam.far = dist * 40; cam.updateProjectionMatrix();
+}
+
+// ---------------- bangun ruang: pilih alas, jenis jaring-jaring, tebak tutup (tulang sisi digerakkan langsung)
+let NETDATA = null; const netReady = fetch('data/bangun.json').then((r) => r.json()).then((d) => (NETDATA = d)).catch(() => null);
+const WARNA = { '#f59e0b': 'jingga', '#3b82f6': 'biru', '#10b981': 'hijau', '#ef4444': 'merah', '#8b5cf6': 'ungu', '#ec4899': 'merah muda', '#22b8cf': 'toska' };
+const V3 = (a) => new THREE.Vector3(a[0], a[1], a[2]);
+const smooth = (x) => { x = Math.min(1, Math.max(0, x)); return x * x * (3 - 2 * x); };
+const DOWN = new THREE.Vector3(0, -1, 0);
+function netInit(c, m) {
+  const d = NETDATA[m.id], sk = c.meshes.find((o) => o.skeleton).skeleton;
+  c.root.updateMatrixWorld(true);
+  const F = d.f.map((f) => {
+    const bone = sk.bones.find((b) => b.name === f.b), B = sk.boneInverses[sk.bones.indexOf(bone)].clone().invert();
+    bone.matrixAutoUpdate = false; bone.matrixWorldAutoUpdate = false;
+    const P = f.i.map((k) => V3(d.v[k])), ctr = P.reduce((a, p) => a.add(p), new THREE.Vector3()).multiplyScalar(1 / P.length);
+    return { ...f, bone, B, P, ctr, n: V3(f.n) };
+  });
+  const N = c.net = { d, F, base: d.alas[0], jenis: 0, u: 0, q: [], job: null, spin: 0, spinOn: false, quiz: null, cache: {}, Gcur: new THREE.Matrix4() };
+  N.tree = pickTree(N, N.base, 0); N.Gcur.copy(baseG(N, N.base)); netApply(c);
+}
+function rootTree(N, t, base) {
+  const d = N.d, nb = N.F.map(() => []);
+  for (const k of t) { const [a, b, va, vb] = d.e[k]; nb[a].push([b, va, vb]); nb[b].push([a, va, vb]); }
+  const info = N.F.map(() => null); info[base] = { p: -1, d: 0 }; const order = [base];
+  for (let q = 0; q < order.length; q++) {
+    const p = order[q];
+    for (const [ch, va, vb] of nb[p]) if (!info[ch]) {
+      const A = V3(d.v[va]), e = V3(d.v[vb]).sub(A).normalize(), nc = N.F[ch].n, np = N.F[p].n;
+      info[ch] = { p, d: info[p].d + 1, A, e, th: Math.atan2(e.dot(new THREE.Vector3().crossVectors(nc, np)), nc.dot(np)) }; order.push(ch);
+    }
+  }
+  return { info, order, D: Math.max(...info.map((x) => x.d)) };
+}
+function pickTree(N, base, j) {
+  const key = base + ':' + j; if (N.cache[key]) return N.cache[key];
+  let best = null, bs = -1e9;
+  for (const t of N.d.jenis[j].pohon) { const r = rootTree(N, t, base); const s = r.info.filter((x) => x && x.p === base).length * 100 - r.D; if (s > bs) { bs = s; best = r; } }
+  return (N.cache[key] = best);
+}
+function hingeM(A, e, ang) { const M = new THREE.Matrix4().makeRotationAxis(e, ang); const RA = A.clone().applyMatrix4(M); return M.setPosition(A.x - RA.x, A.y - RA.y, A.z - RA.z); }
+function netT(N, tree, u) {
+  const { info, order, D } = tree, T = new Array(N.F.length); T[order[0]] = new THREE.Matrix4();
+  for (let k = 1; k < order.length; k++) {
+    const f = order[k], x = info[f], st = D <= 2 ? (x.d - 1) * 0.45 : (x.d - 1) / D * 0.72, ln = D <= 2 ? 0.55 : 0.28;
+    T[f] = T[x.p].clone().multiply(hingeM(x.A, x.e, x.th * smooth((u - st) / ln)));
+  }
+  return T;
+}
+function baseG(N, b) {
+  const f = N.F[b], M = new THREE.Matrix4().makeRotationFromQuaternion(new THREE.Quaternion().setFromUnitVectors(f.n, DOWN));
+  let miny = Infinity; for (const p of f.P) miny = Math.min(miny, p.clone().applyMatrix4(M).y);
+  const c = f.ctr.clone().applyMatrix4(M); return M.setPosition(-c.x, -miny, -c.z);
+}
+const tutupOf = (N, b = N.base) => N.F.findIndex((f, i) => i !== b && f.n.dot(N.F[b].n) < -0.999 && f.m !== 'selimut');
+function netApply(c) {
+  const N = c.net; N.T = netT(N, N.tree, N.u); N.W = new THREE.Matrix4().makeRotationY(N.spin).multiply(N.Gcur);
+  N.F.forEach((f, i) => f.bone.matrixWorld.copy(N.W).multiply(N.T[i]).multiply(f.B));
+}
+function netDo(...jobs) { const N = cur.net; N.q.push(...jobs); if (!N.job) netNext(); }
+function netNext() {
+  const N = cur.net; N.job = N.q.shift() || null; const j = N.job; if (!j) return;
+  if (j.fn) { N.job = null; j.fn(); netNext(); return; }
+  if ('u' in j) { j.from = N.u; j.dur = Math.abs(j.u - N.u) * (N.d.f.length > 10 ? 5 : 4); if (j.dur < 0.02) { N.u = j.u; N.job = null; netNext(); return; } }
+  if (j.g) { j.dur = 1.0; j.p0 = new THREE.Vector3(); j.q0 = new THREE.Quaternion(); j.p1 = new THREE.Vector3(); j.q1 = new THREE.Quaternion(); const s = new THREE.Vector3();
+    N.Gcur.decompose(j.p0, j.q0, s); j.g.decompose(j.p1, j.q1, s); }
+  j.k = 0;
+}
+function netUpdate(dt) {
+  const N = cur.net; if (N.spinOn) N.spin += dt * 0.6 * speed;
+  const j = N.job;
+  if (j) {
+    j.k = Math.min(1, j.k + dt * speed / j.dur);
+    if ('u' in j) N.u = j.from + (j.u - j.from) * j.k;
+    if (j.g) { const k = smooth(j.k), p = j.p0.clone().lerp(j.p1, k); p.y += 0.35 * Math.sin(Math.PI * k); N.Gcur.compose(p, j.q0.clone().slerp(j.q1, k), new THREE.Vector3(1, 1, 1)); }
+    if (j.k >= 1) { N.job = null; netNext(); }
+    if (!dragging) setSlider(N.u);
+  }
+  netApply(cur); netLabels();
+}
+const labA = $('lab-alas'), labT = $('lab-tutup'), _v = new THREE.Vector3();
+function place(el, f, i, lift) {
+  const N = cur.net; _v.copy(f.ctr).applyMatrix4(N.T[i]).applyMatrix4(N.W); _v.y += lift; _v.project(cam);
+  if (_v.z > 1) { el.hidden = true; return; }
+  el.style.left = `${(_v.x + 1) / 2 * fig.clientWidth}px`; el.style.top = `${(1 - _v.y) / 2 * fig.clientHeight}px`; el.hidden = false;
+}
+function netLabels() {
+  const N = cur.net; place(labA, N.F[N.base], N.base, N.u < 0.5 ? -0.08 : 0.03);
+  const t = tutupOf(N), show = t >= 0 && N.u < 0.02 && !N.job && N.q.length === 0 && N.quiz !== 'pilih' && N.quiz !== 'menutup';
+  if (show) place(labT, N.F[t], t, 0.06); else labT.hidden = true;
+}
+function shapeOf(f) {
+  if (f.P.length > 8) return 'lingkaran'; if (f.P.length === 3) return 'segitiga';
+  const L = f.P.map((p, i) => p.distanceTo(f.P[(i + 1) % f.P.length])); return Math.max(...L) - Math.min(...L) < 1e-3 ? 'persegi' : 'persegi panjang';
+}
+function faceName(N, i) { const f = N.F[i]; if (f.m === 'selimut') return 'Selimut'; return `${f.P.length > 8 ? 'Lingkaran' : 'Sisi'} ${WARNA[f.c] || ''}`.trim(); }
+function netParts(N) {
+  const P = {};
+  N.F.forEach((f, i) => { if (f.m !== 'selimut' && !P[f.m]) P[f.m] = { n: faceName(N, i), i }; });
+  if (N.F.some((f) => f.m === 'selimut')) P.selimut = { n: 'Selimut' };
+  if (cur.mats.tepi) P.tepi = { n: N.F.some((f) => f.m === 'selimut') ? 'Rusuk lengkung' : 'Rusuk' };
+  if (cur.mats.titik_sudut) P.titik_sudut = { n: 'Titik sudut' }; if (cur.mats.titik_puncak) P.titik_puncak = { n: 'Titik puncak' };
+  return P;
+}
+function netInfo(name) {
+  const N = cur.net, p = curM.parts[name]; if (!p) return null;
+  if (p.i != null) {
+    const f = N.F[p.i], t = tutupOf(N); let role = 'Sekarang menjadi sisi tegak.';
+    if (p.i === N.base) role = 'Sekarang menjadi alas.';
+    else if (p.i === t) role = N.u < 0.02 && N.quiz !== 'pilih' && N.quiz !== 'menutup' ? 'Sekarang menjadi tutup.' : 'Tutup bangunnya untuk melihat perannya.';
+    return { n: p.n, k: `Berbentuk ${shapeOf(f)}. ${role}` };
+  }
+  const K = { selimut: curM.id === 'tabung' ? 'Sisi lengkung. Kalau dibuka menjadi persegi panjang dengan panjang 2πr dan lebar t.' : 'Sisi lengkung. Kalau dibuka menjadi juring lingkaran.',
+    tepi: 'Garis pertemuan dua sisi.', titik_sudut: 'Titik pertemuan tiga rusuk atau lebih.', titik_puncak: 'Titik paling atas.' };
+  return { n: p.n, k: K[name] || '' };
+}
+function thumb(N, j) {
+  const tr = pickTree(N, N.base, j), T = netT(N, tr, 1), G = baseG(N, N.base); const pts = [];
+  const polys = N.F.map((f, i) => f.P.map((p) => { const q = p.clone().applyMatrix4(T[i]).applyMatrix4(G); pts.push(q); return q; }));
+  const xs = pts.map((p) => p.x), zs = pts.map((p) => p.z), x0 = Math.min(...xs), z0 = Math.min(...zs), w = Math.max(...xs) - x0, h = Math.max(...zs) - z0;
+  const s = Math.min(90 / w, 62 / h), ox = (96 - w * s) / 2, oz = (68 - h * s) / 2;
+  return `<svg viewBox="0 0 96 68" aria-hidden="true">${polys.map((P, i) => `<polygon points="${P.map((p) => `${(ox + (p.x - x0) * s).toFixed(1)},${(oz + (p.z - z0) * s).toFixed(1)}`).join(' ')}" fill="${N.F[i].c}" stroke="${N.F[i].m === 'selimut' ? N.F[i].c : '#1e293b'}" stroke-width="${N.F[i].m === 'selimut' ? 0.6 : 1}"/>`).join('')}</svg>`;
+}
+function netUI() {
+  const N = cur.net, d = N.d;
+  $('alasrow').hidden = d.alas.length < 2;
+  $('alas').innerHTML = d.alas.map((i) => `<button class="chip dot" data-b="${i}" aria-pressed="${i === N.base}"><i style="background:${N.F[i].c}"></i>${esc(faceName(N, i))}</button>`).join('');
+  $('jenis').innerHTML = d.jenis.map((j, k) => `<button class="thumb" data-j="${k}" aria-pressed="${k === N.jenis}" title="${esc(j.nama)}">${thumb(N, k)}<span>${esc(j.nama)}</span></button>`).join('');
+  $('jml-jenis').textContent = d.jenis.length > 1 ? `(${d.jenis.length} macam)` : '';
+  const qb = $('acts').querySelector('[data-k="__tebak"]'); if (qb) qb.hidden = tutupOf(N) < 0;
+  netMsg();
+}
+function netMsg(txt) {
+  const N = cur.net; if (txt != null) { $('quizmsg').textContent = txt; return; }
+  const t = tutupOf(N), a = faceName(N, N.base).toLowerCase();
+  if (t < 0) $('quizmsg').textContent = curM.id === 'limas_segi_empat' ? `Alas: ${a}. Limas tidak punya tutup: sisi-sisi tegaknya bertemu di titik puncak.`
+    : curM.id === 'kerucut' ? 'Kerucut tidak punya tutup: selimutnya bertemu di titik puncak.' : `Alas: ${a}. Dengan alas ini tidak ada sisi tutup: bagian atasnya berupa rusuk.`;
+  else $('quizmsg').textContent = N.u < 0.02 ? `Alas: ${a}. Tutup: ${faceName(N, t).toLowerCase()}.` : `Alas: ${a}. Sisi mana yang akan menjadi tutup? Tekan Tebak tutup.`;
+}
+function netSetBase(b) {
+  const N = cur.net; if (b === N.base || N.job || !N.d.alas.includes(b)) return; select(null);
+  netDo({ u: 0 }, { fn: () => { N.base = b; N.tree = pickTree(N, b, N.jenis); N.quiz = null; } }, { g: baseG(N, b) }, { fn: () => { curM.parts = netParts(N); netUI(); renderParts(); fit(true); } });
+}
+function netSetJenis(j) {
+  const N = cur.net; if (N.job) return;
+  netDo({ u: 0 }, { fn: () => { N.jenis = j; N.tree = pickTree(N, N.base, j); N.quiz = null; for (const b of $('jenis').querySelectorAll('button')) b.setAttribute('aria-pressed', String(Number(b.dataset.j) === j)); } },
+    { u: 1 }, { fn: () => { netMsg(); fit(true); } });
+}
+function netOpen(dir) {
+  const N = cur.net; N.q = []; N.job = null; N.quiz = null; mark(dir > 0 ? '__buka' : '__tutup');
+  netDo({ u: dir > 0 ? 1 : 0 }, { fn: () => { netMsg(); fit(true); if (dir < 0) revealTutup(); } });
+}
+function revealTutup() { const N = cur.net, t = tutupOf(N); if (t >= 0) select(N.F[t].m); }
+function netQuiz() {
+  const N = cur.net; if (tutupOf(N) < 0) return; N.q = []; N.job = null; select(null); mark('__tebak');
+  N.quiz = 'pilih'; netDo({ u: 1 }, { fn: () => { fit(true); netMsg('Ketuk sisi yang menurutmu akan menjadi tutup.'); } }); netMsg('Kita buka dulu jaring-jaringnya…');
+}
+function netGuess(i) {
+  const N = cur.net, t = tutupOf(N); N.quiz = 'menutup'; N.guess = i; select(N.F[i].m);
+  netMsg(`Kamu memilih ${faceName(N, i).toLowerCase()}. Sekarang jaring-jaringnya ditutup…`);
+  netDo({ u: 0 }, { fn: () => { N.quiz = 'hasil'; fit(true); select(N.F[t].m);
+    netMsg(i === t || N.F[i].m === N.F[t].m ? `Benar! ${faceName(N, t)} menjadi tutup karena letaknya berhadapan dengan alas.` : `Belum tepat. Kamu memilih ${faceName(N, i).toLowerCase()}, tetapi yang menjadi tutup adalah ${faceName(N, t).toLowerCase()}. Coba lagi dengan jaring-jaring lain.`); } });
+}
+
+// sorot bagian: warna terang untuk yang dipilih, bagian lain dipudarkan
+let hidden = false, selMats = new Set(), anchor = null, anchorTick = 0;
+const HL = { rangka_manusia: '#ff1f4b', sistem_pernapasan: '#ffd400', sistem_pencernaan: '#00c8ff' };
+function renderParts() {
+  const m = curM; $('parts').innerHTML = Object.entries(m.parts || {}).filter(([k, v], i, arr) => arr.findIndex(([, w]) => w.n === v.n) === i)
+    .map(([k, v]) => `<button type="button" data-p="${k}" aria-pressed="false">${esc(v.n)}</button>`).join('');
+}
+function applySel() {
+  if (!cur) return; const hl = HL[curM.id] ? new THREE.Color(HL[curM.id]) : null, fade = !!hl || !!curM.net;
+  for (const [n, set] of Object.entries(cur.mats)) for (const mt of set) {
+    const u = mt.userData; if (!u.c0) { u.c0 = mt.color.clone(); u.o0 = mt.opacity; u.t0 = mt.transparent; u.dw0 = mt.depthWrite; }
+    const on = selMats.has(n), dim = selMats.size > 0 && fade && !on && n !== 'tubuh';
+    mt.color.copy(on && hl ? hl : u.c0);
+    const tr = dim ? true : u.t0; if (mt.transparent !== tr) { mt.transparent = tr; mt.needsUpdate = true; }
+    mt.opacity = dim ? Math.min(u.o0, curM.net ? 0.5 : 0.18) : u.o0; mt.depthWrite = dim ? false : u.dw0;
+  }
+}
+function select(name, info, sx, sy, hitPoint) {
+  const m = curM, p = (m.parts || {})[name];
+  selMats = new Set(p && name !== 'peta_dunia' ? Object.entries(m.parts).filter(([, q]) => q.n === p.n).map(([k]) => k) : []);
+  for (const b of $('parts').querySelectorAll('button')) b.setAttribute('aria-pressed', String(selMats.has(b.dataset.p)));
+  applySel();
+  const t = info || (m.net && p ? netInfo(name) : p);
+  if (!t) { $('partinfo').innerHTML = ''; bubble.hidden = true; anchor = null; return; }
+  $('partinfo').innerHTML = `<b>${esc(t.n)}</b><br>${esc(t.k)}`;
+  bubble.innerHTML = `<b>${esc(t.n)}</b>${esc(t.sub || '')}`;
+  anchor = hitPoint ? { p: hitPoint.clone() } : (selMats.size ? { meshes: cur.meshes.filter((o) => selMats.has(o.material.name)) } : null);
+  anchorTick = 0; bubble.hidden = !anchor;
+}
+const _c = new THREE.Vector3(), _w = new THREE.Vector3();
+function anchorCenter(meshes) {
+  let n = 0; _c.set(0, 0, 0);
+  for (const o of meshes) { if (!o.visible) continue; const pos = o.geometry.attributes.position, st = Math.max(1, Math.floor(pos.count / 300));
+    for (let i = 0; i < pos.count; i += st) { o.getVertexPosition(i, _w); _w.applyMatrix4(o.matrixWorld); _c.add(_w); n++; } }
+  return n ? _c.clone().multiplyScalar(1 / n) : null;
+}
+function glow(time) {
+  if (!cur) return; const k = 0.25 + 0.2 * Math.sin(time * 6), hl = HL[curM.id];
+  for (const [n, set] of Object.entries(cur.mats)) for (const mt of set) {
+    if (!mt.emissive) continue;
+    if (selMats.has(n)) { mt.emissive.set(hl || '#ffffff'); mt.emissiveIntensity = hl ? k : k * 0.8; }
+    else if (mt.userData.em) { mt.emissive.copy(mt.userData.em); mt.emissiveIntensity = mt.userData.ei; }
+  }
+  if (anchor) {
+    if (anchor.meshes && (anchorTick++ % 10 === 0)) { for (const o of anchor.meshes) if (o.skeleton) o.skeleton.update(); anchor.p = anchorCenter(anchor.meshes); }
+    if (anchor.p) { _w.copy(anchor.p).project(cam); if (_w.z < 1) { bubble.style.left = `${(_w.x + 1) / 2 * fig.clientWidth}px`; bubble.style.top = `${(1 - _w.y) / 2 * fig.clientHeight}px`; bubble.hidden = false; } else bubble.hidden = true; }
+  }
+}
+// tampil/sembunyikan material (titik sudut atau tubuh)
+function setVis(names, on) { if (!cur) return; for (const o of cur.meshes) if (names.includes(o.material.name)) o.visible = on; }
+
+// globe: negara per benua
+const BK = { AS: 'Asia', EU: 'Eropa', AF: 'Afrika', NA: 'Amerika Utara', SA: 'Amerika Selatan', OC: 'Australia dan Oseania', AN: 'Antartika' };
+const BCODE = Object.fromEntries(Object.entries(BK).map(([k, v]) => [v, k]));
+let NEGARA = null, negaraReady = null, mapCv = null, mapTex = null, mapOrig = null, curBenua = null;
+function loadNegara() {
+  if (!negaraReady) negaraReady = fetch('data/negara.json').then((r) => r.json()).then((d) => {
+    for (const c of d) { c.P = c.p.map((poly) => poly.map((r) => Float32Array.from(r, (v) => v / 10))); const bb = [180, 90, -180, -90];
+      for (const poly of c.P) { const r = poly[0]; for (let i = 0; i < r.length; i += 2) { bb[0] = Math.min(bb[0], r[i]); bb[2] = Math.max(bb[2], r[i]); bb[1] = Math.min(bb[1], r[i + 1]); bb[3] = Math.max(bb[3], r[i + 1]); } }
+      c.bb = bb; delete c.p; }
+    return (NEGARA = d);
+  }).catch(() => null);
+  return negaraReady;
+}
+function inRing(r, x, y) { let ins = false; for (let i = 0, j = r.length - 2; i < r.length; j = i, i += 2) { const xi = r[i], yi = r[i + 1], xj = r[j], yj = r[j + 1]; if ((yi > y) !== (yj > y) && x < (xj - xi) * (y - yi) / (yj - yi) + xi) ins = !ins; } return ins; }
+function countryAt(lon, lat) {
+  if (!NEGARA) return null; let best = null;
+  for (const c of NEGARA) { if (lon < c.bb[0] || lon > c.bb[2] || lat < c.bb[1] || lat > c.bb[3]) continue;
+    for (const poly of c.P) { let ins = false; for (const r of poly) if (inRing(r, lon, lat)) ins = !ins; if (ins && (!best || c.a < best.a)) best = c; } }
+  return best;
+}
+const PAL = ['#ffd166', '#06d6a0', '#f78c6b', '#4cc9f0', '#c77dff', '#8ac926', '#ff99c8', '#ffb703'];
+function drawBenua(code, hi) {
+  const g = cur.meshes.find((o) => o.material.name === 'peta_dunia'); if (!g) return;
+  if (!mapOrig) mapOrig = g.material.map;
+  if (!code || !NEGARA) { if (g.material.map !== mapOrig) { g.material.map = mapOrig; g.material.needsUpdate = true; } curBenua = null; return; }
+  if (!mapCv) { mapCv = document.createElement('canvas'); mapCv.width = 4096; mapCv.height = 2048; mapTex = new THREE.CanvasTexture(mapCv); mapTex.flipY = false; mapTex.colorSpace = THREE.SRGBColorSpace; mapTex.anisotropy = renderer.capabilities.getMaxAnisotropy(); }
+  const W = 4096, H = 2048, x = mapCv.getContext('2d'), px = (v) => (v + 180) / 360 * W, py = (v) => (90 - v) / 180 * H;
+  x.drawImage(mapOrig.image, 0, 0, W, H); x.fillStyle = 'rgba(16,32,70,0.72)'; x.fillRect(0, 0, W, H);
+  const list = NEGARA.filter((c) => c.b.includes(code));
+  for (const c of list) {
+    x.beginPath(); for (const poly of c.P) for (const r of poly) { x.moveTo(px(r[0]), py(r[1])); for (let i = 2; i < r.length; i += 2) x.lineTo(px(r[i]), py(r[i + 1])); x.closePath(); }
+    x.fillStyle = c === hi ? '#ff2d55' : (c.n === 'Indonesia' ? '#e63946' : PAL[c.w % PAL.length]); x.fill('evenodd');
+    x.lineJoin = 'round'; x.lineWidth = c === hi ? 7 : 2.5; x.strokeStyle = c === hi ? '#ffffff' : '#2b2118'; x.stroke();
+  }
+  x.textAlign = 'center'; x.textBaseline = 'middle';
+  for (const c of list) {
+    const wpx = (c.bb[2] - c.bb[0]) / 360 * W, byArea = 4.5 * Math.sqrt(c.a), byWidth = Math.min(wpx, 420) / (c.n.length * 0.62);
+    let fs = Math.min(44, byArea, byWidth); if (c === hi) fs = Math.max(fs * 1.3, 22); else if (fs < 13) continue; fs = Math.round(fs);
+    x.font = `800 ${fs}px Nunito, Arial, sans-serif`; x.lineWidth = fs / 4.5; x.strokeStyle = 'rgba(255,255,255,0.95)'; x.strokeText(c.n, px(c.l[0]), py(c.l[1]));
+    x.fillStyle = c === hi ? '#b00020' : '#14213d'; x.fillText(c.n, px(c.l[0]), py(c.l[1]));
+  }
+  mapTex.needsUpdate = true; if (g.material.map !== mapTex) { g.material.map = mapTex; g.material.needsUpdate = true; } curBenua = code;
+}
+function benuaPanel(code, hi) {
+  const nm = BK[code], B = BENUA.find((x) => x[0] === nm), all = NEGARA.filter((c) => c.b.includes(code)).sort((a, b) => a.n.localeCompare(b.n, 'id'));
+  const neg = all.filter((c) => c.s), wil = all.filter((c) => !c.s), part = (c) => c.b.length > 1 ? ' *' : '';
+  $('extra').innerHTML = `<h3>Benua dan samudra</h3><div class="parts" id="benua">${BENUA.slice(0, 7).map(([n, col]) => `<button type="button" data-b="${esc(n)}" aria-pressed="${n === nm}"><i style="background:rgb(${col.join(',')})"></i>${esc(n)}</button>`).join('')}</div>
+    <h3 style="margin-top:14px">${esc(nm)}: ${neg.length ? `${neg.length} negara` : 'tidak ada negara'}</h3><p class="note" style="margin:0 0 8px">${esc(B ? B[2] : '')} Ketuk nama negara atau negaranya di peta.</p>
+    <div class="neg" id="neg">${neg.map((c) => `<button type="button" data-n="${esc(c.n)}" aria-pressed="${c === hi}">${esc(c.n + part(c))}</button>`).join('')}</div>
+    ${wil.length ? `<p class="note">Wilayah lain (bukan negara merdeka atau masih disengketakan): ${esc(wil.map((c) => c.n).join(', '))}.</p>` : ''}
+    ${all.some((c) => c.b.length > 1) ? '<p class="note">* Wilayahnya ada di dua benua.</p>' : ''}`;
+  bindBenua();
+  if (hi) { const b = $('neg').querySelector(`[data-n="${CSS.escape(hi.n)}"]`); if (b) b.scrollIntoView({ block: 'nearest' }); }
+}
+function bindBenua() {
+  $('extra').querySelectorAll('#benua button').forEach((b) => b.addEventListener('click', () => pilihBenua(BCODE[b.dataset.b])));
+  const ng = $('neg'); if (ng) ng.addEventListener('click', (e) => { const b = e.target.closest('button'); if (!b) return; const c = NEGARA.find((x) => x.n === b.dataset.n && x.b.includes(curBenua)); if (c) pilihNegara(c); });
+}
+const VIEW = { AS: [95, 35, 95], EU: [15, 52, 55], AF: [20, 2, 80], NA: [-100, 45, 95], SA: [-60, -18, 60], OC: [145, -18, 70], AN: [0, -78, 200] };
+function mapFocus(lon, lat, w) {
+  if (!openAct || act !== openAct || Number(sl.value) < 990) return;      // hanya saat peta datar
+  const k = Math.PI / 180 * 0.6, t = new THREE.Vector3(lon * k, 1.05 + lat * k, 0.6), th = Math.tan(THREE.MathUtils.degToRad(cam.fov / 2));
+  const dist = Math.max(w * k / (2 * th * Math.min(cam.aspect, 1.6)), w * 0.6 * k / (2 * th)) * 1.15 + 0.15;
+  flyT = { from: { p: cam.position.clone(), t: ctl.target.clone() }, to: { p: t.clone().add(new THREE.Vector3(0, 0.05, Math.max(0.35, dist))), t }, k: 0 };
+}
+async function pilihBenua(code) {
+  await loadNegara(); if (!NEGARA || !curM.globe) return;
+  drawBenua(code, null); benuaPanel(code, null); mapFocus(...VIEW[code]);
+  const B = BENUA.find((x) => x[0] === BK[code]); select('peta_dunia', { n: `Benua ${BK[code]}`, k: B ? B[2] : '' });
+}
+function pilihNegara(c, sub, hitPoint) {
+  const code = c.b.includes(curBenua) ? curBenua : c.b[0], baru = code !== curBenua; drawBenua(code, c); benuaPanel(code, c);
+  if (!hitPoint) mapFocus(c.l[0], c.l[1], Math.max(12, Math.sqrt(c.a) * 2.2)); else if (baru) mapFocus(...VIEW[code]);
+  const others = c.b.filter((x) => x !== code).map((x) => BK[x]);
+  select('peta_dunia', { n: c.n, k: `${c.s ? 'Negara' : 'Wilayah'} di Benua ${BK[code]}${others.length ? ` (sebagian di ${others.join(', ')})` : ''}.${sub ? ` Koordinat: ${sub}.` : ''}`, sub: sub ? ` · ${sub}` : '' }, null, null, hitPoint);
+}
+function laut(lon, lat, ko) {
+  let s = 'Pasifik';
+  if (lat > 66) s = 'Arktik'; else if (lat < -60) s = 'Selatan';
+  else if (lon >= 95 && lon <= 141 && lat <= 6 && lat >= -11) return { n: 'Perairan Indonesia', k: `Laut di antara pulau-pulau Indonesia. Koordinat: ${ko}.`, sub: ` · ${ko}` };
+  else if (lon >= 20 && lon < 120 && lat < 30) s = 'Hindia';
+  else if ((lon >= -70 && lon < 20) || (lat > 15 && lon >= -100 && lon < -70) || (lat > 8 && lon >= -84 && lon < -70)) s = 'Atlantik';
+  return { n: `Samudra ${s}`, k: `${SAMUDRA[s]} Koordinat: ${ko}.`, sub: ` · ${ko}` };
+}
+async function tapGlobe(u, v, hitPoint) {
+  await loadNegara(); const lon = u * 360 - 180, lat = 90 - v * 180;
+  const ko = `${fmt(Math.abs(lat), 1)}° ${lat >= 0 ? 'LU' : 'LS'}, ${fmt(Math.abs(lon), 1)}° ${lon >= 0 ? 'BT' : 'BB'}`;
+  const c = countryAt(lon, lat);
+  if (c) { pilihNegara(c, ko, hitPoint); return; }
+  drawBenua(null); extraGlobe(); select('peta_dunia', laut(lon, lat, ko), null, null, hitPoint);
+}
+
+// ketuk untuk memilih bagian
+const ray = new THREE.Raycaster(), ptr = new THREE.Vector2(); let down = null;
+cv.addEventListener('pointerdown', (e) => { down = [e.clientX, e.clientY]; });
+cv.addEventListener('pointerup', (e) => {
+  if (!down || Math.hypot(e.clientX - down[0], e.clientY - down[1]) > 6 || !cur) return; down = null;
+  const r = cv.getBoundingClientRect(); ptr.set(((e.clientX - r.left) / r.width) * 2 - 1, -((e.clientY - r.top) / r.height) * 2 + 1);
+  ray.setFromCamera(ptr, cam); for (const o of cur.meshes) { o.boundingSphere = null; o.boundingBox = null; }
+  const hits = ray.intersectObjects(cur.meshes.filter((o) => o.visible), false).filter((h) => h.object.material.name !== 'tubuh');
+  if (!hits.length) { select(null); if (curM.globe && curBenua) { drawBenua(null); extraGlobe(); } return; }
+  const h = hits[0], nm = h.object.material.name;
+  if (curM.net && cur.net && cur.net.quiz === 'pilih') { const i = cur.net.F.findIndex((f) => f.m === nm); if (i >= 0 && !cur.net.job) netGuess(i); return; }
+  if (nm === 'peta_dunia' && h.uv) { tapGlobe(h.uv.x, h.uv.y, h.point); return; }
+  const p = (curM.parts || {})[nm]; select(nm, p ? (curM.net ? null : { ...p, sub: '' }) : { n: nm.replace(/_/g, ' '), k: '' }, null, null, h.point);
+});
+
+// ---------------- antarmuka
+function hitung(kind) {
+  const F = { kubus: [['s', 'Rusuk (s)', 10]], balok: [['p', 'Panjang (p)', 12], ['l', 'Lebar (l)', 6], ['t', 'Tinggi (t)', 8]],
+    prisma: [['a', 'Sisi segitiga alas (a)', 6], ['t', 'Tinggi prisma (t)', 10]], limas: [['s', 'Sisi alas (s)', 10], ['t', 'Tinggi limas (t)', 12]],
+    tabung: [['r', 'Jari-jari (r)', 7], ['t', 'Tinggi (t)', 10]], kerucut: [['r', 'Jari-jari (r)', 6], ['t', 'Tinggi (t)', 8]], bola: [['r', 'Jari-jari (r)', 7]] }[kind];
+  const R = { kubus: ['V = s × s × s', 'L = 6 × s × s'], balok: ['V = p × l × t', 'L = 2 × (pl + pt + lt)'], prisma: ['V = luas alas × t', 'L = 2 × luas alas + keliling alas × t'],
+    limas: ['V = ⅓ × s × s × t', 'L = s × s + 4 × (½ × s × tinggi sisi tegak)'], tabung: ['V = π × r × r × t', 'L = 2 × π × r × (r + t)'],
+    kerucut: ['V = ⅓ × π × r × r × t', 'L = π × r × (r + s),  s = √(r² + t²)'], bola: ['V = 4/3 × π × r × r × r', 'L = 4 × π × r × r'] }[kind];
+  $('extra').innerHTML = `<h3>Hitung volume dan luas permukaan</h3><div class="calc">${F.map(([k, l, v]) => `<label>${esc(l)}<input type="number" inputmode="decimal" min="0" step="any" data-k="${k}" value="${v}"></label>`).join('')}</div>
+    <div class="res"><div><span>Volume</span><strong id="r-v"></strong></div><div><span>Luas permukaan</span><strong id="r-l"></strong></div></div>
+    <div class="rumus"><b>Rumus:</b> ${esc(R[0])}<br>${esc(R[1])}${kind === 'prisma' ? '<br>Alas: segitiga sama sisi, luas = ¼ × √3 × a × a' : ''}</div><p class="note">Satuan cm. π = 3,14.</p>`;
+  const go = () => {
+    const g = {}; for (const i of $('extra').querySelectorAll('input')) g[i.dataset.k] = Math.max(0, parseFloat(i.value.replace(',', '.')) || 0);
+    const pi = 3.14; let V = NaN, L = NaN;
+    if (kind === 'kubus') { V = g.s ** 3; L = 6 * g.s ** 2; }
+    if (kind === 'balok') { V = g.p * g.l * g.t; L = 2 * (g.p * g.l + g.p * g.t + g.l * g.t); }
+    if (kind === 'prisma') { const A = Math.sqrt(3) / 4 * g.a ** 2; V = A * g.t; L = 2 * A + 3 * g.a * g.t; }
+    if (kind === 'limas') { const ts = Math.sqrt(g.t ** 2 + (g.s / 2) ** 2); V = g.s ** 2 * g.t / 3; L = g.s ** 2 + 2 * g.s * ts; }
+    if (kind === 'tabung') { V = pi * g.r ** 2 * g.t; L = 2 * pi * g.r * (g.r + g.t); }
+    if (kind === 'kerucut') { const s = Math.sqrt(g.r ** 2 + g.t ** 2); V = pi * g.r ** 2 * g.t / 3; L = pi * g.r * (g.r + s); }
+    if (kind === 'bola') { V = 4 / 3 * pi * g.r ** 3; L = 4 * pi * g.r ** 2; }
+    $('r-v').textContent = `${fmt(V)} cm³`; $('r-l').textContent = `${fmt(L)} cm²`;
+  };
+  $('extra').oninput = go; go();
+}
+function extraGlobe() {
+  $('extra').oninput = null; $('extra').innerHTML = `<h3>Benua dan samudra</h3><p class="note" style="margin:0 0 8px">Pilih benua untuk melihat negara-negaranya.</p><div class="parts" id="benua">${BENUA.map(([n, c]) => `<button type="button" data-b="${esc(n)}"><i style="background:rgb(${c.join(',')})"></i>${esc(n)}</button>`).join('')}</div>
+    <p class="note" style="margin-top:10px">5 samudra: Pasifik, Atlantik, Hindia, Arktik, dan Selatan. Garis kuning adalah garis khatulistiwa (0°).</p>`;
+  $('extra').querySelectorAll('button').forEach((b) => b.addEventListener('click', () => { if (b.dataset.b === 'Indonesia') { loadNegara().then(() => { const c = NEGARA && NEGARA.find((x) => x.n === 'Indonesia'); if (c) pilihNegara(c); }); } else pilihBenua(BCODE[b.dataset.b]); }));
+}
+function extraIPA(m) {
+  $('extra').oninput = null; $('extra').innerHTML = `<h3>Coba ini</h3><ul style="margin:0;padding-left:20px">${m.id === 'rangka_manusia' ? '<li>Tekan <b>Pisahkan tulang</b> untuk melihat sendi-sendinya.</li><li>Tekan <b>Berjalan</b>, lalu perhatikan tulang paha dan tulang kering bergerak.</li><li>Ketuk tulang untuk melihat nama dan fungsinya.</li>'
+    : m.id === 'sistem_pernapasan' ? '<li>Tekan <b>Bernapas</b>: diafragma turun dan paru-paru mengembang.</li><li>Tekan <b>Aliran O₂ dan CO₂</b>: titik biru oksigen masuk, titik ungu karbon dioksida keluar.</li><li>Geser <b>Buka paru</b> untuk melihat bronkiolus dan alveolus.</li>'
+    : '<li>Tekan <b>Perjalanan makanan</b> dan ikuti titik cokelat dari mulut sampai anus.</li><li>Perhatikan kerongkongan menggembung saat makanan lewat (gerak peristaltik).</li><li>Geser <b>Buka organ</b> untuk melihat pankreas di belakang lambung.</li>'}</ul>`;
+}
+async function show(id) {
+  const m = M.find((x) => x.id === id) || M[0]; curM = m; const mp = MP[m.mp];
+  document.documentElement.style.setProperty('--c', mp.c);
+  for (const b of document.querySelectorAll('nav.mapel button')) b.setAttribute('aria-selected', String(b.dataset.mp === m.mp));
+  $('models').innerHTML = M.filter((x) => x.mp === m.mp).map((x) => `<button class="chip" data-m="${x.id}" aria-pressed="${x.id === m.id}">${esc(x.nama)}</button>`).join('');
+  $('info').innerHTML = `<span class="badge">${{ mtk: 'Matematika', ipa: 'IPA', ips: 'IPS' }[m.mp]}</span><h2>${esc(m.nama)}</h2><p>${esc(m.d)}</p><dl class="facts">${m.f.map(([a, b]) => `<dt>${esc(a)}</dt><dd>${esc(b)}</dd>`).join('')}</dl>`;
+  renderParts(); selMats = new Set(); anchor = null; $('netui').hidden = !m.net; labA.hidden = labT.hidden = true; $('quizmsg').textContent = '';
+  $('parts-h').textContent = m.mp === 'mtk' ? 'Bagian bangun ruang' : 'Bagian-bagian'; $('partinfo').innerHTML = '<span class="note">Ketuk bagian pada model atau pilih nama di atas.</span>';
+  $('sl-lab').textContent = m.ui.sl; bubble.hidden = true;
+  $('acts').innerHTML = `<button class="act big" data-k="__buka">${esc(m.ui.buka)}</button><button class="act" data-k="__tutup">${esc(m.ui.tutup)}</button>` +
+    m.loops.map(([c, l]) => `<button class="act" data-k="${c}">${esc(l)}</button>`).join('') + (m.net ? '<button class="act" data-k="__tebak">Tebak tutup</button>' : '');
+  const tvw = $('tv-wrap'); tvw.hidden = !(m.vert || m.hide); $('tv-lab').textContent = m.tv || 'Titik sudut'; $('tv').checked = !m.hide; hidden = !!m.hide;
+  if (m.calc) hitung(m.calc); else if (m.globe) extraGlobe(); else extraIPA(m);
+  if (location.hash.slice(1) !== m.id) { try { history.replaceState(null, '', '#' + m.id); } catch (err) { /* bingkai tidak mengizinkan */ } }
+  if (m.net) await netReady; if (m.globe) loadNegara();
+  let c; try { c = await load(m); } catch (e) { loadEl.hidden = false; loadEl.textContent = 'Model gagal dimuat. Periksa koneksi lalu muat ulang halaman.'; return; }
+  if (curM !== m) return;
+  if (cur) { scene.remove(cur.root); cur.mixer.stopAllAction(); }
+  cur = c; scene.add(c.root); loadEl.hidden = true; act = openAct = null;
+  for (const o of c.meshes) o.visible = true;
+  if (m.hide) setVis(m.hide, false);
+  applySel(); setSlider(0);
+  if (m.net && NETDATA && NETDATA[m.id]) {
+    if (!c.net) netInit(c, m); const N = c.net; N.q = []; N.job = null; N.quiz = null; N.spinOn = false;
+    m.parts = netParts(N); renderParts(); netUI(); setSlider(N.u); mark(''); netApply(c);
+  } else if (m.first) playLoop(m.first); else { scrub(0); mark(''); }
+  if (m.globe) { drawBenua(null); }
+  cam.position.set(...m.cam); ctl.target.set(...m.tgt); ctl.update(); c.mixer.update(0); fit(false);
+}
+document.querySelector('nav.mapel').addEventListener('click', (e) => { const b = e.target.closest('button'); if (b) show(M.find((x) => x.mp === b.dataset.mp).id); });
+$('models').addEventListener('click', (e) => { const b = e.target.closest('button'); if (b && b.dataset.m !== curM.id) show(b.dataset.m); });
+$('acts').addEventListener('click', (e) => { const b = e.target.closest('button'); if (!b || !cur) return; const k = b.dataset.k;
+  if (curM.net && cur.net) {
+    const N = cur.net;
+    if (k === '__buka') netOpen(1); else if (k === '__tutup') netOpen(-1); else if (k === '__tebak') netQuiz();
+    else if (k === 'Putar') { N.spinOn = !N.spinOn; b.setAttribute('aria-pressed', String(N.spinOn)); }
+    return;
+  }
+  if (k === '__buka') openDir(1); else if (k === '__tutup') openDir(-1); else playLoop(k); });
+$('alas').addEventListener('click', (e) => { const b = e.target.closest('button'); if (b && cur && cur.net) netSetBase(Number(b.dataset.b)); });
+$('jenis').addEventListener('click', (e) => { const b = e.target.closest('button'); if (b && cur && cur.net) netSetJenis(Number(b.dataset.j)); });
+$('parts').addEventListener('click', (e) => { const b = e.target.closest('button'); if (b) select(b.dataset.p); });
+sl.addEventListener('input', () => { const v = Number(sl.value) / 1000; slOut.textContent = `${Math.round(v * 100)}%`;
+  if (curM.net && cur && cur.net) { const N = cur.net; dragging = true; N.q = []; N.job = null; if (N.quiz !== 'pilih') N.quiz = null; N.u = v; mark('__geser'); return; } scrub(v); });
+sl.addEventListener('change', () => { dragging = false; if (curM.net && cur && cur.net) netMsg(); fit(true); });
+$('tv').addEventListener('change', (e) => { if (curM.hide) { hidden = !e.target.checked; setVis(curM.hide, e.target.checked); } else setVis(['titik_sudut', 'titik_puncak'], e.target.checked); });
+document.querySelector('.spd').addEventListener('click', (e) => { const b = e.target.closest('button'); if (!b) return; speed = Number(b.dataset.s);
+  for (const x of document.querySelectorAll('.spd button')) x.setAttribute('aria-pressed', String(x === b)); });
+$('b-spin').addEventListener('click', (e) => { ctl.autoRotate = !ctl.autoRotate; e.currentTarget.setAttribute('aria-pressed', String(ctl.autoRotate)); });
+$('b-fit').addEventListener('click', () => fit(true));
+$('b-full').addEventListener('click', async () => { try { if (document.fullscreenElement) await document.exitFullscreen(); else await $('stagecard').requestFullscreen(); } catch (err) { $('b-full').textContent = 'Tidak tersedia'; } });
+window.addEventListener('hashchange', () => { const id = location.hash.slice(1); if (id && (!curM || id !== curM.id) && M.some((x) => x.id === id)) show(id); });
+const resize = () => { const w = fig.clientWidth, h = fig.clientHeight; renderer.setSize(w, h, false); cam.aspect = w / h; cam.updateProjectionMatrix(); };
+const ro = new ResizeObserver(resize); ro.observe(fig); resize();
+const clock = new THREE.Clock();
+renderer.setAnimationLoop(() => {
+  const dt = Math.min(clock.getDelta(), 0.1), t = clock.elapsedTime;
+  if (cur && curM.net && cur.net) netUpdate(dt);
+  else if (cur) { cur.mixer.update(dt * speed); if (openAct && act === openAct && !openAct.paused) syncSlider(); }
+  if (flyT) { flyT.k = Math.min(1, flyT.k + dt / 0.7); const k = flyT.k * flyT.k * (3 - 2 * flyT.k);
+    cam.position.lerpVectors(flyT.from.p, flyT.to.p, k); ctl.target.lerpVectors(flyT.from.t, flyT.to.t, k); if (flyT.k >= 1) flyT = null; }
+  glow(t); ctl.update(); renderer.render(scene, cam);
+});
+window.__app = { show, M, openDir, scrub, playLoop, VER, get cur() { return cur; }, netSetBase: (b) => netSetBase(b), netSetJenis: (j) => netSetJenis(j), netQuiz: () => netQuiz(), netGuess: (i) => netGuess(i), pilihBenua: (c) => pilihBenua(c), select: (n) => select(n), tapGlobe: (u, v) => tapGlobe(u, v) };
+const start = location.hash.slice(1); show(M.some((x) => x.id === start) ? start : 'kubus');
+}
+</script>
+</body>
+</html>
