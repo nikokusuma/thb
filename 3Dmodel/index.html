@@ -22,6 +22,16 @@
 #bar{position:absolute;left:12px;right:12px;bottom:12px;display:flex;flex-wrap:wrap;gap:6px;align-items:center}
 #bar button,#bar a{background:#000b;color:#fff;border:1px solid #3a4a62;border-radius:8px;padding:6px 10px;font-size:13px;cursor:pointer;text-decoration:none}
 #bar button.on{background:#3b82f6;border-color:#3b82f6}
+#anim{position:absolute;right:12px;top:10px;width:210px;max-height:62%;overflow:auto;background:#000b;border:1px solid #3a4a62;border-radius:12px;padding:10px;font-size:13px}
+#anim h3{margin:0 0 8px;font-size:14px}
+#anim button{display:block;width:100%;text-align:left;margin:0 0 5px;background:#1b2535;color:#fff;border:1px solid #33445e;border-radius:8px;padding:7px 9px;font-size:13px;cursor:pointer}
+#anim button.on{background:#3b82f6;border-color:#60a5fa}
+#anim button small{float:right;opacity:.7}
+#anim .row{display:flex;gap:6px;margin:8px 0 2px}
+#anim .row button{margin:0;text-align:center;flex:1}
+#anim label{display:flex;align-items:center;gap:6px;margin-top:6px}
+#anim .kosong{color:#8ea0b8}
+@media(max-width:640px){#anim{width:150px;max-height:40%;top:auto;bottom:56px}}
 #pesan{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;color:#8ea0b8;pointer-events:none;text-align:center;padding:20px}
 @media(max-width:640px){body{flex-direction:column}#side{width:100%;max-width:none;height:36vh;border-right:0;border-bottom:1px solid #263041}}
 </style>
@@ -36,6 +46,7 @@
 <div id="main">
   <canvas id="c"></canvas>
   <div id="info"><b id="nama">Pilih model</b><div id="meta"></div></div>
+  <div id="anim"></div>
   <div id="bar"></div>
   <div id="pesan">Memuat daftar model…</div>
 </div>
@@ -60,7 +71,7 @@ const lantai=new THREE.Mesh(new THREE.CircleGeometry(30,64),new THREE.MeshStanda
 lantai.rotation.x=-Math.PI/2;scene.add(lantai);
 scene.add(new THREE.GridHelper(20,20,0x3a4a66,0x2c3a52));
 
-let daftar=[],kategoriAktif='semua',aktif=null,model=null,mixer=null,aksi={},clipAktif=null,putar=true;
+let helper=null,jeda=false,kecepatan=1,tampilTulang=false,daftar=[],kategoriAktif='semua',aktif=null,model=null,mixer=null,aksi={},clipAktif=null,putar=true;
 const clock=new THREE.Clock();
 const loader=new GLTFLoader();
 
@@ -85,32 +96,50 @@ $('#cari').oninput=gambarDaftar;
 
 function mainkan(nama){
   Object.values(aksi).forEach(a=>a.stop());
-  clipAktif=nama;if(nama&&aksi[nama]){aksi[nama].reset().play()}
-  document.querySelectorAll('#bar button.clip').forEach(b=>b.classList.toggle('on',b.dataset.c===nama));
+  clipAktif=nama;
+  if(nama&&aksi[nama]){aksi[nama].reset();aksi[nama].setLoop(THREE.LoopRepeat,Infinity);aksi[nama].timeScale=1;aksi[nama].paused=jeda;aksi[nama].play()}
+  document.querySelectorAll('#anim button.clip').forEach(b=>b.classList.toggle('on',b.dataset.c===nama));
 }
-function bar(m,clips){
+function panelAnim(clips){
+  const el=$('#anim');el.innerHTML='<h3>Animasi ('+clips.length+')</h3>';
+  if(!clips.length){el.innerHTML+='<div class="kosong">Model ini tidak punya animasi.</div>';return}
+  clips.forEach(c=>{const b=document.createElement('button');b.className='clip';b.dataset.c=c.name;b.innerHTML=c.name.replace(/_/g,' ')+'<small>'+c.duration.toFixed(1)+' dtk</small>';b.onclick=()=>{jeda=false;pb.textContent='⏸ Jeda';mainkan(c.name)};el.appendChild(b)});
+  const row=document.createElement('div');row.className='row';
+  const pb=document.createElement('button');pb.textContent='⏸ Jeda';
+  pb.onclick=()=>{jeda=!jeda;if(clipAktif&&aksi[clipAktif])aksi[clipAktif].paused=jeda;pb.textContent=jeda?'▶ Lanjut':'⏸ Jeda'};
+  const ul=document.createElement('button');ul.textContent='↺ Ulang';ul.onclick=()=>{if(clipAktif&&aksi[clipAktif]){aksi[clipAktif].reset();aksi[clipAktif].paused=jeda;aksi[clipAktif].play()}};
+  row.append(pb,ul);el.appendChild(row);
+  const lb=document.createElement('label');lb.innerHTML='Kecepatan <select><option value="0.25">0,25×</option><option value="0.5">0,5×</option><option value="1" selected>1×</option><option value="2">2×</option></select>';
+  lb.querySelector('select').onchange=e=>{kecepatan=+e.target.value;if(mixer)mixer.timeScale=kecepatan};
+  el.appendChild(lb);
+  const lt=document.createElement('label');lt.innerHTML='<input type="checkbox"> Tampilkan tulang';
+  lt.querySelector('input').onchange=e=>{tampilTulang=e.target.checked;if(helper)helper.visible=tampilTulang};
+  lt.querySelector('input').checked=tampilTulang;
+  el.appendChild(lt);
+}
+function bar(m){
   const el=$('#bar');el.innerHTML='';
-  clips.forEach(n=>{const b=document.createElement('button');b.className='clip';b.dataset.c=n;b.textContent=n;b.onclick=()=>mainkan(n);el.appendChild(b)});
   const r=document.createElement('button');r.textContent='Putar otomatis';r.className=putar?'on':'';r.onclick=()=>{putar=!putar;ctl.autoRotate=putar;r.classList.toggle('on',putar)};el.appendChild(r);
   if(m.glb){const a=document.createElement('a');a.href=m.glb;a.textContent='Unduh model';a.download='';el.appendChild(a)}
-  if(m.zip){const a=document.createElement('a');a.href=m.zip;a.textContent='Unduh ZIP';a.download='';el.appendChild(a)}
 }
 function buka(m){
   aktif=m;gambarDaftar();pesan.textContent='Memuat '+m.nama+'…';pesan.style.display='flex';
   location.hash=m.id;
   loader.load(m.glb,g=>{
     if(model){scene.remove(model)}
+    if(helper){scene.remove(helper);helper=null}
     model=g.scene;scene.add(model);
     const box=new THREE.Box3().setFromObject(model),sz=box.getSize(new THREE.Vector3()),c=box.getCenter(new THREE.Vector3());
     const r=Math.max(sz.x,sz.y,sz.z)||1;
     kamera.position.set(c.x+r*1.4,c.y+r*0.8,c.z+r*1.9);ctl.target.copy(c);ctl.autoRotate=putar;ctl.autoRotateSpeed=1.5;ctl.update();
-    mixer=new THREE.AnimationMixer(model);aksi={};
+    mixer=new THREE.AnimationMixer(model);mixer.timeScale=kecepatan;aksi={};jeda=false;
+    helper=new THREE.SkeletonHelper(model);helper.visible=tampilTulang;scene.add(helper);
     g.animations.forEach(a=>{aksi[a.name]=mixer.clipAction(a)});
     const names=Object.keys(aksi);
     $('#nama').textContent=m.nama;
     let tulang=0;model.traverse(o=>{if(o.isBone)tulang++});
     $('#meta').textContent=`${m.kategori} · tinggi ± ${sz.y.toFixed(2)} m · ${tulang} tulang · ${names.length} animasi`;
-    bar(m,names);
+    panelAnim(g.animations);bar(m);
     mainkan(names.includes('Diam')?'Diam':names[0]||null);
     pesan.style.display='none';
   },undefined,()=>{pesan.textContent='Gagal memuat '+m.glb;pesan.style.display='flex'});
