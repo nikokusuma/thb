@@ -1,5 +1,5 @@
 {
- "versi": "1.0.0",
+ "versi": "1.1.0",
  "model": [
   {
    "id": "prahara",
@@ -355,6 +355,42 @@
    "grup": "Model harian",
    "glb": "models/profesi/petani.gltf",
    "versi": "1.3.1"
+  },
+  {
+   "id": "riakara",
+   "nama": "Riakara",
+   "kategori": "karakter",
+   "grup": "Model harian",
+   "glb": "models/karakter/riakara.glb",
+   "pratinjau": "models/karakter/riakara.jpg",
+   "versi": "1.5.1"
+  },
+  {
+   "id": "koki",
+   "nama": "Koki",
+   "kategori": "profesi",
+   "grup": "Model harian",
+   "glb": "models/profesi/koki.glb",
+   "pratinjau": "models/profesi/koki.jpg",
+   "versi": "1.5.1"
+  },
+  {
+   "id": "katak",
+   "nama": "Katak",
+   "kategori": "hewan",
+   "grup": "Model harian",
+   "glb": "models/hewan/katak.glb",
+   "pratinjau": "models/hewan/katak.jpg",
+   "versi": "1.5.1"
+  },
+  {
+   "id": "pohon_pisang",
+   "nama": "Pohon pisang",
+   "kategori": "tanaman",
+   "grup": "Model harian",
+   "glb": "models/tanaman/pohon_pisang.glb",
+   "pratinjau": "models/tanaman/pohon_pisang.jpg",
+   "versi": "1.5.1"
   }
  ]
 }
