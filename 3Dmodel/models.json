@@ -1,0 +1,360 @@
+{
+ "versi": "1.0.0",
+ "model": [
+  {
+   "id": "prahara",
+   "nama": "Prahara",
+   "kategori": "karakter",
+   "grup": "Karakter",
+   "glb": "models/karakter/prahara.glb",
+   "versi": ""
+  },
+  {
+   "id": "rexantara",
+   "nama": "Rexantara",
+   "kategori": "karakter",
+   "grup": "Karakter",
+   "glb": "models/karakter/rexantara.glb",
+   "versi": ""
+  },
+  {
+   "id": "anak_laki_laki",
+   "nama": "Anak laki-laki",
+   "kategori": "manusia",
+   "grup": "Manusia",
+   "glb": "models/manusia/anak_laki_laki.glb",
+   "versi": ""
+  },
+  {
+   "id": "anak_perempuan",
+   "nama": "Anak perempuan",
+   "kategori": "manusia",
+   "grup": "Manusia",
+   "glb": "models/manusia/anak_perempuan.glb",
+   "versi": ""
+  },
+  {
+   "id": "laki_laki_dewasa",
+   "nama": "Laki-laki dewasa",
+   "kategori": "manusia",
+   "grup": "Manusia",
+   "glb": "models/manusia/laki_laki_dewasa.glb",
+   "versi": ""
+  },
+  {
+   "id": "perempuan_dewasa",
+   "nama": "Perempuan dewasa",
+   "kategori": "manusia",
+   "grup": "Manusia",
+   "glb": "models/manusia/perempuan_dewasa.glb",
+   "versi": ""
+  },
+  {
+   "id": "kakek",
+   "nama": "Kakek",
+   "kategori": "manusia",
+   "grup": "Manusia",
+   "glb": "models/manusia/kakek.glb",
+   "versi": ""
+  },
+  {
+   "id": "nenek",
+   "nama": "Nenek",
+   "kategori": "manusia",
+   "grup": "Manusia",
+   "glb": "models/manusia/nenek.glb",
+   "versi": ""
+  },
+  {
+   "id": "bayi",
+   "nama": "Bayi",
+   "kategori": "manusia",
+   "grup": "Manusia",
+   "glb": "models/manusia/bayi.glb",
+   "versi": ""
+  },
+  {
+   "id": "mobil",
+   "nama": "Mobil",
+   "kategori": "benda",
+   "grup": "Kendaraan",
+   "glb": "models/benda/mobil.glb",
+   "versi": ""
+  },
+  {
+   "id": "motor",
+   "nama": "Motor",
+   "kategori": "benda",
+   "grup": "Kendaraan",
+   "glb": "models/benda/motor.glb",
+   "versi": ""
+  },
+  {
+   "id": "sepeda",
+   "nama": "Sepeda",
+   "kategori": "benda",
+   "grup": "Kendaraan",
+   "glb": "models/benda/sepeda.glb",
+   "versi": ""
+  },
+  {
+   "id": "pohon",
+   "nama": "Pohon",
+   "kategori": "tanaman",
+   "grup": "Tumbuhan",
+   "glb": "models/tanaman/pohon.glb",
+   "versi": ""
+  },
+  {
+   "id": "pohon_kelapa",
+   "nama": "Pohon kelapa",
+   "kategori": "tanaman",
+   "grup": "Tumbuhan",
+   "glb": "models/tanaman/pohon_kelapa.glb",
+   "versi": ""
+  },
+  {
+   "id": "bunga",
+   "nama": "Bunga",
+   "kategori": "tanaman",
+   "grup": "Tumbuhan",
+   "glb": "models/tanaman/bunga.glb",
+   "versi": ""
+  },
+  {
+   "id": "rumput",
+   "nama": "Rumput",
+   "kategori": "tanaman",
+   "grup": "Tumbuhan",
+   "glb": "models/tanaman/rumput.glb",
+   "versi": ""
+  },
+  {
+   "id": "kupu_kupu",
+   "nama": "Kupu-kupu",
+   "kategori": "hewan",
+   "grup": "Hewan",
+   "glb": "models/hewan/kupu_kupu.glb",
+   "versi": ""
+  },
+  {
+   "id": "lebah",
+   "nama": "Lebah",
+   "kategori": "hewan",
+   "grup": "Hewan",
+   "glb": "models/hewan/lebah.glb",
+   "versi": ""
+  },
+  {
+   "id": "burung_merpati",
+   "nama": "Merpati",
+   "kategori": "hewan",
+   "grup": "Hewan",
+   "glb": "models/hewan/burung_merpati.glb",
+   "versi": ""
+  },
+  {
+   "id": "elang",
+   "nama": "Elang",
+   "kategori": "hewan",
+   "grup": "Hewan",
+   "glb": "models/hewan/elang.glb",
+   "versi": ""
+  },
+  {
+   "id": "burung_hantu",
+   "nama": "Burung hantu",
+   "kategori": "hewan",
+   "grup": "Hewan",
+   "glb": "models/hewan/burung_hantu.glb",
+   "versi": ""
+  },
+  {
+   "id": "anjing",
+   "nama": "Anjing",
+   "kategori": "hewan",
+   "grup": "Hewan",
+   "glb": "models/hewan/anjing.glb",
+   "versi": ""
+  },
+  {
+   "id": "kucing",
+   "nama": "Kucing",
+   "kategori": "hewan",
+   "grup": "Hewan",
+   "glb": "models/hewan/kucing.glb",
+   "versi": ""
+  },
+  {
+   "id": "kura_kura",
+   "nama": "Kura-kura",
+   "kategori": "hewan",
+   "grup": "Hewan",
+   "glb": "models/hewan/kura_kura.glb",
+   "versi": ""
+  },
+  {
+   "id": "ikan",
+   "nama": "Ikan",
+   "kategori": "hewan",
+   "grup": "Hewan",
+   "glb": "models/hewan/ikan.glb",
+   "versi": ""
+  },
+  {
+   "id": "hiu",
+   "nama": "Hiu",
+   "kategori": "hewan",
+   "grup": "Hewan",
+   "glb": "models/hewan/hiu.glb",
+   "versi": ""
+  },
+  {
+   "id": "lumba_lumba",
+   "nama": "Lumba-lumba",
+   "kategori": "hewan",
+   "grup": "Hewan",
+   "glb": "models/hewan/lumba_lumba.glb",
+   "versi": ""
+  },
+  {
+   "id": "kubus",
+   "nama": "Kubus",
+   "kategori": "pelajaran",
+   "grup": "Media belajar",
+   "glb": "models/pelajaran/kubus.glb",
+   "mapel": "Matematika",
+   "versi": "1.4.0"
+  },
+  {
+   "id": "balok",
+   "nama": "Balok",
+   "kategori": "pelajaran",
+   "grup": "Media belajar",
+   "glb": "models/pelajaran/balok.glb",
+   "mapel": "Matematika",
+   "versi": "1.4.0"
+  },
+  {
+   "id": "prisma_segitiga",
+   "nama": "Prisma segitiga",
+   "kategori": "pelajaran",
+   "grup": "Media belajar",
+   "glb": "models/pelajaran/prisma_segitiga.glb",
+   "mapel": "Matematika",
+   "versi": "1.4.0"
+  },
+  {
+   "id": "limas_segi_empat",
+   "nama": "Limas segi empat",
+   "kategori": "pelajaran",
+   "grup": "Media belajar",
+   "glb": "models/pelajaran/limas_segi_empat.glb",
+   "mapel": "Matematika",
+   "versi": "1.4.0"
+  },
+  {
+   "id": "tabung",
+   "nama": "Tabung",
+   "kategori": "pelajaran",
+   "grup": "Media belajar",
+   "glb": "models/pelajaran/tabung.glb",
+   "mapel": "Matematika",
+   "versi": "1.4.0"
+  },
+  {
+   "id": "kerucut",
+   "nama": "Kerucut",
+   "kategori": "pelajaran",
+   "grup": "Media belajar",
+   "glb": "models/pelajaran/kerucut.glb",
+   "mapel": "Matematika",
+   "versi": "1.4.0"
+  },
+  {
+   "id": "bola",
+   "nama": "Bola",
+   "kategori": "pelajaran",
+   "grup": "Media belajar",
+   "glb": "models/pelajaran/bola.glb",
+   "mapel": "Matematika",
+   "versi": "1.4.0"
+  },
+  {
+   "id": "rangka_manusia",
+   "nama": "Rangka manusia",
+   "kategori": "pelajaran",
+   "grup": "Media belajar",
+   "glb": "models/pelajaran/rangka_manusia.glb",
+   "mapel": "IPA",
+   "versi": "1.4.0"
+  },
+  {
+   "id": "sistem_pernapasan",
+   "nama": "Sistem pernapasan",
+   "kategori": "pelajaran",
+   "grup": "Media belajar",
+   "glb": "models/pelajaran/sistem_pernapasan.glb",
+   "mapel": "IPA",
+   "versi": "1.4.0"
+  },
+  {
+   "id": "sistem_pencernaan",
+   "nama": "Sistem pencernaan",
+   "kategori": "pelajaran",
+   "grup": "Media belajar",
+   "glb": "models/pelajaran/sistem_pencernaan.glb",
+   "mapel": "IPA",
+   "versi": "1.4.0"
+  },
+  {
+   "id": "globe_peta_dunia",
+   "nama": "Globe peta dunia",
+   "kategori": "pelajaran",
+   "grup": "Media belajar",
+   "glb": "models/pelajaran/globe_peta_dunia.glb",
+   "mapel": "IPS",
+   "versi": "1.4.0"
+  },
+  {
+   "id": "gajah",
+   "nama": "Gajah",
+   "kategori": "hewan",
+   "grup": "Model harian",
+   "glb": "models/hewan/gajah.gltf",
+   "versi": "1.3.2"
+  },
+  {
+   "id": "botika",
+   "nama": "Botika",
+   "kategori": "karakter",
+   "grup": "Model harian",
+   "glb": "models/karakter/botika.gltf",
+   "versi": "1.3.6"
+  },
+  {
+   "id": "kipas_angin",
+   "nama": "Kipas angin",
+   "kategori": "benda",
+   "grup": "Model harian",
+   "glb": "models/benda/kipas_angin.gltf",
+   "versi": "1.3.4"
+  },
+  {
+   "id": "kaktus",
+   "nama": "Kaktus",
+   "kategori": "tanaman",
+   "grup": "Model harian",
+   "glb": "models/tanaman/kaktus.gltf",
+   "versi": "1.3.3"
+  },
+  {
+   "id": "petani",
+   "nama": "Petani",
+   "kategori": "profesi",
+   "grup": "Model harian",
+   "glb": "models/profesi/petani.gltf",
+   "versi": "1.3.1"
+  }
+ ]
+}

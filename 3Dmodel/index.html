@@ -1,0 +1,133 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Model 3D — Pratinjau</title>
+<style>
+*{box-sizing:border-box}body{margin:0;font-family:system-ui,sans-serif;background:#10151c;color:#e8edf3;display:flex;height:100vh;overflow:hidden}
+#side{width:300px;max-width:42vw;background:#171e28;display:flex;flex-direction:column;border-right:1px solid #263041}
+#side h1{font-size:16px;margin:12px 12px 6px}
+#cari{margin:6px 12px;padding:8px;border-radius:8px;border:1px solid #2c3a4e;background:#0f141b;color:#fff}
+#kat{display:flex;flex-wrap:wrap;gap:6px;padding:4px 12px}
+#kat button{border:1px solid #2c3a4e;background:#0f141b;color:#cfd8e3;border-radius:14px;padding:3px 10px;font-size:12px;cursor:pointer}
+#kat button.on{background:#3b82f6;border-color:#3b82f6;color:#fff}
+#daftar{flex:1;overflow:auto;padding:6px 8px 12px}
+.item{padding:8px 10px;border-radius:8px;cursor:pointer;font-size:14px;display:flex;justify-content:space-between;gap:8px}
+.item:hover{background:#202a38}.item.on{background:#2b3b55}.item small{color:#8ea0b8}
+#main{flex:1;position:relative}
+#c{width:100%;height:100%;display:block}
+#info{position:absolute;left:12px;top:10px;background:#000a;padding:8px 12px;border-radius:10px;font-size:13px;max-width:70%}
+#info b{font-size:16px}
+#bar{position:absolute;left:12px;right:12px;bottom:12px;display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+#bar button,#bar a{background:#000b;color:#fff;border:1px solid #3a4a62;border-radius:8px;padding:6px 10px;font-size:13px;cursor:pointer;text-decoration:none}
+#bar button.on{background:#3b82f6;border-color:#3b82f6}
+#pesan{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;color:#8ea0b8;pointer-events:none;text-align:center;padding:20px}
+@media(max-width:640px){body{flex-direction:column}#side{width:100%;max-width:none;height:36vh;border-right:0;border-bottom:1px solid #263041}}
+</style>
+</head>
+<body>
+<div id="side">
+  <h1>Koleksi Model 3D</h1>
+  <input id="cari" placeholder="Cari model…">
+  <div id="kat"></div>
+  <div id="daftar"></div>
+</div>
+<div id="main">
+  <canvas id="c"></canvas>
+  <div id="info"><b id="nama">Pilih model</b><div id="meta"></div></div>
+  <div id="bar"></div>
+  <div id="pesan">Memuat daftar model…</div>
+</div>
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}</script>
+<script type="module">
+import * as THREE from 'three';
+import {OrbitControls} from 'three/addons/controls/OrbitControls.js';
+import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js';
+import {RoomEnvironment} from 'three/addons/environments/RoomEnvironment.js';
+
+const $=s=>document.querySelector(s);
+const canvas=$('#c'),pesan=$('#pesan');
+const renderer=new THREE.WebGLRenderer({canvas,antialias:true});
+renderer.setPixelRatio(Math.min(devicePixelRatio,2));
+const scene=new THREE.Scene();scene.background=new THREE.Color(0x1b2432);
+scene.environment=new THREE.PMREMGenerator(renderer).fromScene(new RoomEnvironment(),0.04).texture;
+const kamera=new THREE.PerspectiveCamera(35,1,0.05,500);
+const ctl=new OrbitControls(kamera,canvas);ctl.enableDamping=true;
+scene.add(new THREE.HemisphereLight(0xffffff,0x445566,0.7));
+const dl=new THREE.DirectionalLight(0xffffff,1.6);dl.position.set(3,6,4);scene.add(dl);
+const lantai=new THREE.Mesh(new THREE.CircleGeometry(30,64),new THREE.MeshStandardMaterial({color:0x26324a,roughness:1}));
+lantai.rotation.x=-Math.PI/2;scene.add(lantai);
+scene.add(new THREE.GridHelper(20,20,0x3a4a66,0x2c3a52));
+
+let daftar=[],kategoriAktif='semua',aktif=null,model=null,mixer=null,aksi={},clipAktif=null,putar=true;
+const clock=new THREE.Clock();
+const loader=new GLTFLoader();
+
+function ukuran(){const m=$('#main');renderer.setSize(m.clientWidth,m.clientHeight,false);kamera.aspect=m.clientWidth/m.clientHeight;kamera.updateProjectionMatrix()}
+addEventListener('resize',ukuran);ukuran();
+
+function gambarDaftar(){
+  const q=$('#cari').value.trim().toLowerCase();
+  const el=$('#daftar');el.innerHTML='';
+  daftar.filter(m=>(kategoriAktif==='semua'||m.kategori===kategoriAktif)&&(!q||m.nama.toLowerCase().includes(q))).forEach(m=>{
+    const d=document.createElement('div');d.className='item'+(aktif&&aktif.id===m.id?' on':'');
+    d.innerHTML=`<span>${m.nama}</span><small>${m.kategori}</small>`;
+    d.onclick=()=>buka(m);el.appendChild(d);
+  });
+}
+function gambarKategori(){
+  const ks=['semua',...new Set(daftar.map(m=>m.kategori))];
+  const el=$('#kat');el.innerHTML='';
+  ks.forEach(k=>{const b=document.createElement('button');b.textContent=k;b.className=k===kategoriAktif?'on':'';b.onclick=()=>{kategoriAktif=k;gambarKategori();gambarDaftar()};el.appendChild(b)});
+}
+$('#cari').oninput=gambarDaftar;
+
+function mainkan(nama){
+  Object.values(aksi).forEach(a=>a.stop());
+  clipAktif=nama;if(nama&&aksi[nama]){aksi[nama].reset().play()}
+  document.querySelectorAll('#bar button.clip').forEach(b=>b.classList.toggle('on',b.dataset.c===nama));
+}
+function bar(m,clips){
+  const el=$('#bar');el.innerHTML='';
+  clips.forEach(n=>{const b=document.createElement('button');b.className='clip';b.dataset.c=n;b.textContent=n;b.onclick=()=>mainkan(n);el.appendChild(b)});
+  const r=document.createElement('button');r.textContent='Putar otomatis';r.className=putar?'on':'';r.onclick=()=>{putar=!putar;ctl.autoRotate=putar;r.classList.toggle('on',putar)};el.appendChild(r);
+  if(m.glb){const a=document.createElement('a');a.href=m.glb;a.textContent='Unduh model';a.download='';el.appendChild(a)}
+  if(m.zip){const a=document.createElement('a');a.href=m.zip;a.textContent='Unduh ZIP';a.download='';el.appendChild(a)}
+}
+function buka(m){
+  aktif=m;gambarDaftar();pesan.textContent='Memuat '+m.nama+'…';pesan.style.display='flex';
+  location.hash=m.id;
+  loader.load(m.glb,g=>{
+    if(model){scene.remove(model)}
+    model=g.scene;scene.add(model);
+    const box=new THREE.Box3().setFromObject(model),sz=box.getSize(new THREE.Vector3()),c=box.getCenter(new THREE.Vector3());
+    const r=Math.max(sz.x,sz.y,sz.z)||1;
+    kamera.position.set(c.x+r*1.4,c.y+r*0.8,c.z+r*1.9);ctl.target.copy(c);ctl.autoRotate=putar;ctl.autoRotateSpeed=1.5;ctl.update();
+    mixer=new THREE.AnimationMixer(model);aksi={};
+    g.animations.forEach(a=>{aksi[a.name]=mixer.clipAction(a)});
+    const names=Object.keys(aksi);
+    $('#nama').textContent=m.nama;
+    let tulang=0;model.traverse(o=>{if(o.isBone)tulang++});
+    $('#meta').textContent=`${m.kategori} · tinggi ± ${sz.y.toFixed(2)} m · ${tulang} tulang · ${names.length} animasi`;
+    bar(m,names);
+    mainkan(names.includes('Diam')?'Diam':names[0]||null);
+    pesan.style.display='none';
+  },undefined,()=>{pesan.textContent='Gagal memuat '+m.glb;pesan.style.display='flex'});
+}
+
+(async()=>{
+  try{
+    const r=await fetch('models.json?'+Date.now());daftar=(await r.json()).model;
+    gambarKategori();gambarDaftar();
+    pesan.textContent='Pilih model di daftar';
+    const id=location.hash.slice(1);const m=daftar.find(x=>x.id===id);if(m)buka(m);
+  }catch(e){pesan.textContent='models.json belum ada atau gagal dimuat'}
+})();
+
+renderer.setAnimationLoop(()=>{
+  const dt=clock.getDelta();if(mixer)mixer.update(dt);ctl.update();renderer.render(scene,kamera);
+});
+</script>
+</body>
+</html>
