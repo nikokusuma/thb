@@ -1,0 +1,662 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Spasial - Tumpukan Kubus</title>
+<meta name="app-version" content="1.0.0">
+<style>
+/* VOICE: jelas dan ramah, seperti alat peraga kubus di meja guru
+   IDEA: guru menyusun kubus di papan 3D; murid membaca tumpukan lalu menggambar tampaknya di kotak kertas berpetak
+   PICTURE: panggung 3D di kiri, kertas petak empat tampak di kanan
+   COLOUR and TYPE: kobalt untuk bidang utama, kuning untuk aksi; Trebuchet/Segoe sistem agar ringan di komputer sekolah
+   LAYOUT: bar atas dengan tab Guru/Murid; dua kolom, ditumpuk di bawah 900px */
+:root{color-scheme:light dark;--bg:light-dark(#fff,#0e1526);--ink:light-dark(#14213d,#e8eefc);--mut:light-dark(#5a6785,#9fb0d4);
+--card:light-dark(#f3f6ff,#16213a);--line:light-dark(#cfd9f3,#2a3a63);--cob:#1f4fd8;--acc:#f5b100;--stage:light-dark(#e9eefb,#111a30);--ok:#16a34a;--bad:#dc2626}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "Segoe UI",Trebuchet MS,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{margin:0;line-height:1.1}
+header{background:var(--cob);color:#fff;padding:12px max(3vw,12px) 0}
+.hw{max-width:1280px;margin:0 auto;display:flex;flex-wrap:wrap;align-items:flex-end;gap:8px 18px}
+h1{font-size:clamp(24px,3.6vw,36px)}
+.ver{font-size:12px;font-weight:800;background:#fff;color:var(--cob);border-radius:99px;padding:2px 10px;align-self:center}
+header p{margin:0 0 4px;color:#dbe5ff;flex:1 1 240px}
+nav.tabs{display:flex;gap:6px;width:100%;margin-top:8px}
+nav.tabs button{font:700 17px inherit;font-family:inherit;border:0;border-radius:12px 12px 0 0;padding:10px 22px;min-height:46px;cursor:pointer;background:#3a68e8;color:#dbe5ff}
+nav.tabs button[aria-selected=true]{background:var(--bg);color:var(--ink);box-shadow:inset 0 5px 0 var(--acc)}
+button:focus-visible,input:focus-visible,select:focus-visible,.cell:focus-visible{outline:3px solid #ffbf3c;outline-offset:2px}
+main{max-width:1280px;margin:0 auto;padding:14px max(3vw,12px) 40px;display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:16px;align-items:start}
+@media(max-width:900px){main{grid-template-columns:minmax(0,1fr)}}
+.card{background:var(--card);border:2px solid var(--line);border-radius:16px;overflow:hidden}
+.card>h2{font-size:18px;padding:12px 14px 0}
+.stage{position:relative;height:min(58vh,560px);min-height:320px;background:var(--stage)}
+.stage canvas{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none}
+.stage .hint{position:absolute;left:10px;bottom:8px;font-size:12px;color:var(--mut);background:light-dark(#ffffffcc,#0e1526cc);padding:2px 10px;border-radius:99px;pointer-events:none}
+.cover{position:absolute;inset:0;display:grid;place-items:center;text-align:center;padding:20px;background:var(--stage);font-weight:700;color:var(--mut)}
+.pad{padding:12px 14px;display:grid;gap:10px}
+.row{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.btn{font:700 15px inherit;font-family:inherit;min-height:44px;padding:8px 14px;border-radius:12px;border:2px solid var(--line);background:var(--bg);color:var(--ink);cursor:pointer}
+.btn[aria-pressed=true]{background:var(--cob);border-color:var(--cob);color:#fff}
+.btn.go{background:var(--acc);border-color:var(--acc);color:#1b1400}
+.btn.sm{min-height:40px;padding:4px 12px;font-size:14px}
+.btn.danger{color:var(--bad)}
+label.f{display:flex;gap:8px;align-items:center;font-weight:600;font-size:14px;min-height:36px}
+label.f input[type=checkbox]{width:20px;height:20px}
+select,input[type=text],input[type=number]{font:inherit;min-height:40px;border-radius:10px;border:2px solid var(--line);background:var(--bg);color:var(--ink);padding:4px 8px}
+input[type=text]{width:100%}
+.pal{display:flex;gap:6px;flex-wrap:wrap}
+.sw{width:44px;height:44px;border-radius:12px;border:3px solid transparent;cursor:pointer;font-weight:800;color:#0008;font-size:15px;box-shadow:inset 0 0 0 1px #0003}
+.sw[aria-pressed=true]{border-color:var(--ink);box-shadow:0 0 0 2px var(--bg) inset}
+.sw.erase{background:repeating-linear-gradient(45deg,var(--bg),var(--bg) 5px,var(--line) 5px,var(--line) 8px);color:var(--ink)}
+.sizes{display:flex;gap:10px;flex-wrap:wrap;align-items:center;font-size:14px;font-weight:600}
+.sizes input{width:62px}
+.views{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;padding:12px 14px}
+@media(max-width:520px){.views{grid-template-columns:minmax(0,1fr)}}
+.vw{background:var(--bg);border:2px solid var(--line);border-radius:12px;padding:8px}
+.vw h3{font-size:15px;display:flex;justify-content:space-between;gap:6px;margin-bottom:6px}
+.vw h3 span{font-weight:600;font-size:12px;color:var(--mut)}
+.vw.ok{border-color:var(--ok)}.vw.bad{border-color:var(--bad)}
+.grid{display:grid;gap:0;border:2px solid var(--ink);width:100%;touch-action:none;user-select:none;background:var(--bg)}
+.cell{aspect-ratio:1;border:1px solid var(--line);display:grid;place-items:center;font-weight:800;font-size:clamp(9px,1.6vw,14px);color:#0009;cursor:pointer;position:relative}
+.cell.wrong::after{content:"";position:absolute;inset:1px;border:3px solid var(--bad);pointer-events:none}
+.cell.right::after{content:"";position:absolute;inset:1px;border:2px solid var(--ok);pointer-events:none;opacity:.6}
+.cell.key{opacity:.9}
+.fb{font-weight:700;font-size:13px;min-height:1.3em;margin-top:4px}
+.fb.ok{color:var(--ok)}.fb.bad{color:var(--bad)}
+.score{font-size:18px;font-weight:800}
+.mut{color:var(--mut);font-size:13px}
+.keys{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+@media(max-width:520px){.keys{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.keys .grid{pointer-events:none}.keys .cell{cursor:default}
+.list{display:grid;gap:6px;max-height:180px;overflow:auto}
+.list .it{display:flex;gap:6px;align-items:center;justify-content:space-between;border:2px solid var(--line);border-radius:10px;padding:4px 8px;background:var(--bg)}
+.toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 18px;border-radius:99px;font-weight:700;z-index:9;box-shadow:0 6px 20px #0004}
+@media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important}}
+</style>
+</head>
+<body>
+<header>
+  <div class="hw">
+    <h1>Spasial</h1><span class="ver" id="ver">v1.0.0</span>
+    <p>Guru menyusun kubus, murid menggambar tampak depan, kanan, kiri, dan atas.</p>
+    <nav class="tabs" role="tablist" aria-label="Mode">
+      <button role="tab" id="tabG" aria-selected="true">Guru</button>
+      <button role="tab" id="tabM" aria-selected="false">Murid</button>
+    </nav>
+  </div>
+</header>
+
+<main>
+  <!-- PANGGUNG 3D (dipakai bersama) -->
+  <section class="card" aria-label="Tumpukan kubus 3D">
+    <div class="stage" id="stage">
+      <canvas id="cv" aria-label="Tumpukan kubus 3D. Seret untuk memutar."></canvas>
+      <div class="hint" id="hint">Seret: putar · Cubit/gulir: zoom</div>
+      <div class="cover" id="cover" hidden>Tumpukan disembunyikan oleh guru. Gambar tampaknya dari soal yang dibacakan guru.</div>
+    </div>
+    <div class="pad">
+      <div class="row" id="camRow" role="group" aria-label="Arah pandang">
+        <button class="btn sm" data-cam="iso">Miring</button>
+        <button class="btn sm" data-cam="front">Depan</button>
+        <button class="btn sm" data-cam="right">Kanan</button>
+        <button class="btn sm" data-cam="left">Kiri</button>
+        <button class="btn sm" data-cam="top">Atas</button>
+      </div>
+      <div class="mut" id="countInfo"></div>
+    </div>
+  </section>
+
+  <!-- PANEL GURU -->
+  <section id="panelG" class="card" aria-label="Panel guru">
+    <h2>Susun tumpukan</h2>
+    <div class="pad">
+      <div class="row" role="group" aria-label="Alat">
+        <button class="btn" id="toolAdd" aria-pressed="true">＋ Tambah</button>
+        <button class="btn" id="toolDel" aria-pressed="false">－ Hapus</button>
+        <button class="btn" id="toolPaint" aria-pressed="false">🎨 Warnai</button>
+      </div>
+      <div>
+        <div class="mut" style="margin-bottom:4px">Warna kubus</div>
+        <div class="pal" id="pal" role="group" aria-label="Warna"></div>
+      </div>
+      <div class="sizes">
+        <span>Papan:</span>
+        <label>Lebar <input type="number" id="szW" min="1" max="8" value="4"></label>
+        <label>Dalam <input type="number" id="szD" min="1" max="8" value="4"></label>
+        <label>Tinggi <input type="number" id="szH" min="1" max="8" value="4"></label>
+      </div>
+      <label class="f"><input type="checkbox" id="optGrav" checked> Gravitasi (kubus selalu menumpuk dari bawah)</label>
+      <div class="row">
+        <button class="btn sm" id="btnRand">🎲 Acak</button>
+        <button class="btn sm danger" id="btnClear">Kosongkan</button>
+      </div>
+    </div>
+
+    <h2>Pengaturan soal</h2>
+    <div class="pad">
+      <label class="f"><input type="checkbox" id="optColor" checked> Murid harus mewarnai sesuai warna kubus</label>
+      <label class="f"><input type="checkbox" id="optShow3d" checked> Murid boleh melihat tumpukan 3D</label>
+      <input type="text" id="soalName" placeholder="Nama soal (mis. Tumpukan 1)" maxlength="40" aria-label="Nama soal">
+      <div class="row">
+        <button class="btn go" id="btnShare">🔗 Salin tautan untuk murid</button>
+        <button class="btn" id="btnSave">💾 Simpan</button>
+        <button class="btn" id="btnTry">Coba sebagai murid →</button>
+      </div>
+      <div class="mut">Kode soal (bisa ditempel di mana saja):</div>
+      <input type="text" id="codeOut" readonly aria-label="Kode soal">
+      <div class="mut">Soal tersimpan di perangkat ini:</div>
+      <div class="list" id="saved"></div>
+    </div>
+
+    <h2>Kunci jawaban (otomatis)</h2>
+    <div class="pad"><div class="keys" id="keysG"></div></div>
+  </section>
+
+  <!-- PANEL MURID -->
+  <section id="panelM" class="card" aria-label="Panel murid" hidden>
+    <h2 id="mTitle">Gambar tampaknya</h2>
+    <div class="pad">
+      <div class="mut">Pilih warna, lalu ketuk atau seret pada petak. Ketuk lagi dengan alat hapus untuk mengosongkan.</div>
+      <div class="pal" id="palM" role="group" aria-label="Warna murid"></div>
+      <div class="row">
+        <button class="btn go" id="btnCheck">✔ Periksa jawaban</button>
+        <button class="btn sm" id="btnReset">Hapus semua gambar</button>
+        <button class="btn sm" id="btnKey" aria-pressed="false">Lihat kunci</button>
+      </div>
+      <div class="score" id="score" aria-live="polite"></div>
+    </div>
+    <div class="views" id="views"></div>
+    <div class="pad">
+      <div class="row">
+        <input type="text" id="codeIn" placeholder="Tempel kode soal dari guru di sini" aria-label="Kode soal dari guru" style="flex:1 1 220px">
+        <button class="btn sm" id="btnLoad">Buka soal</button>
+      </div>
+    </div>
+  </section>
+</main>
+
+<script type="importmap">{"imports":{"three":"./lib/three.module.min.js","three/addons/":"./lib/addons/"}}</script>
+<script type="module">
+import * as THREE from 'three';
+import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+
+const VERSION = '1.0.0';
+document.getElementById('ver').textContent = 'v' + VERSION;
+
+/* ===== Data ===== */
+const COLORS = [
+  { n:'Merah',  c:'#e53935', k:'M' },
+  { n:'Jingga', c:'#fb8c00', k:'J' },
+  { n:'Kuning', c:'#fdd835', k:'K' },
+  { n:'Hijau',  c:'#43a047', k:'H' },
+  { n:'Biru',   c:'#1e88e5', k:'B' },
+  { n:'Ungu',   c:'#8e24aa', k:'U' },
+  { n:'Merah muda', c:'#ec407a', k:'P' },
+  { n:'Abu-abu', c:'#b0b6c0', k:'A' }
+];
+/* Koordinat: x kiri->kanan, y bawah->atas, z 0 = belakang, D-1 = depan (dekat pengamat) */
+const S = {
+  w:4, d:4, h:4,
+  cubes:new Map(),       // "x,y,z" -> indeks warna
+  grav:true, colorMode:true, show3d:true, name:'',
+  tool:'add', color:2,
+  mode:'guru'
+};
+const key = (x,y,z) => x+','+y+','+z;
+const $ = id => document.getElementById(id);
+
+/* ===== Proyeksi: 4 tampak ===== */
+const VIEWS = {
+  front:{ n:'Depan', cols:()=>S.w },
+  right:{ n:'Kanan', cols:()=>S.d },
+  left: { n:'Kiri',  cols:()=>S.d },
+  top:  { n:'Atas',  cols:()=>S.w }
+};
+const vRows = v => (v==='top' ? S.d : S.h);
+const vCols = v => VIEWS[v].cols();
+
+function project(view){
+  const R = vRows(view), C = vCols(view);
+  const out = Array.from({length:R}, () => Array(C).fill(-1));
+  const depth = Array.from({length:R}, () => Array(C).fill(-Infinity));
+  for(const [k,ci] of S.cubes){
+    const [x,y,z] = k.split(',').map(Number);
+    let r,c,dp;
+    if(view==='front'){ r=S.h-1-y; c=x; dp=z; }            // pengamat di depan (z besar)
+    else if(view==='right'){ r=S.h-1-y; c=S.d-1-z; dp=x; } // pengamat di kanan; kiri gambar = depan
+    else if(view==='left'){ r=S.h-1-y; c=z; dp=-x; }       // pengamat di kiri; kanan gambar = depan
+    else { r=z; c=x; dp=y; }                                // dari atas; baris atas = belakang
+    if(dp > depth[r][c]){ depth[r][c]=dp; out[r][c]=ci; }
+  }
+  return out;
+}
+
+/* ===== Three.js ===== */
+const cv = $('cv'), stage = $('stage');
+const renderer = new THREE.WebGLRenderer({ canvas:cv, antialias:true });
+renderer.setPixelRatio(Math.min(devicePixelRatio,2));
+const scene = new THREE.Scene();
+const camera = new THREE.PerspectiveCamera(40, 1, .1, 200);
+const controls = new OrbitControls(camera, cv);
+controls.enableDamping = true; controls.dampingFactor = .12;
+scene.add(new THREE.HemisphereLight(0xffffff, 0x8899bb, 1.5));
+const dl = new THREE.DirectionalLight(0xffffff, 1.7); dl.position.set(5,10,7); scene.add(dl);
+
+const boardGroup = new THREE.Group(), cubeGroup = new THREE.Group();
+scene.add(boardGroup, cubeGroup);
+const boxGeo = new THREE.BoxGeometry(1,1,1);
+const edgeGeo = new THREE.EdgesGeometry(boxGeo);
+const edgeMat = new THREE.LineBasicMaterial({ color:0x1a2340 });
+const matCache = COLORS.map(o => new THREE.MeshStandardMaterial({ color:o.c, roughness:.55, metalness:0 }));
+let floorMesh = null;
+
+// pusat papan: x 0..w, z 0..d dalam satuan sel. Sel (x,y,z) berpusat di (x+.5, y+.5, z+.5 - d)... gunakan sistem langsung:
+// posisi dunia = (x+.5 - w/2, y+.5, z+.5 - d/2)
+const wx = x => x + .5 - S.w/2, wy = y => y + .5, wz = z => z + .5 - S.d/2;
+
+function themeDark(){ return matchMedia('(prefers-color-scheme: dark)').matches && document.documentElement.dataset.theme!=='light' || document.documentElement.dataset.theme==='dark'; }
+
+function rebuildBoard(){
+  boardGroup.clear();
+  const dark = themeDark();
+  scene.background = new THREE.Color(dark ? 0x111a30 : 0xe9eefb);
+  const plane = new THREE.Mesh(new THREE.PlaneGeometry(S.w,S.d), new THREE.MeshBasicMaterial({ color: dark?0x1c2a4d:0xdfe6f8, side:THREE.DoubleSide }));
+  plane.rotation.x = -Math.PI/2; plane.position.y = -0.001;
+  floorMesh = plane; boardGroup.add(plane);
+  const pts = [];
+  for(let i=0;i<=S.w;i++) pts.push(i-S.w/2,0,-S.d/2, i-S.w/2,0,S.d/2);
+  for(let j=0;j<=S.d;j++) pts.push(-S.w/2,0,j-S.d/2, S.w/2,0,j-S.d/2);
+  const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pts,3));
+  boardGroup.add(new THREE.LineSegments(g, new THREE.LineBasicMaterial({ color: dark?0x5a6fa6:0x8d9bc4 })));
+}
+
+function rebuildCubes(){
+  cubeGroup.clear();
+  for(const [k,ci] of S.cubes){
+    const [x,y,z] = k.split(',').map(Number);
+    const m = new THREE.Mesh(boxGeo, matCache[ci]);
+    m.position.set(wx(x), wy(y), wz(z));
+    m.userData = { x,y,z };
+    m.add(new THREE.LineSegments(edgeGeo, edgeMat));
+    cubeGroup.add(m);
+  }
+  $('countInfo').textContent = S.cubes.size + ' kubus · papan ' + S.w + '×' + S.d + ' · tinggi maks ' + S.h;
+}
+
+function frame(){
+  const size = Math.max(S.w,S.d,S.h);
+  controls.target.set(0, S.h/2.4, 0);
+  controls.minDistance = size*1.2; controls.maxDistance = size*7;
+}
+const CAMS = {
+  iso:  v => [ v*.75, v*.7, v*.95 ],
+  front:v => [ 0, S.h/2.4, v ],
+  right:v => [ v, S.h/2.4, 0 ],
+  left: v => [ -v, S.h/2.4, 0 ],
+  top:  v => [ 0, v, 0.0001 ]
+};
+function setCam(name){
+  const size = Math.max(S.w,S.d,S.h);
+  const dist = size*2.6;
+  frame();
+  camera.up.set(0,1,0);
+  if(name==='top') camera.up.set(0,0,-1);
+  const p = CAMS[name](dist);
+  camera.position.set(p[0],p[1],p[2]);
+  camera.lookAt(controls.target);
+  controls.update();
+}
+document.querySelectorAll('[data-cam]').forEach(b => b.onclick = () => setCam(b.dataset.cam));
+
+function resize(){
+  const r = stage.getBoundingClientRect();
+  renderer.setSize(r.width, r.height, false);
+  camera.aspect = r.width / Math.max(r.height,1); camera.updateProjectionMatrix();
+}
+new ResizeObserver(resize).observe(stage);
+addEventListener('resize', resize);
+matchMedia('(prefers-color-scheme: dark)').addEventListener?.('change', rebuildBoard);
+new MutationObserver(rebuildBoard).observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']});
+
+const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+renderer.setAnimationLoop(() => { controls.update(); renderer.render(scene, camera); });
+
+/* ===== Gravitasi & edit ===== */
+function settle(){
+  if(!S.grav) return;
+  const cols = new Map();
+  for(const [k,ci] of S.cubes){
+    const [x,y,z] = k.split(',').map(Number);
+    const ck = x+','+z;
+    if(!cols.has(ck)) cols.set(ck, []);
+    cols.get(ck).push([y,ci]);
+  }
+  S.cubes.clear();
+  for(const [ck,arr] of cols){
+    const [x,z] = ck.split(',').map(Number);
+    arr.sort((a,b)=>a[0]-b[0]).forEach(([,ci],i) => S.cubes.set(key(x,i,z), ci));
+  }
+}
+function inBounds(x,y,z){ return x>=0&&x<S.w&&y>=0&&y<S.h&&z>=0&&z<S.d; }
+function fitToBounds(){
+  for(const k of [...S.cubes.keys()]){ const [x,y,z]=k.split(',').map(Number); if(!inBounds(x,y,z)) S.cubes.delete(k); }
+}
+function refreshAll(keepCam){
+  settle(); rebuildBoard(); rebuildCubes(); frame();
+  renderKeys();
+  if(S.mode==='murid') buildStudentGrids(true);
+  updateCode();
+  if(!keepCam) setCam('iso');
+}
+
+// raycast
+const ray = new THREE.Raycaster(), ptr = new THREE.Vector2();
+function pick(e){
+  const r = cv.getBoundingClientRect();
+  ptr.set(((e.clientX-r.left)/r.width)*2-1, -((e.clientY-r.top)/r.height)*2+1);
+  ray.setFromCamera(ptr, camera);
+  const hits = ray.intersectObjects([...cubeGroup.children, floorMesh], false);
+  return hits[0] || null;
+}
+let down = null;
+cv.addEventListener('pointerdown', e => { down = { x:e.clientX, y:e.clientY, t:performance.now() }; });
+cv.addEventListener('pointerup', e => {
+  if(!down || S.mode!=='guru') { down=null; return; }
+  const moved = Math.hypot(e.clientX-down.x, e.clientY-down.y); down=null;
+  if(moved > 6) return;
+  const hit = pick(e); if(!hit) return;
+  if(hit.object === floorMesh){
+    if(S.tool!=='add') return;
+    const x = Math.floor(hit.point.x + S.w/2), z = Math.floor(hit.point.z + S.d/2);
+    if(inBounds(x,0,z) && !S.cubes.has(key(x,0,z))){ S.cubes.set(key(x,0,z), S.color); refreshAll(true); }
+    return;
+  }
+  const { x,y,z } = hit.object.userData;
+  if(S.tool==='del'){ S.cubes.delete(key(x,y,z)); refreshAll(true); }
+  else if(S.tool==='paint'){ S.cubes.set(key(x,y,z), S.color); refreshAll(true); }
+  else {
+    const n = hit.face.normal.clone().round(); // sumbu dunia (kubus tidak berputar)
+    const nx=x+n.x, ny=y+n.y, nz=z+n.z;
+    if(inBounds(nx,ny,nz) && !S.cubes.has(key(nx,ny,nz))){ S.cubes.set(key(nx,ny,nz), S.color); refreshAll(true); }
+    else toast('Di luar papan atau sudah terisi');
+  }
+});
+
+/* ===== Palet ===== */
+function buildPalette(el, onPick, withErase){
+  el.innerHTML = '';
+  if(withErase){
+    const b = document.createElement('button'); b.className='sw erase'; b.textContent='✕'; b.title='Hapus petak'; b.setAttribute('aria-label','Penghapus'); b.dataset.i='-1'; b.setAttribute('aria-pressed','false');
+    b.onclick = () => onPick(-1); el.appendChild(b);
+  }
+  COLORS.forEach((o,i) => {
+    const b = document.createElement('button'); b.className='sw'; b.style.background=o.c; b.textContent=o.k; b.title=o.n; b.setAttribute('aria-label',o.n); b.dataset.i=i; b.setAttribute('aria-pressed','false');
+    b.onclick = () => onPick(i); el.appendChild(b);
+  });
+}
+function markPal(el, i){ el.querySelectorAll('.sw').forEach(b => b.setAttribute('aria-pressed', String(+b.dataset.i===i))); }
+buildPalette($('pal'), i => { S.color=i; markPal($('pal'),i); if(S.tool==='del') setTool('add'); }, false);
+markPal($('pal'), S.color);
+
+function setTool(t){
+  S.tool=t;
+  $('toolAdd').setAttribute('aria-pressed', String(t==='add'));
+  $('toolDel').setAttribute('aria-pressed', String(t==='del'));
+  $('toolPaint').setAttribute('aria-pressed', String(t==='paint'));
+}
+$('toolAdd').onclick = () => setTool('add');
+$('toolDel').onclick = () => setTool('del');
+$('toolPaint').onclick = () => setTool('paint');
+
+/* ===== Kunci otomatis (guru) ===== */
+function miniGrid(data, cols){
+  const g = document.createElement('div'); g.className='grid'; g.style.gridTemplateColumns = `repeat(${cols},1fr)`;
+  data.forEach(row => row.forEach(ci => {
+    const c = document.createElement('div'); c.className='cell';
+    if(ci>=0){ c.style.background = COLORS[ci].c; c.textContent = S.colorMode ? COLORS[ci].k : ''; }
+    g.appendChild(c);
+  }));
+  return g;
+}
+function renderKeys(){
+  const box = $('keysG'); box.innerHTML='';
+  for(const v of ['front','right','left','top']){
+    const w = document.createElement('div');
+    const t = document.createElement('div'); t.className='mut'; t.style.fontWeight='700'; t.textContent = VIEWS[v].n;
+    w.append(t, miniGrid(project(v), vCols(v))); box.appendChild(w);
+  }
+}
+
+/* ===== Kode soal ===== */
+function encode(){
+  let c = ''; for(const [k,ci] of S.cubes){ const [x,y,z]=k.split(',').map(Number); c += x+''+y+''+z+''+ci; }
+  const o = { v:1, w:S.w, d:S.d, h:S.h, g:+S.grav, k:+S.colorMode, s:+S.show3d, n:S.name, c };
+  const json = JSON.stringify(o);
+  return btoa(unescape(encodeURIComponent(json))).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');
+}
+function decode(code){
+  try{
+    code = code.trim(); const m = code.match(/[#&]s=([A-Za-z0-9_-]+)/); if(m) code = m[1];
+    const b64 = code.replace(/-/g,'+').replace(/_/g,'/'); const pad = '='.repeat((4-b64.length%4)%4);
+    const o = JSON.parse(decodeURIComponent(escape(atob(b64+pad))));
+    if(!o || !o.w || !o.d || !o.h) return null;
+    const cubes = new Map();
+    for(let i=0;i+3<(o.c||'').length;i+=4){ const t=o.c.substr(i,4); cubes.set(key(+t[0],+t[1],+t[2]), +t[3]); }
+    return { w:o.w, d:o.d, h:o.h, grav:!!o.g, colorMode:!!o.k, show3d:!!o.s, name:o.n||'', cubes };
+  }catch(e){ return null; }
+}
+function updateCode(){ $('codeOut').value = encode(); }
+function applyState(st){
+  S.w=st.w; S.d=st.d; S.h=st.h; S.grav=st.grav; S.colorMode=st.colorMode; S.show3d=st.show3d; S.name=st.name; S.cubes=st.cubes;
+  $('szW').value=S.w; $('szD').value=S.d; $('szH').value=S.h; $('optGrav').checked=S.grav; $('optColor').checked=S.colorMode; $('optShow3d').checked=S.show3d; $('soalName').value=S.name;
+}
+
+/* ===== Pengaturan guru ===== */
+function readSize(){
+  const cl = (el) => Math.max(1, Math.min(8, Math.round(+el.value||1)));
+  S.w=cl($('szW')); S.d=cl($('szD')); S.h=cl($('szH'));
+  $('szW').value=S.w; $('szD').value=S.d; $('szH').value=S.h;
+  fitToBounds(); refreshAll();
+}
+['szW','szD','szH'].forEach(id => $(id).onchange = readSize);
+$('optGrav').onchange = e => { S.grav = e.target.checked; refreshAll(true); };
+$('optColor').onchange = e => { S.colorMode = e.target.checked; renderKeys(); updateCode(); };
+$('optShow3d').onchange = e => { S.show3d = e.target.checked; updateCode(); };
+$('soalName').oninput = e => { S.name = e.target.value; updateCode(); };
+$('btnClear').onclick = () => { if(!S.cubes.size || confirm('Kosongkan semua kubus?')){ S.cubes.clear(); refreshAll(true); } };
+$('btnRand').onclick = () => {
+  S.cubes.clear();
+  const n = Math.max(3, Math.round(S.w*S.d*S.h*0.28));
+  const gravBackup = S.grav; S.grav = true;
+  for(let i=0;i<n;i++){
+    const x = Math.floor(Math.random()*S.w), z = Math.floor(Math.random()*S.d);
+    let y=0; while(S.cubes.has(key(x,y,z))) y++;
+    if(y < S.h) S.cubes.set(key(x,y,z), Math.floor(Math.random()*COLORS.length)%(S.colorMode?COLORS.length:1));
+  }
+  S.grav = gravBackup;
+  refreshAll(true);
+};
+async function copy(text){
+  try{ await navigator.clipboard.writeText(text); return true; }catch(e){
+    const t = $('codeOut'); t.select(); try{ return document.execCommand('copy'); }catch(_){ return false; }
+  }
+}
+$('btnShare').onclick = async () => {
+  if(!S.cubes.size){ toast('Susun kubus dulu'); return; }
+  const url = location.origin + location.pathname + '#s=' + encode();
+  toast(await copy(url) ? 'Tautan disalin. Kirim ke murid.' : 'Salin kode di kolom bawah');
+};
+$('btnTry').onclick = () => { if(!S.cubes.size){ toast('Susun kubus dulu'); return; } setMode('murid'); };
+
+/* simpan lokal */
+const LS = 'spasial.soal.v1';
+function loadList(){ try{ return JSON.parse(localStorage.getItem(LS)||'[]'); }catch(e){ return []; } }
+function saveList(a){ try{ localStorage.setItem(LS, JSON.stringify(a)); }catch(e){ toast('Penyimpanan perangkat penuh/dimatikan'); } }
+function renderSaved(){
+  const box = $('saved'); box.innerHTML='';
+  const a = loadList();
+  if(!a.length){ box.innerHTML = '<div class="mut">Belum ada.</div>'; return; }
+  a.forEach((it,i) => {
+    const r = document.createElement('div'); r.className='it';
+    const t = document.createElement('span'); t.textContent = it.name || ('Soal ' + (i+1)); t.style.fontWeight='700';
+    const o = document.createElement('button'); o.className='btn sm'; o.textContent='Buka'; o.onclick = () => { const st = decode(it.code); if(st){ applyState(st); refreshAll(); toast('Soal dibuka'); } };
+    const d = document.createElement('button'); d.className='btn sm danger'; d.textContent='Hapus'; d.onclick = () => { a.splice(i,1); saveList(a); renderSaved(); };
+    const g = document.createElement('span'); g.className='row'; g.append(o,d); r.append(t,g); box.appendChild(r);
+  });
+}
+$('btnSave').onclick = () => {
+  if(!S.cubes.size){ toast('Susun kubus dulu'); return; }
+  const a = loadList(); a.unshift({ name: S.name || ('Soal ' + (a.length+1)), code: encode() });
+  saveList(a.slice(0,30)); renderSaved(); toast('Tersimpan');
+};
+
+/* ===== Murid ===== */
+const ans = {};      // view -> 2D array
+let showKey = false, checked = false, mColor = 2;
+
+function emptyAns(){ for(const v of Object.keys(VIEWS)) ans[v] = Array.from({length:vRows(v)}, () => Array(vCols(v)).fill(-1)); }
+buildPalette($('palM'), i => { mColor=i; markPal($('palM'), i); }, true);
+markPal($('palM'), mColor);
+
+function buildStudentGrids(reset){
+  if(reset){ emptyAns(); checked=false; showKey=false; $('btnKey').setAttribute('aria-pressed','false'); $('score').textContent=''; }
+  const box = $('views'); box.innerHTML='';
+  for(const v of ['front','right','left','top']){
+    const wrap = document.createElement('div'); wrap.className='vw'; wrap.id='vw-'+v;
+    const h = document.createElement('h3'); h.innerHTML = `Tampak ${VIEWS[v].n}<span>${vCols(v)}×${vRows(v)}</span>`;
+    const g = document.createElement('div'); g.className='grid'; g.style.gridTemplateColumns=`repeat(${vCols(v)},1fr)`; g.dataset.v=v;
+    for(let r=0;r<vRows(v);r++) for(let c=0;c<vCols(v);c++){
+      const cell = document.createElement('div'); cell.className='cell'; cell.dataset.r=r; cell.dataset.c=c; cell.tabIndex = (r===0&&c===0)?0:-1; cell.setAttribute('role','button');
+      cell.setAttribute('aria-label', `${VIEWS[v].n} baris ${r+1} kolom ${c+1}`);
+      g.appendChild(cell);
+    }
+    const fb = document.createElement('div'); fb.className='fb'; fb.id='fb-'+v;
+    wrap.append(h,g,fb); box.appendChild(wrap);
+    paintGrid(v);
+    bindGrid(g, v);
+  }
+}
+function paintGrid(v){
+  const g = document.querySelector(`#vw-${v} .grid`); if(!g) return;
+  const keyData = showKey ? project(v) : null;
+  g.querySelectorAll('.cell').forEach(cell => {
+    const r=+cell.dataset.r, c=+cell.dataset.c;
+    const ci = keyData ? keyData[r][c] : ans[v][r][c];
+    cell.style.background = ci>=0 ? COLORS[ci].c : '';
+    cell.textContent = ci>=0 && S.colorMode ? COLORS[ci].k : '';
+    cell.classList.toggle('key', !!keyData);
+    cell.classList.remove('wrong','right');
+  });
+}
+function bindGrid(g, v){
+  let painting = false, lastCell = null;
+  const paint = cell => {
+    if(!cell || !cell.classList.contains('cell') || cell===lastCell || showKey) return; lastCell = cell;
+    const r=+cell.dataset.r, c=+cell.dataset.c;
+    let ci = mColor;
+    if(!S.colorMode && ci>=0) ci = 7; // mode bentuk saja: satu warna netral
+    ans[v][r][c] = ci;
+    cell.style.background = ci>=0 ? COLORS[ci].c : '';
+    cell.textContent = ci>=0 && S.colorMode ? COLORS[ci].k : '';
+    if(checked){ checked=false; $('score').textContent=''; document.querySelectorAll('.vw').forEach(w=>w.classList.remove('ok','bad')); document.querySelectorAll('.fb').forEach(f=>{f.textContent='';f.className='fb';}); document.querySelectorAll('.cell.wrong,.cell.right').forEach(c=>c.classList.remove('wrong','right')); }
+  };
+  g.addEventListener('pointerdown', e => { painting = true; lastCell=null; g.setPointerCapture?.(e.pointerId); paint(document.elementFromPoint(e.clientX,e.clientY)); e.preventDefault(); });
+  g.addEventListener('pointermove', e => { if(painting) paint(document.elementFromPoint(e.clientX,e.clientY)); });
+  const stop = () => { painting=false; lastCell=null; };
+  g.addEventListener('pointerup', stop); g.addEventListener('pointercancel', stop);
+  g.addEventListener('keydown', e => {
+    const cell = e.target; if(!cell.classList?.contains('cell')) return;
+    const r=+cell.dataset.r, c=+cell.dataset.c, R=vRows(v), C=vCols(v);
+    let nr=r,nc=c;
+    if(e.key==='Enter'||e.key===' '){ lastCell=null; paint(cell); e.preventDefault(); return; }
+    if(e.key==='ArrowRight') nc=Math.min(C-1,c+1); else if(e.key==='ArrowLeft') nc=Math.max(0,c-1);
+    else if(e.key==='ArrowDown') nr=Math.min(R-1,r+1); else if(e.key==='ArrowUp') nr=Math.max(0,r-1); else return;
+    e.preventDefault();
+    const next = g.querySelector(`.cell[data-r="${nr}"][data-c="${nc}"]`);
+    cell.tabIndex=-1; next.tabIndex=0; next.focus();
+  });
+}
+
+$('btnReset').onclick = () => { buildStudentGrids(true); };
+$('btnKey').onclick = () => {
+  showKey = !showKey; $('btnKey').setAttribute('aria-pressed', String(showKey));
+  for(const v of Object.keys(VIEWS)) paintGrid(v);
+};
+$('btnCheck').onclick = () => {
+  if(showKey){ showKey=false; $('btnKey').setAttribute('aria-pressed','false'); for(const v of Object.keys(VIEWS)) paintGrid(v); }
+  let okViews = 0, totalWrong = 0;
+  for(const v of Object.keys(VIEWS)){
+    const key2 = project(v); const g = document.querySelector(`#vw-${v} .grid`);
+    let wrong = 0;
+    g.querySelectorAll('.cell').forEach(cell => {
+      const r=+cell.dataset.r, c=+cell.dataset.c;
+      const a = ans[v][r][c], k = key2[r][c];
+      const same = S.colorMode ? a===k : ((a>=0)===(k>=0));
+      cell.classList.remove('wrong','right');
+      if(!same){ wrong++; cell.classList.add('wrong'); }
+    });
+    totalWrong += wrong;
+    const w = $('vw-'+v), fb = $('fb-'+v);
+    w.classList.toggle('ok', wrong===0); w.classList.toggle('bad', wrong>0);
+    fb.className = 'fb ' + (wrong===0?'ok':'bad');
+    fb.textContent = wrong===0 ? '✔ Benar' : `✘ ${wrong} petak belum tepat`;
+    if(!wrong) okViews++;
+  }
+  checked = true;
+  $('score').textContent = okViews===4 ? '🎉 Sempurna! Keempat tampak benar.' : `${okViews} dari 4 tampak benar. Petak bergaris merah perlu diperbaiki.`;
+};
+$('btnLoad').onclick = () => {
+  const st = decode($('codeIn').value);
+  if(!st){ toast('Kode tidak dikenali'); return; }
+  applyState(st); applyStudentSettings(); refreshAll(); buildStudentGrids(true); toast('Soal dibuka');
+};
+
+function applyStudentSettings(){
+  $('cover').hidden = S.show3d || S.mode!=='murid';
+  $('camRow').hidden = !S.show3d && S.mode==='murid';
+  $('mTitle').textContent = S.name ? ('Gambar tampaknya: ' + S.name) : 'Gambar tampaknya';
+  $('countInfo').hidden = !S.show3d && S.mode==='murid';
+  cubeGroup.visible = S.show3d || S.mode!=='murid';
+}
+
+/* ===== Mode ===== */
+function setMode(m){
+  S.mode = m;
+  $('tabG').setAttribute('aria-selected', String(m==='guru'));
+  $('tabM').setAttribute('aria-selected', String(m==='murid'));
+  $('panelG').hidden = m!=='guru';
+  $('panelM').hidden = m!=='murid';
+  $('hint').textContent = m==='guru' ? 'Ketuk sisi kubus/papan untuk bertindak · seret: putar' : 'Seret: putar · Cubit/gulir: zoom';
+  if(m==='murid'){ buildStudentGrids(true); }
+  applyStudentSettings();
+  scrollTo({top:0});
+}
+$('tabG').onclick = () => setMode('guru');
+$('tabM').onclick = () => { if(!S.cubes.size){ toast('Belum ada soal. Susun di tab Guru atau buka kode.'); } setMode('murid'); };
+
+/* ===== Toast ===== */
+let tt;
+function toast(msg){
+  document.querySelectorAll('.toast').forEach(n=>n.remove());
+  const t = document.createElement('div'); t.className='toast'; t.setAttribute('role','status'); t.textContent=msg; document.body.appendChild(t);
+  clearTimeout(tt); tt = setTimeout(()=>t.remove(), 2400);
+}
+
+/* ===== Mulai ===== */
+resize();
+const fromHash = location.hash.match(/s=([A-Za-z0-9_-]+)/);
+if(fromHash){
+  const st = decode(fromHash[1]);
+  if(st){ applyState(st); refreshAll(); setMode('murid'); }
+  else { refreshAll(); toast('Tautan soal tidak valid'); }
+} else {
+  // contoh awal: tangga kecil agar guru langsung melihat hasilnya
+  [[0,0,3,3],[1,0,3,3],[1,1,3,3],[2,0,3,4],[2,0,2,4],[0,0,2,0]].forEach(([x,y,z,c]) => S.cubes.set(key(x,y,z), c));
+  refreshAll();
+}
+renderSaved();
+</script>
+</body>
+</html>
