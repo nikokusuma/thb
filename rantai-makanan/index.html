@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Rantai Makanan dan Jaring-Jaring Makanan</title>
-<meta name="app-version" content="1.0.1">
+<meta name="app-version" content="1.1.0">
 <link rel="icon" href="data:,">
 <style>
 /* VOICE: ramah dan penuh semangat, seperti kakak pemandu di kebun binatang
@@ -85,6 +85,22 @@ svg#jaring path.edge.salah{stroke:var(--bad);animation:pudar 1.1s forwards}
 .skor{font-weight:700;color:var(--hijau)}
 @keyframes getar{25%{transform:translateX(-5px)}75%{transform:translateX(5px)}}
 @keyframes pudar{60%{opacity:1}to{opacity:0}}
+#panggung .bar{position:absolute;left:0;right:0;height:0;background:#000;transition:height .9s ease;z-index:3;pointer-events:none}
+#panggung .bar.a{top:0}#panggung .bar.b{bottom:0}
+#panggung.sinema .bar{height:11%}
+#vinyet{position:absolute;inset:0;pointer-events:none;opacity:0;transition:opacity .9s;background:radial-gradient(ellipse at center,transparent 55%,#00000066 100%);z-index:2}
+#panggung.sinema #vinyet{opacity:1}
+#panggung.sinema #kanvas{filter:contrast(1.07) saturate(1.12)}
+#panggung.sinema #info,#panggung.sinema .ctl #bPutar{display:none}
+#judul{position:absolute;left:0;right:0;top:34%;text-align:center;color:#fff;text-shadow:0 2px 14px #000;opacity:0;transform:translateY(8px);transition:opacity .8s,transform .8s;pointer-events:none;z-index:4;padding:0 6%}
+#judul.on{opacity:1;transform:none}
+#judul h3{font-size:clamp(22px,4.4vw,44px);letter-spacing:.5px}
+#judul p{margin:6px 0 0;font-size:clamp(14px,2vw,20px)}
+#cap{position:absolute;left:5%;bottom:14%;max-width:78%;color:#fff;padding:8px 16px;border-left:5px solid var(--kuning);background:linear-gradient(90deg,#000000b8,#00000000);opacity:0;transform:translateX(-14px);transition:opacity .5s,transform .5s;pointer-events:none;z-index:4}
+#cap.on{opacity:1;transform:none}
+#cap b{display:block;font-size:clamp(17px,2.6vw,26px)}
+#cap span{font-size:clamp(13px,1.8vw,17px);opacity:.92}
+#bLewati{z-index:5}
 footer{max-width:1320px;margin:0 auto 20px;padding:0 max(3vw,12px);color:var(--mut);font-size:13px}
 </style>
 </head>
@@ -103,7 +119,8 @@ footer{max-width:1320px;margin:0 auto 20px;padding:0 max(3vw,12px);color:var(--m
 <main>
   <section id="panggung" aria-label="Panggung 3D">
     <canvas id="kanvas"></canvas>
-    <div class="ctl"><button id="bPutar" title="Putar otomatis">Putar kamera</button></div>
+    <div class="bar a"></div><div class="bar b"></div><div id="vinyet"></div><div id="judul"></div><div id="cap"></div>
+    <div class="ctl"><button id="bSinema" title="Animasi sinematik">Sinema: hidup</button><button id="bPutar" title="Putar otomatis">Putar kamera</button><button id="bLewati" hidden>Lewati</button></div>
     <div id="info"></div>
     <div id="muat">Memuat model 3D...</div>
   </section>
@@ -118,7 +135,7 @@ import {OrbitControls} from 'three/addons/controls/OrbitControls.js';
 import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js';
 import * as SkeletonUtils from 'three/addons/utils/SkeletonUtils.js';
 
-const VERSI='1.0.1';
+const VERSI='1.1.0';
 const MODEL_DIR='../3Dmodel/models/';
 const $=s=>document.querySelector(s);
 
@@ -305,13 +322,20 @@ function batalSemua(){token++;const t=tweens;tweens=[];t.forEach(x=>x.rej(BATAL)
 function pesan(t){$('#info').textContent=t||''}
 
 const clock=new THREE.Clock();let putar=false;
+let skalaWaktu=1,skalaTarget=1;const cin={aktif:false,shot:null,t0:0,lp:new THREE.Vector3(),ll:new THREE.Vector3(),fovT:42,shake:0,k:2.6,snap:false,ids:[]};
 function loop(){
   requestAnimationFrame(loop);
-  const dt=Math.min(clock.getDelta(),.05);
+  const rdt=Math.min(clock.getDelta(),.05);skalaWaktu+=(skalaTarget-skalaWaktu)*Math.min(1,rdt*7);const dt=rdt*skalaWaktu;
   for(const a of Object.values(ak))a.mixer.update(dt);
   const sisa=[];for(const x of tweens){x.t+=dt;try{x.fn(Math.min(x.t/x.dur,1))}catch(e){}if(x.t>=x.dur)x.res();else sisa.push(x)}tweens=sisa;
   if(gelembung){const p=gelembung.geometry.attributes.position;for(let i=0;i<p.count;i++){let y=p.getY(i)+dt*.5;if(y>8)y=0;p.setY(i,y)}p.needsUpdate=true}
-  kontrol.autoRotate=putar;kontrol.update();renderer.render(scene,camera);
+  if(cin.aktif&&cin.shot){
+    const f=cin.snap?1:1-Math.exp(-rdt*cin.k);cin.snap=false;const sh=cin.shot(performance.now()/1000-cin.t0);
+    cin.lp.lerp(sh.pos,f);cin.ll.lerp(sh.look,f);camera.position.copy(cin.lp);
+    if(cin.shake>.002){camera.position.x+=(Math.random()-.5)*cin.shake;camera.position.y+=(Math.random()-.5)*cin.shake;cin.shake*=Math.exp(-rdt*5)}
+    camera.lookAt(cin.ll);camera.fov+=(cin.fovT-camera.fov)*f;camera.updateProjectionMatrix();
+  }else{kontrol.autoRotate=putar;kontrol.update()}
+  renderer.render(scene,camera);
 }
 loop();
 $('#bPutar').onclick=()=>{putar=!putar;kontrol.autoRotateSpeed=1.2;$('#bPutar').textContent=putar?'Berhenti putar':'Putar kamera'};
@@ -402,6 +426,66 @@ async function pesta(ids,k){ // animasi rantai: kartu yang disusun murid
   pesan(`Energi dari ${ORG[ids[0]].n} akhirnya sampai ke ${ORG[ids[ids.length-1]].n}.`);
   ak[ids[ids.length-1]].main(ORG[ids[ids.length-1]].atk||'Diam');
 }
+/* ---------- sinematik ---------- */
+let sinemaOn=true;try{sinemaOn=localStorage.getItem('rantai-makanan-sinema')!=='0'}catch(e){}
+const elCap=$('#cap'),elJudul=$('#judul'),panggung=$('#panggung');
+function cap(a,b){if(!a){elCap.classList.remove('on');return}elCap.innerHTML=`<b>${a}</b><span>${b||''}</span>`;elCap.classList.add('on')}
+function judul(a,b){if(!a){elJudul.classList.remove('on');return}elJudul.innerHTML=`<h3>${a}</h3><p>${b||''}</p>`;elJudul.classList.add('on')}
+function pasangShot(fn,{k=2.6,fov=42,shake=0,snap=false}={}){cin.shot=fn;cin.t0=performance.now()/1000;cin.k=k;cin.fovT=fov;if(shake)cin.shake=shake;cin.snap=snap}
+const V3=(x,y,z)=>new THREE.Vector3(x,y,z);
+function mulaiSinema(ids){cin.aktif=true;cin.ids=ids;cin.lp.copy(camera.position);cin.ll.copy(kontrol.target);kontrol.enabled=false;putar=false;$('#bPutar').textContent='Putar kamera';panggung.classList.add('sinema');$('#bLewati').hidden=false;pesan('')}
+function akhirSinema(msg){
+  if(!cin.aktif)return;cin.aktif=false;cin.shot=null;skalaTarget=1;cap();judul();efek.clear();panggung.classList.remove('sinema');$('#bLewati').hidden=true;
+  camera.fov=42;camera.updateProjectionMatrix();kontrol.target.copy(cin.ll);kontrol.enabled=true;kontrol.update();pesan(msg||'');
+}
+const peranTeks=(i,id)=>i===0?'Produsen · membuat makanan sendiri':`${PERAN[i]} · pemakan ${jenisMakan(eko,id)==='herbivora'?'tumbuhan':'hewan'}`;
+async function langkahSinema(pem,mangsa,i,tk){
+  const sisi=()=>{const P=pem.root.position,Q=mangsa.root.position;const dx=Q.x-P.x,dz=Q.z-P.z,L=Math.hypot(dx,dz)||1;let px=-dz/L,pz=dx/L;if(pz<0){px=-px;pz=-pz}return{P,Q,px,pz,L}};
+  pasangShot(()=>{const{P,Q,px,pz,L}=sisi();const mx=(P.x+Q.x)/2,my=(P.y+Q.y)/2,mz=(P.z+Q.z)/2,d=Math.max(5.5,L*.55+3.8);return{pos:V3(mx+px*d,my+1.6+Math.min(L*.06,1.4),mz+pz*d),look:V3(mx,my+.8,mz)}},{fov:40,k:2.2});
+  cap(`${pem.def.n} mengintai ${mangsa.def.n}`,`Energi akan berpindah dari ${mangsa.def.n} ke ${pem.def.n}`);
+  await dekati(pem,mangsa,tk);cek(tk);
+  pasangShot(ts=>{const{P,Q,px,pz}=sisi();const d=Math.max(3.4,(pem.lebar+mangsa.lebar)*.8+1.6),mx=(P.x+Q.x)/2,mz=(P.z+Q.z)/2,h=Math.max(.8,Math.max(pem.tinggi,mangsa.tinggi)*.4),w=Math.sin(ts*.6)*.5;return{pos:V3(mx+px*d+w,h+.3+(P.y+Q.y)/2,mz+pz*d),look:V3(mx,h+(P.y+Q.y)/2,mz)}},{fov:30,k:3.4});
+  cap(`${pem.def.n} memakan ${mangsa.def.n}`,`Energi berpindah ke ${pem.def.n}`);
+  skalaTarget=.4;
+  const dur=pem.main(pem.def.atk||pem.def.idle,{sekali:true});
+  await jeda(Math.min(Math.max(dur*.45,.5),1.0),tk);cek(tk);
+  cin.shake=.16;skalaTarget=1;
+  if(mangsa.def.mati)mangsa.main(mangsa.def.mati,{sekali:true});
+  const orb=orbEnergi(tengah(mangsa),tengah(pem));const s0=mangsa.skala;
+  await tween(1.0,k=>{orb.fn(k);mangsa.setSkala(s0*(1-ease(k)))},tk).catch(e=>{orb.hapus();throw e});
+  orb.hapus();cek(tk);
+  pasangShot(()=>{const P=pem.root.position,{px,pz}=sisi();const d=Math.max(5.5,pem.lebar*1.6+3);return{pos:V3(P.x+px*d,P.y+pem.tinggi*.5+1.6,P.z+pz*d),look:V3(P.x,P.y+pem.tinggi*.5,P.z)}},{fov:38,k:2});
+  cap(`${pem.def.n} kenyang`,`Sekarang ${pem.def.n} punya energi dari ${mangsa.def.n}`);
+  await tween(.6,k=>pem.setSkala(1+.16*Math.sin(Math.PI*k)),tk);cek(tk);
+  pem.main(pem.def.idle);await jeda(1.0,tk);cek(tk);cap();
+}
+async function pestaSinema(ids){
+  const tk=token;const A=ids.map(i=>ak[i]);const pos=posisiBaris(ids);
+  const cx=(pos[0]+pos[pos.length-1])/2,W=Math.max(pos[pos.length-1]-pos[0]+4,8);
+  mulaiSinema(ids);let akhir='';
+  try{
+    pasangShot(ts=>{const a=-.55+Math.min(ts/7,1)*.5,D=W*.85+7;return{pos:V3(cx+Math.sin(a)*D,D*.3+1.8,Math.cos(a)*D),look:V3(cx,1.1,0)}},{fov:44,k:1.5});
+    judul(`Rantai Makanan di ${EKO[eko].n}`,'Siapa memakan siapa? Mari kita ikuti perjalanan energinya.');
+    const lain=Object.keys(ak).filter(i=>!ids.includes(i)),awal=ids.map(i=>ak[i].root.position.clone());
+    await jeda(1.6,tk);cek(tk);
+    await tween(1.6,e=>{const k2=ease(e);lain.forEach(i=>ak[i].setSkala(1-k2));ids.forEach((id,i)=>{const a=ak[id];a.root.position.set(awal[i].x+(pos[i]-awal[i].x)*k2,a.alt,awal[i].z*(1-k2))})},tk);cek(tk);
+    ids.forEach(id=>ak[id].hadap(0,1));await jeda(.8,tk);cek(tk);judul();
+    for(let i=0;i<A.length;i++){const a=A[i],sg=i%2?1:-1;
+      pasangShot(ts=>{const az=sg*(.6-ts*.1),d=Math.max(4.2,a.lebar*1.4+a.tinggi*.7),p=a.root.position;return{pos:V3(p.x+Math.sin(az)*d,p.y+a.tinggi*.4+.7,p.z+Math.cos(az)*d),look:V3(p.x,p.y+a.tinggi*.5,p.z)}},{fov:36,k:2.2});
+      cap(a.def.n,peranTeks(i,ids[i]));await jeda(1.7,tk);cek(tk)}
+    cap();
+    for(let i=0;i<A.length-1;i++){await langkahSinema(A[i+1],A[i],i,tk);cek(tk)}
+    pasangShot(ts=>{const t=Math.min(ts/6,1),D=W*.7+6+t*W*.5;return{pos:V3(cx+Math.sin(.3-t*.3)*D,2.2+t*7,Math.cos(.3)*D),look:V3(cx,1,0)}},{fov:44,k:1.6});
+    judul('Energi mengalir',ids.map(i=>ORG[i].n).join('  →  '));
+    akhir=`Energi dari ${ORG[ids[0]].n} akhirnya sampai ke ${ORG[ids[ids.length-1]].n}.`;
+    await jeda(5,tk);cek(tk);
+  }finally{akhirSinema(akhir)}
+}
+const putarPesta=ids=>sinemaOn?pestaSinema(ids):pesta(ids,eko);
+function setTombolSinema(){$('#bSinema').textContent=sinemaOn?'Sinema: hidup':'Sinema: mati'}
+$('#bSinema').onclick=()=>{sinemaOn=!sinemaOn;try{localStorage.setItem('rantai-makanan-sinema',sinemaOn?'1':'0')}catch(e){}setTombolSinema()};
+$('#bLewati').onclick=()=>{const ids=cin.ids.slice();batalSemua();ids.forEach((id,i)=>{const a=ak[id];if(a){a.setSkala(i<ids.length-1?0:1);a.main(a.def.idle);a.hadap(0,1)}})};
+setTombolSinema();
 async function jalankan(fn){batalSemua();try{await fn()}catch(e){if(e!==BATAL)console.error(e)}}
 
 /* ================= UI ================= */
@@ -446,7 +530,7 @@ function gambarRantai(){
   tampilSlot();
   $('#bPeriksa').onclick=periksa;$('#bUlang').onclick=()=>{slots=slots.map(()=>null);salahSlot=[];selesai=false;batalSemua();muatPanggung(EKO[eko].org);tampilSlot();$('#um').className='umpan';$('#um').textContent='Susun lagi dari awal.';['bPutarUlang','bLanjut'].forEach(i=>$('#'+i).hidden=true)};
   $('#bPetunjuk').onclick=petunjuk;
-  $('#bPutarUlang').onclick=()=>{const ids=slots.slice();muatPanggung(EKO[eko].org).then(()=>jalankan(()=>pesta(ids,eko)))};
+  $('#bPutarUlang').onclick=()=>{const ids=slots.slice();muatPanggung(EKO[eko].org).then(()=>jalankan(()=>putarPesta(ids)))};
   $('#bLanjut').onclick=()=>{const sem=RANTAI;const i=sem.findIndex(r=>r.id===levelId);const n=sem[(i+1)%sem.length];levelId=n.id;if(n.eko!==eko){eko=n.eko;ekoBar()}mulaiRantai()};
 }
 function tampilSlot(){
@@ -490,7 +574,7 @@ function periksa(){
     const peran=slots.map((s,i)=>`<span>${ORG[s].n}: ${i===0?'produsen':PERAN[i]+' ('+jenisMakan(eko,s)+')'}</span>`).join('');
     um.className='umpan ok';um.innerHTML=`<b>Hebat! Rantai makanan benar ${'★'.repeat(bin)}</b>${sama?'':'Susunan ini berbeda dari contoh kami, tetapi juga terjadi di '+EKO[eko].n+'. '}${L.fakta}<div class="peran">${peran}</div>`;
     $('#bPutarUlang').hidden=false;$('#bLanjut').hidden=false;tampilSlot();
-    const ids=slots.slice();jalankan(()=>pesta(ids,eko));
+    const ids=slots.slice();jalankan(()=>putarPesta(ids));
   }else{
     tampilSlot();
     const s=slots[salah];
