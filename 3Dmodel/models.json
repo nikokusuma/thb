@@ -400,6 +400,110 @@
    "glb": "models/benda/ayunan.glb",
    "pratinjau": "models/benda/ayunan.jpg",
    "versi": "1.5.1"
+  },
+  {
+   "id": "tikus",
+   "nama": "Tikus",
+   "kategori": "hewan",
+   "grup": "Rantai makanan",
+   "glb": "models/hewan/tikus.glb",
+   "versi": "1.6.0"
+  },
+  {
+   "id": "ular",
+   "nama": "Ular",
+   "kategori": "hewan",
+   "grup": "Rantai makanan",
+   "glb": "models/hewan/ular.glb",
+   "versi": "1.6.0"
+  },
+  {
+   "id": "belalang",
+   "nama": "Belalang",
+   "kategori": "hewan",
+   "grup": "Rantai makanan",
+   "glb": "models/hewan/belalang.glb",
+   "versi": "1.6.0"
+  },
+  {
+   "id": "kadal",
+   "nama": "Kadal",
+   "kategori": "hewan",
+   "grup": "Rantai makanan",
+   "glb": "models/hewan/kadal.glb",
+   "versi": "1.6.0"
+  },
+  {
+   "id": "udang",
+   "nama": "Udang",
+   "kategori": "hewan",
+   "grup": "Rantai makanan",
+   "glb": "models/hewan/udang.glb",
+   "versi": "1.6.0"
+  },
+  {
+   "id": "bangau",
+   "nama": "Bangau",
+   "kategori": "hewan",
+   "grup": "Rantai makanan",
+   "glb": "models/hewan/bangau.glb",
+   "versi": "1.6.0"
+  },
+  {
+   "id": "penyu",
+   "nama": "Penyu",
+   "kategori": "hewan",
+   "grup": "Rantai makanan",
+   "glb": "models/hewan/penyu.glb",
+   "versi": "1.6.0"
+  },
+  {
+   "id": "zebra",
+   "nama": "Zebra",
+   "kategori": "hewan",
+   "grup": "Rantai makanan",
+   "glb": "models/hewan/zebra.glb",
+   "versi": "1.6.0"
+  },
+  {
+   "id": "singa",
+   "nama": "Singa",
+   "kategori": "hewan",
+   "grup": "Rantai makanan",
+   "glb": "models/hewan/singa.glb",
+   "versi": "1.6.0"
+  },
+  {
+   "id": "padi",
+   "nama": "Padi",
+   "kategori": "tanaman",
+   "grup": "Rantai makanan",
+   "glb": "models/tanaman/padi.glb",
+   "versi": "1.6.0"
+  },
+  {
+   "id": "ganggang",
+   "nama": "Ganggang",
+   "kategori": "tanaman",
+   "grup": "Rantai makanan",
+   "glb": "models/tanaman/ganggang.glb",
+   "versi": "1.6.0"
+  },
+  {
+   "id": "rumput_laut",
+   "nama": "Rumput laut",
+   "kategori": "tanaman",
+   "grup": "Rantai makanan",
+   "glb": "models/tanaman/rumput_laut.glb",
+   "versi": "1.6.0"
+  },
+  {
+   "id": "fitoplankton",
+   "nama": "Fitoplankton",
+   "kategori": "tanaman",
+   "grup": "Rantai makanan",
+   "glb": "models/tanaman/fitoplankton.glb",
+   "versi": "1.6.0"
   }
  ]
 }
