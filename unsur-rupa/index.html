@@ -1,0 +1,448 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Unsur Rupa – Belajar SBK</title>
+<style>
+:root{--bg:#fbf7ef;--card:#fff;--ink:#2d2a3a;--mut:#6b6880;--acc:#e8590c;--acc2:#3b5bdb;--line:#e6dfd0}
+*{box-sizing:border-box}
+body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:var(--bg);color:var(--ink);line-height:1.45}
+header{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:14px 16px 6px;max-width:1100px;margin:0 auto}
+h1{margin:0;font-size:1.4rem}
+header p{margin:2px 0 0;color:var(--mut);font-size:.85rem}
+.ver{font-size:.72rem;background:var(--ink);color:#fff;border-radius:99px;padding:3px 10px;white-space:nowrap}
+nav#tabs{display:flex;gap:6px;overflow-x:auto;padding:8px 16px;max-width:1100px;margin:0 auto;scrollbar-width:thin}
+nav#tabs button{flex:0 0 auto;border:1.5px solid var(--line);background:var(--card);color:var(--ink);border-radius:99px;padding:7px 13px;font-size:.88rem;cursor:pointer}
+nav#tabs button.on{background:var(--acc);border-color:var(--acc);color:#fff;font-weight:600}
+.grid{display:grid;gap:16px;padding:8px 16px 28px;max-width:1100px;margin:0 auto}
+@media(min-width:860px){.grid{grid-template-columns:minmax(0,520px) 1fr;align-items:start}}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px}
+.canvaswrap{border-radius:12px;overflow:hidden;border:1px solid var(--line);background:#f6f0e4}
+canvas{display:block;width:100%;height:auto;aspect-ratio:1;touch-action:pan-y}
+.light{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:10px}
+.ctl{margin:10px 0}
+.ctl label{display:flex;justify-content:space-between;font-size:.85rem;color:var(--mut);margin-bottom:4px}
+.ctl label b{color:var(--ink)}
+input[type=range]{width:100%;accent-color:var(--acc)}
+input.hue{-webkit-appearance:none;height:10px;border-radius:6px;background:linear-gradient(90deg,#f00,#ff0,#0f0,#0ff,#00f,#f0f,#f00)}
+input.hue::-webkit-slider-thumb{-webkit-appearance:none;width:20px;height:20px;border-radius:50%;background:#fff;border:2px solid var(--ink)}
+.seg{display:flex;flex-wrap:wrap;gap:6px}
+.seg button,.chips button{border:1.5px solid var(--line);background:#fff;border-radius:10px;padding:6px 10px;font-size:.84rem;cursor:pointer;color:var(--ink)}
+.seg button.on,.chips button.on{background:var(--acc2);border-color:var(--acc2);color:#fff}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:10px}
+.chk{display:flex;align-items:center;gap:8px;font-size:.88rem;margin:8px 0}
+.chk input{width:18px;height:18px;accent-color:var(--acc)}
+#info h2{margin:0 0 6px;font-size:1.15rem}
+#info p{margin:0 0 8px}
+#info ul{margin:0 0 10px;padding-left:20px}
+#info li{margin:3px 0}
+.mission{background:#fff4e6;border-left:4px solid var(--acc);padding:8px 10px;border-radius:6px;font-size:.9rem}
+#readout{margin-top:10px;font-size:.88rem;display:none}
+.strip{height:14px;border-radius:7px;background:linear-gradient(90deg,#111,#fff);border:1px solid var(--line);position:relative;margin-top:6px}
+.strip i{position:absolute;top:-4px;width:4px;height:20px;background:var(--acc);border-radius:2px;left:0}
+#legend{font-size:.85rem;margin-top:8px;display:none}
+#legend div{margin:2px 0}
+#legend span{display:inline-block;width:20px;height:20px;border-radius:50%;background:#fff;border:2px solid var(--ink);text-align:center;font-weight:700;font-size:.75rem;line-height:16px;margin-right:6px}
+#quiz{max-width:640px;margin:0 auto;padding:8px 16px 28px}
+#quiz .opt{display:block;width:100%;text-align:left;margin:8px 0;padding:11px 13px;border:1.5px solid var(--line);background:#fff;border-radius:12px;font-size:.95rem;cursor:pointer;color:var(--ink)}
+#quiz .opt.ok{background:#d3f9d8;border-color:#2f9e44}
+#quiz .opt.bad{background:#ffe3e3;border-color:#e03131}
+.btn{background:var(--acc);color:#fff;border:0;border-radius:10px;padding:10px 18px;font-size:.95rem;cursor:pointer;margin-top:8px}
+.fb{margin-top:8px;padding:10px;border-radius:10px;background:#f1f3f5;font-size:.9rem}
+[hidden]{display:none!important}
+</style>
+</head>
+<body>
+<header>
+  <div><h1>🎨 Unsur Rupa</h1><p>Mengenal pembentuk karya seni rupa pada sebuah benda</p></div>
+  <span class="ver">v1.0.0</span>
+</header>
+<nav id="tabs"></nav>
+
+<div class="grid" id="explorer">
+  <section>
+    <div class="card">
+      <div class="canvaswrap"><canvas id="cv" width="480" height="480"></canvas></div>
+      <div id="readout"></div>
+      <div id="legend"></div>
+      <div class="light" id="lightbar"></div>
+    </div>
+  </section>
+  <section>
+    <div class="card">
+      <div style="font-size:.8rem;color:var(--mut);margin-bottom:6px">Pilih benda</div>
+      <div class="chips" id="objchips"></div>
+      <div id="info"></div>
+    </div>
+    <div class="card" style="margin-top:16px"><div id="controls"></div></div>
+  </section>
+</div>
+
+<div id="quiz" hidden></div>
+
+<script>
+const APP_VERSION='1.0.0';
+const W=480,H=480;
+const $=id=>document.getElementById(id);
+
+/* ---------- noise ---------- */
+function hash2(ix,iy){let h=(Math.imul(ix,374761393)+Math.imul(iy,668265263))|0;h=Math.imul(h^(h>>>13),1274126177);return((h^(h>>>16))>>>0)/4294967296;}
+function noise(x,y){const xi=Math.floor(x),yi=Math.floor(y),xf=x-xi,yf=y-yi,u=xf*xf*(3-2*xf),v=yf*yf*(3-2*yf);
+ const a=hash2(xi,yi),b=hash2(xi+1,yi),c=hash2(xi,yi+1),d=hash2(xi+1,yi+1);return a+(b-a)*u+(c-a)*v+(a-b-c+d)*u*v;}
+function fbm(x,y){return noise(x,y)*.55+noise(x*2,y*2)*.3+noise(x*4,y*4)*.15;}
+function texVal(t,x,y,sc){
+ switch(t){
+  case 'halus':return noise(x*.5/sc,y*.5/sc)*.6+noise(x*1.2/sc,y*1.2/sc)*.4;
+  case 'kasar':return fbm(x*.07/sc,y*.07/sc);
+  case 'garis':return .5+.5*Math.sin(x*.16/sc+7*noise(x*.01/sc,y*.03/sc))*(.8+.2*noise(x*.5,y*.5));
+  case 'anyam':{const cx=Math.floor(x*.14/sc),cy=Math.floor(y*.14/sc);const s=((cx+cy)&1)?Math.sin(y*.9/sc):Math.sin(x*.9/sc);return .5+.42*s;}
+ }return .5;}
+
+/* ---------- objects ---------- */
+const OBJ_LIST=[['bola','Bola'],['telur','Telur'],['tabung','Tabung'],['kerucut','Kerucut'],['kubus','Kubus']];
+const BOTTOM={bola:.75,telur:.77,tabung:.85,kerucut:.83,kubus:.78};
+const SPEC={bola:.35,telur:.3,tabung:.25,kerucut:0,kubus:0};
+const EL=20*Math.PI/180,cE=Math.cos(EL),sE=Math.sin(EL);
+const R={nx:0,ny:0,nz:1,z:0,f:0,k:0};
+function setN(x,y,z){const l=Math.hypot(x,y,z)||1;R.nx=x/l;R.ny=y/l;R.nz=z/l;}
+function setW(wx,wy,wz){setN(wx,-wy*cE+wz*sE,wy*sE+wz*cE);} // world (y up) -> screen
+function ell(x,y,a,b,c,oy){const dx=x/a,dy=(y-oy)/b,d2=dx*dx+dy*dy;if(d2>=1)return false;const zz=Math.sqrt(1-d2);setN(dx/a,dy/b,zz/c);R.z=zz*c;R.f=0;return true;}
+function fBola(x,y){return ell(x,y,.7,.7,.7,.05);}
+function fTelur(x,y){const b=.76,oy=.01,t=(y-oy)/b;if(t<=-1||t>=1)return false;return ell(x,y,.5*(1+.14*t),b,.5,oy);}
+function fTabung(x,y){const rx=.5,ry=.17,ty=-.62,by=.68,dx=x/rx,dt=(y-ty)/ry;
+ if(dx*dx+dt*dt<=1){setW(0,1,0);R.z=.3;R.f=1;return true;}
+ if(Math.abs(dx)<=1&&y>=ty&&y<=by+ry*Math.sqrt(1-dx*dx)){const cp=Math.sqrt(1-dx*dx);setW(dx,0,cp);R.z=rx*cp;R.f=0;return true;}
+ return false;}
+function fKerucut(x,y){const ay=-.78,by=.62,rx=.62,ry=.21,Hh=1.4;if(y<ay)return false;
+ let R0;
+ if(y<=by){R0=rx*(y-ay)/Hh;if(Math.abs(x)>R0)return false;}
+ else{const dx=x/rx,dy=(y-by)/ry;if(dx*dx+dy*dy>1)return false;R0=rx;}
+ R0=Math.max(R0,1e-3);const sp=Math.max(-1,Math.min(1,x/R0)),cp=Math.sqrt(1-sp*sp);
+ setW(.914*sp,.405,.914*cp);R.z=R0*cp;R.f=0;return true;}
+const CUBE=[
+ {p:[[0,-.78],[.68,-.39],[0,0],[-.68,-.39]],n:[0,-.816,.577]},
+ {p:[[-.68,-.39],[0,0],[0,.78],[-.68,.39]],n:[-.707,.408,.577]},
+ {p:[[0,0],[.68,-.39],[.68,.39],[0,.78]],n:[.707,.408,.577]}];
+function inPoly(x,y,p){let s=0;for(let i=0;i<p.length;i++){const a=p[i],b=p[(i+1)%p.length];const c=(b[0]-a[0])*(y-a[1])-(b[1]-a[1])*(x-a[0]);if(c!==0){const g=c>0?1:-1;if(s===0)s=g;else if(s!==g)return false;}}return true;}
+function fKubus(x,y){for(let i=0;i<3;i++){const F=CUBE[i];if(inPoly(x,y,F.p)){R.nx=F.n[0];R.ny=F.n[1];R.nz=F.n[2];R.z=-(F.n[0]*x+F.n[1]*y)/F.n[2]*.6+.5;R.f=i;return true;}}return false;}
+const OBJF={bola:fBola,telur:fTelur,tabung:fTabung,kerucut:fKerucut,kubus:fKubus};
+
+/* ---------- state ---------- */
+const DEF={obj:'bola',theta:135,elev:42,fillMode:'tone',steps:0,hue:210,sat:70,scheme:'mono',texType:'none',texAmt:55,texScale:1,
+ dots:false,dotStyle:'grid',dotSp:8,lineKind:'none',lineSp:8,lineTk:1,outline:false,shadow:false,vol:100,comp:false,atmos:false,labels:false,sun:true};
+let state=Object.assign({},DEF);
+
+/* ---------- color ---------- */
+function hsl(h,s,l){h=((h%360)+360)%360/360;if(s===0)return[l*255,l*255,l*255];const q=l<.5?l*(1+s):l+s-l*s,p=2*l-q;
+ const f=t=>{t=(t+1)%1;return t<1/6?p+(q-p)*6*t:t<.5?q:t<2/3?p+(q-p)*(2/3-t)*6:p;};
+ return[f(h+1/3)*255,f(h)*255,f(h-1/3)*255];}
+function makeLUT(st,hueOff){const lut=new Array(256);
+ for(let i=0;i<256;i++){const L=i/255;let c;
+  if(st.fillMode==='tone'){const g=18+L*222;c=[g,g,g-3];}
+  else if(st.fillMode==='sil'){c=[58,54,70];}
+  else if(st.fillMode==='color'){
+   const h0=st.hue+hueOff,S=st.sat/100,l=.1+.8*L,sat=S*(1-Math.pow(Math.abs(2*l-1),3)*.6);
+   if(st.scheme==='analog')c=hsl(h0+(L-.5)*80,sat,l);
+   else if(st.scheme==='komp'){const a=hsl(h0,sat,l),b=hsl(h0+180,sat*.8,l),w=Math.pow(1-L,1.8)*.6;c=[a[0]*(1-w)+b[0]*w,a[1]*(1-w)+b[1]*w,a[2]*(1-w)+b[2]*w];}
+   else c=hsl(h0,sat,l);
+  }else c=[246,240,228];
+  lut[i]=c;}
+ return lut;}
+
+/* ---------- renderer ---------- */
+const N=W*H;
+const buf={id:new Int16Array(N),lum:new Float32Array(N),lraw:new Float32Array(N),z:new Float32Array(N),sh:new Float32Array(N),insts:[],th:0};
+const INK=[34,30,40],PAPER=[246,240,228],HAZE=[214,222,229];
+const HORIZON=-.22;
+function instances(st){
+ if(st.comp){const B=BOTTOM[st.obj];return[[-.30,.86,.62],[.40,.52,.46],[.02,.2,.33]].map(([cx,base,s])=>({cx,cy:base-B*s,s}));}
+ return[{cx:0,cy:-.04,s:.9}];}
+function cover(m,t,sp){const d=Math.abs(m-.5)*sp,half=t*sp/2;const c=half-d+.5;return c<0?0:c>1?1:c;}
+
+function render(st,cv,opts){
+ opts=opts||{};
+ const ctx=cv.getContext('2d'),img=ctx.createImageData(W,H),D=img.data;
+ const th=st.theta*Math.PI/180,el=st.elev*Math.PI/180;
+ const L0=Math.cos(th)*Math.cos(el),L1=-Math.sin(th)*Math.cos(el),L2=Math.sin(el);
+ const rl=Math.hypot(-L0,-L1,.25),R0=-L0/rl,R1=-L1/rl,R2=.25/rl;
+ let hx=L0,hy=L1,hz=L2+1;const hl=Math.hypot(hx,hy,hz);hx/=hl;hy/=hl;hz/=hl;
+ const insts=instances(st);buf.insts=insts;
+ const f=OBJF[st.obj],spec=SPEC[st.obj];
+ const amt=st.texAmt/100,vol=st.vol/100;
+ // shadows
+ const len=Math.min(1.1,.5/Math.tan(el)),dirx=-Math.cos(th),diry=Math.sin(th);
+ const shs=st.shadow?insts.map(I=>({sx:I.cx+dirx*len*.55*I.s,sy:I.cy+(BOTTOM[st.obj]-.04)*I.s+diry*len*.12*I.s,rx:I.s*(.6+len*.45*Math.abs(dirx)),ry:I.s*.18})):[];
+ // pass1
+ for(let y=0;y<H;y++){const v=(y+.5)/H*2-1;
+  for(let x=0;x<W;x++){const u=(x+.5)/W*2-1,i=y*W+x;
+   let hit=false;
+   for(let k=0;k<insts.length;k++){const I=insts[k];if(f((u-I.cx)/I.s,(v-I.cy)/I.s)){R.k=k;R.z*=I.s;hit=true;break;}}
+   if(hit){
+    const dif=Math.max(0,R.nx*L0+R.ny*L1+R.nz*L2);
+    const refl=.12*Math.max(0,R.nx*R0+R.ny*R1+R.nz*R2);
+    let sp=0;if(spec>0){sp=Math.pow(Math.max(0,R.nx*hx+R.ny*hy+R.nz*hz),32)*spec;}
+    let lum=.08+.78*dif+refl+sp;lum=lum<0?0:lum>1?1:lum;
+    buf.lraw[i]=lum;
+    if(st.texType!=='none'){lum+=(texVal(st.texType,x,y,st.texScale)-.5)*amt*.9;lum=lum<0?0:lum>1?1:lum;}
+    if(vol<1)lum=.6+(lum-.6)*vol;
+    if(st.steps>=2){lum=Math.min(st.steps-1,Math.floor(lum*st.steps))/(st.steps-1);}
+    buf.lum[i]=lum;buf.id[i]=R.k*8+R.f;buf.z[i]=R.z;buf.sh[i]=0;
+   }else{
+    buf.id[i]=-1;buf.lum[i]=1;
+    let a=0;for(let k=0;k<shs.length;k++){const S=shs[k],dx=(u-S.sx)/S.rx,dy=(v-S.sy)/S.ry,d2=dx*dx+dy*dy;if(d2<1){const q=.42*Math.pow(1-d2,1.3);if(q>a)a=q;}}
+    buf.sh[i]=a;
+   }
+  }}
+ // pass2
+ const luts=[];for(let k=0;k<insts.length;k++)luts.push(makeLUT(st,st.comp?55*k:0));
+ const kind=st.lineKind,sp=st.lineSp,tk=st.lineTk,olw=Math.max(1,Math.round(2*tk));
+ const doOutline=st.outline||kind==='kontur';
+ const hy0=Math.round((HORIZON+1)/2*H);
+ for(let y=0;y<H;y++){
+  for(let x=0;x<W;x++){
+   const i=y*W+x,o=i*4,id=buf.id[i];let c;
+   if(id<0){
+    if(st.comp){
+     if(y<hy0){const t=y/hy0;c=[223+t*18,231+t*9,238-t*8];}
+     else{const t=(y-hy0)/(H-hy0);c=[221-t*14,208-t*16,180-t*20];if(y-hy0<2)c=[150,140,125];}
+    }else c=PAPER;
+    const s=buf.sh[i];if(s>0)c=[c[0]*(1-s*.6),c[1]*(1-s*.6),c[2]*(1-s*.55)];
+   }else{
+    const L=buf.lum[i],k=id>>3;
+    c=luts[k][Math.round(L*255)];
+    if(st.comp&&st.atmos&&k>0){const a=.2*k;c=[c[0]*(1-a)+HAZE[0]*a,c[1]*(1-a)+HAZE[1]*a,c[2]*(1-a)+HAZE[2]*a];}
+    const d=1-L;let a=0;
+    // hatch
+    if(kind==='arsir'||kind==='silang'){
+     let p=((x+y)*.7071)/sp;let m=p-Math.floor(p);
+     a=cover(m,Math.min(.9,d*1.05*tk),sp);
+     if(kind==='silang'&&d>.4){p=((x-y)*.7071)/sp;m=p-Math.floor(p);const b=cover(m,Math.min(.9,(d-.4)*1.5*tk),sp);if(b>a)a=b;}
+    }else if(kind==='lengkung'){
+     const v=(y+.5)/H*2-1;const p=((v*.9+buf.z[i]*.45)*H/2)/sp,m=p-Math.floor(p);a=cover(m,Math.min(.9,d*1.05*tk),sp);
+    }
+    // dots
+    if(st.dots){const s=st.dotSp,cx=Math.floor(x/s),cy=Math.floor(y/s);let jx=0,jy=0,hv=0;
+     if(st.dotStyle==='acak'){hv=hash2(cx,cy);jx=(hash2(cx+91,cy+7)-.5)*.5;jy=(hash2(cx+13,cy+57)-.5)*.5;}
+     const ccx=(cx+.5+jx)*s,ccy=(cy+.5+jy)*s;
+     const sx=Math.min(W-1,Math.max(0,Math.floor(ccx))),sy=Math.min(H-1,Math.max(0,Math.floor(ccy))),si=sy*W+sx;
+     const Lc=buf.id[si]>=0?buf.lum[si]:L,dc=1-Lc;let r=0;
+     if(st.dotStyle==='acak'){r=hv<Math.pow(dc,.9)*1.1?s*.27:0;}else r=s*.5*Math.pow(dc,.65)*1.12;
+     const dist=Math.hypot(x+.5-ccx,y+.5-ccy),cv2=r-dist+.5,cc=cv2<0?0:cv2>1?1:cv2;if(cc>a)a=cc;
+    }
+    // outline
+    if(doOutline){const kk=olw;let e=false;
+     const xa=x-kk<0?-1:buf.id[i-kk],xb=x+kk>=W?-1:buf.id[i+kk],ya=y-kk<0?-1:buf.id[i-kk*W],yb=y+kk>=H?-1:buf.id[i+kk*W];
+     if(xa!==id||xb!==id||ya!==id||yb!==id)e=true;if(e)a=1;}
+    if(a>0)c=[c[0]*(1-a)+INK[0]*a,c[1]*(1-a)+INK[1]*a,c[2]*(1-a)+INK[2]*a];
+   }
+   D[o]=c[0];D[o+1]=c[1];D[o+2]=c[2];D[o+3]=255;
+  }}
+ ctx.putImageData(img,0,0);
+ if(opts.overlay!==false){
+  if(st.sun)drawSun(ctx,th);
+  if(st.labels&&!st.comp)drawMarkers(ctx,st,shs);
+ }
+}
+function drawSun(ctx,th){
+ const sx=W/2+Math.cos(th)*W*.43,sy=H/2-Math.sin(th)*H*.43;
+ ctx.save();ctx.strokeStyle='rgba(232,89,12,.55)';ctx.setLineDash([5,5]);ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(sx,sy);ctx.lineTo(W/2+Math.cos(th)*W*.28,H/2-Math.sin(th)*H*.28);ctx.stroke();ctx.setLineDash([]);
+ ctx.fillStyle='#ffd43b';ctx.strokeStyle='#e8590c';ctx.lineWidth=2;ctx.beginPath();ctx.arc(sx,sy,12,0,6.283);ctx.fill();ctx.stroke();
+ for(let a=0;a<8;a++){const q=a*Math.PI/4;ctx.beginPath();ctx.moveTo(sx+Math.cos(q)*16,sy+Math.sin(q)*16);ctx.lineTo(sx+Math.cos(q)*21,sy+Math.sin(q)*21);ctx.stroke();}
+ ctx.restore();}
+let markers=[];
+function computeMarkers(st,shs){
+ let mx=-1,mn=2;const N2=W*H;
+ for(let i=0;i<N2;i+=3){if(buf.id[i]<0)continue;const l=buf.lraw[i];if(l>mx)mx=l;if(l<mn)mn=l;}
+ const cent=t=>{let sx=0,sy=0,n=0;for(let y=0;y<H;y+=3)for(let x=0;x<W;x+=3){const i=y*W+x;if(buf.id[i]<0)continue;if(t(buf.lraw[i])){sx+=x;sy+=y;n++;}}return n?[sx/n,sy/n]:null;};
+ const out=[];
+ const hi=cent(l=>l>=mx-.03),mid=cent(l=>Math.abs(l-.5)<.03),lo=cent(l=>l<=mn+.03);
+ if(hi)out.push({x:hi[0],y:hi[1],t:'Cahaya (highlight) – bagian paling terang, terkena cahaya langsung'});
+ if(mid)out.push({x:mid[0],y:mid[1],t:'Gelap terang menengah – peralihan antara terang dan gelap'});
+ if(lo)out.push({x:lo[0],y:lo[1],t:'Gelap (bayangan benda) – sisi yang membelakangi cahaya'});
+ if(shs.length){const S=shs[0];out.push({x:(S.sx+1)/2*W,y:(S.sy+1)/2*H,t:'Bayangan jatuh – bayangan benda di permukaan alas'});}
+ markers=out;}
+function drawMarkers(ctx,st,shs){
+ computeMarkers(st,shs);
+ markers.forEach((m,i)=>{ctx.save();ctx.fillStyle='#fff';ctx.strokeStyle='#2d2a3a';ctx.lineWidth=2;ctx.beginPath();ctx.arc(m.x,m.y,11,0,6.283);ctx.fill();ctx.stroke();
+  ctx.fillStyle='#2d2a3a';ctx.font='bold 13px system-ui';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(String(i+1),m.x,m.y+1);ctx.restore();});
+ $('legend').innerHTML=markers.map((m,i)=>`<div><span>${i+1}</span>${m.t}</div>`).join('');}
+
+/* ---------- modes ---------- */
+const hueFmt=v=>v+'°';
+const MODES={
+titik:{icon:'●',name:'Titik',
+ preset:{fillMode:'none',dots:true,dotStyle:'grid',dotSp:8},
+ title:'Titik',
+ def:'Titik adalah unsur rupa paling kecil, yaitu bekas sentuhan alat gambar pada permukaan. Kumpulan titik bisa membentuk gambar, gelap terang, bahkan tekstur.',
+ pts:['Titik besar dan rapat membuat area tampak gelap.','Titik kecil dan renggang membuat area tampak terang.','Menggambar dengan titik disebut teknik pointilis atau dusel (stipling).'],
+ mission:'Geser "Jarak titik", lalu putar arah cahaya. Bagian mana yang titiknya paling besar atau paling rapat?',
+ ctl:[{t:'seg',k:'dotStyle',o:[['grid','Ukuran berubah (halftone)'],['acak','Kerapatan berubah (stipling)']]},
+  {t:'range',k:'dotSp',l:'Jarak titik',min:4,max:16},{t:'check',k:'shadow',l:'Tampilkan bayangan jatuh'}]},
+garis:{icon:'╱',name:'Garis',
+ preset:{fillMode:'none',lineKind:'arsir',outline:true,lineSp:8},
+ title:'Garis',
+ def:'Garis adalah goresan memanjang yang punya arah. Garis bisa lurus, lengkung, patah, tebal, atau tipis.',
+ pts:['Garis kontur membatasi tepi benda (outline).','Garis arsir yang sejajar dan rapat membuat bagian tampak gelap.','Arsir silang (cross hatching) membuat bagian jadi lebih gelap lagi.','Garis lengkung yang mengikuti permukaan memberi kesan benda bervolume.'],
+ mission:'Bandingkan Kontur, Arsir, Arsir silang, dan Garis lengkung. Mana yang paling terasa membulat?',
+ ctl:[{t:'seg',k:'lineKind',o:[['kontur','Kontur'],['arsir','Arsir'],['silang','Arsir silang'],['lengkung','Garis lengkung']]},
+  {t:'range',k:'lineSp',l:'Jarak garis',min:4,max:18},{t:'range',k:'lineTk',l:'Tebal garis',min:.5,max:1.6,step:.1},
+  {t:'check',k:'outline',l:'Garis tepi benda'}]},
+bidang:{icon:'■',name:'Bidang',
+ preset:{fillMode:'tone',steps:4,outline:false},
+ title:'Bidang',
+ def:'Bidang adalah area datar dua dimensi yang dibatasi garis atau perbedaan warna. Siluet adalah bidang paling sederhana.',
+ pts:['Ada bidang geometris (persegi, lingkaran, segitiga) dan bidang bebas (organik).','Gelap terang yang dibagi menjadi beberapa tingkat akan membentuk bidang-bidang.','Makin sedikit tingkatnya, gambar makin sederhana dan datar.'],
+ mission:'Pilih Siluet, lalu coba Bidang bertingkat dengan 2 sampai 7 tingkat. Berapa tingkat minimal agar benda masih terlihat seperti benda bulat atau kotak?',
+ ctl:[{t:'seg',k:'fillMode',o:[['sil','Siluet'],['tone','Bidang bertingkat']]},
+  {t:'range',k:'steps',l:'Jumlah tingkat bidang',min:2,max:7},{t:'check',k:'outline',l:'Garis tepi benda'},{t:'check',k:'shadow',l:'Tampilkan bayangan jatuh'}]},
+bentuk:{icon:'◆',name:'Bentuk',
+ preset:{fillMode:'tone',shadow:true,vol:100},
+ title:'Bentuk (Form)',
+ def:'Bentuk adalah wujud benda yang punya volume, yaitu panjang, lebar, dan tinggi (tiga dimensi). Bentuk tampak nyata ketika ada gelap terang.',
+ pts:['Bidang bersifat 2 dimensi (datar), bentuk bersifat 3 dimensi (bervolume).','Bentuk geometris: kubus, bola, tabung, kerucut.','Bentuk organik: telur, buah, daun, tubuh makhluk hidup.'],
+ mission:'Geser Volume ke 0%, benda jadi datar seperti bidang. Naikkan lagi ke 100%, benda "berdiri" sebagai bentuk 3 dimensi.',
+ ctl:[{t:'range',k:'vol',l:'Volume (datar ke 3 dimensi)',min:0,max:100,fmt:v=>v+'%'},{t:'check',k:'shadow',l:'Tampilkan bayangan jatuh'},{t:'check',k:'outline',l:'Garis tepi benda'}]},
+gelap:{icon:'◐',name:'Gelap Terang',
+ preset:{fillMode:'tone',shadow:true,labels:true,steps:0},
+ title:'Gelap Terang (Value)',
+ def:'Gelap terang adalah tingkat kecerahan dari putih sampai hitam. Unsur ini menimbulkan kesan volume dan cahaya pada benda.',
+ pts:['Sumber cahaya menentukan bagian terang, gelap, dan bayangan.','Highlight adalah bagian paling terang karena terkena cahaya langsung.','Bayangan jatuh berada di sisi yang berlawanan dengan cahaya.','Gradasi adalah perubahan gelap ke terang secara halus.'],
+ mission:'Putar arah cahaya dan lihat angka 1 sampai 4 berpindah. Ketuk atau arahkan kursor ke benda untuk membaca nilai kecerahannya.',
+ ctl:[{t:'seg',k:'steps',o:[[0,'Gradasi halus'],[5,'5 tingkat'],[3,'3 tingkat']]},{t:'check',k:'shadow',l:'Tampilkan bayangan jatuh'},{t:'check',k:'labels',l:'Tampilkan nomor keterangan'}]},
+warna:{icon:'🎨',name:'Warna',
+ preset:{fillMode:'color',shadow:true,hue:210,sat:70},
+ title:'Warna',
+ def:'Warna berasal dari cahaya yang dipantulkan benda. Warna punya hue (corak), saturasi (kemurnian), dan value (gelap terang).',
+ pts:['Monokromatik: satu warna dengan gelap terang berbeda.','Analogus: warna bertetangga di roda warna, kesan harmonis.','Komplementer: bayangan diberi warna lawan sehingga lebih kontras.'],
+ mission:'Geser hue untuk mengganti warna. Bandingkan ketiga skema warna: mana yang paling tenang dan mana yang paling mencolok?',
+ ctl:[{t:'range',k:'hue',l:'Warna (hue)',min:0,max:359,fmt:hueFmt,cls:'hue'},{t:'range',k:'sat',l:'Kemurnian (saturasi)',min:0,max:100,fmt:v=>v+'%'},
+  {t:'seg',k:'scheme',o:[['mono','Monokromatik'],['analog','Analogus'],['komp','Komplementer']]},{t:'check',k:'shadow',l:'Tampilkan bayangan jatuh'}]},
+tekstur:{icon:'▒',name:'Tekstur',
+ preset:{fillMode:'color',hue:28,sat:45,texType:'kasar',texAmt:55,shadow:true},
+ title:'Tekstur',
+ def:'Tekstur adalah nilai raba permukaan benda: halus, kasar, licin, berbulu. Ada tekstur nyata (bisa diraba) dan tekstur semu (hanya terlihat pada gambar).',
+ pts:['Yang tampil di layar ini adalah tekstur semu.','Tekstur kasar membuat gelap terang berubah tajam dan tidak beraturan.','Tekstur halus membuat perubahan lembut dan rata.'],
+ mission:'Ganti jenis tekstur, lalu ubah ukuran dan kekuatannya. Jenis tekstur mana yang cocok untuk kayu, batu, atau kain?',
+ ctl:[{t:'seg',k:'texType',o:[['halus','Halus'],['kasar','Kasar'],['garis','Bergaris (kayu)'],['anyam','Anyaman']]},
+  {t:'range',k:'texAmt',l:'Kekuatan tekstur',min:10,max:100,fmt:v=>v+'%'},{t:'range',k:'texScale',l:'Ukuran tekstur',min:.5,max:2.5,step:.1},{t:'check',k:'shadow',l:'Tampilkan bayangan jatuh'}]},
+ruang:{icon:'⛰',name:'Ruang',
+ preset:{fillMode:'color',hue:18,sat:55,comp:true,shadow:true,atmos:true},
+ title:'Ruang',
+ def:'Ruang adalah kesan jarak dan kedalaman (dekat dan jauh) pada karya dua dimensi.',
+ pts:['Benda dekat tampak lebih besar dan lebih rendah di bidang gambar.','Benda jauh lebih kecil dan mendekati garis cakrawala.','Tumpang tindih (overlap): benda yang menutupi benda lain terasa lebih dekat.','Perspektif atmosfer: benda yang jauh tampak lebih pudar.'],
+ mission:'Matikan "Perspektif atmosfer" dan "Bayangan jatuh". Apa yang berubah pada kesan jarak?',
+ ctl:[{t:'check',k:'atmos',l:'Perspektif atmosfer (benda jauh lebih pudar)'},{t:'check',k:'shadow',l:'Tampilkan bayangan jatuh'},{t:'check',k:'outline',l:'Garis tepi benda'}]},
+gabungan:{icon:'✦',name:'Gabungan',
+ preset:{fillMode:'tone',lineKind:'kontur',shadow:true},
+ title:'Gabungan Unsur',
+ def:'Satu karya biasanya memakai banyak unsur sekaligus. Nyalakan beberapa unsur dan lihat bagaimana mereka bekerja sama.',
+ pts:['Titik, garis, bidang, bentuk, warna, gelap terang, tekstur, dan ruang saling melengkapi.','Satu unsur biasanya dibuat paling menonjol (dominan).'],
+ mission:'Buat "gambar" versimu sendiri, lalu tentukan unsur mana yang paling dominan.',
+ ctl:[{t:'seg',k:'fillMode',o:[['none','Kertas'],['sil','Siluet'],['tone','Abu-abu'],['color','Warna']]},
+  {t:'range',k:'steps',l:'Tingkat gelap terang (0 = halus)',min:0,max:8},
+  {t:'seg',k:'lineKind',o:[['none','Tanpa garis'],['kontur','Kontur'],['arsir','Arsir'],['silang','Silang'],['lengkung','Lengkung']]},
+  {t:'check',k:'dots',l:'Titik'},{t:'range',k:'dotSp',l:'Jarak titik',min:4,max:16},
+  {t:'seg',k:'texType',o:[['none','Polos'],['halus','Halus'],['kasar','Kasar'],['garis','Kayu'],['anyam','Anyam']]},
+  {t:'range',k:'hue',l:'Warna (hue)',min:0,max:359,fmt:hueFmt,cls:'hue'},
+  {t:'check',k:'shadow',l:'Bayangan jatuh'},{t:'check',k:'comp',l:'Susun 3 benda (ruang)'}]}
+};
+let curTab='titik';
+
+/* ---------- UI ---------- */
+let pending=false;
+function schedule(){if(pending)return;pending=true;requestAnimationFrame(()=>{pending=false;render(state,$('cv'));});}
+function buildTabs(){const nav=$('tabs');nav.innerHTML='';
+ Object.keys(MODES).concat(['kuis']).forEach(k=>{const b=document.createElement('button');b.id='tab-'+k;
+  b.textContent=(k==='kuis'?'❓ Kuis':MODES[k].icon+' '+MODES[k].name);b.onclick=()=>selectTab(k);nav.appendChild(b);});}
+function selectTab(k){
+ curTab=k;document.querySelectorAll('#tabs button').forEach(b=>b.classList.toggle('on',b.id==='tab-'+k));
+ $('tab-'+k).scrollIntoView({inline:'center',block:'nearest',behavior:'smooth'});
+ if(k==='kuis'){$('explorer').hidden=true;$('quiz').hidden=false;startQuiz();return;}
+ $('quiz').hidden=true;$('explorer').hidden=false;
+ const M=MODES[k],keep={obj:state.obj,theta:state.theta,elev:state.elev};
+ state=Object.assign({},DEF,M.preset,keep);
+ $('info').innerHTML=`<h2>${M.icon} ${M.title}</h2><p>${M.def}</p><ul>${M.pts.map(p=>`<li>${p}</li>`).join('')}</ul><div class="mission">🎯 <b>Coba ini:</b> ${M.mission}</div>`;
+ buildControls(M.ctl);
+ $('readout').style.display=k==='gelap'?'block':'none';$('legend').style.display=k==='gelap'?'block':'none';
+ if(k==='gelap')$('readout').innerHTML='Ketuk atau arahkan kursor ke benda untuk mengukur gelap terangnya.<div class="strip"><i id="mk"></i></div>';
+ render(state,$('cv'));}
+function buildControls(list){const box=$('controls');box.innerHTML='';
+ list.forEach(c=>{const row=document.createElement('div');row.className='ctl';
+  if(c.t==='range'){
+   row.innerHTML=`<label><span>${c.l}</span><b></b></label><input type="range" min="${c.min}" max="${c.max}" step="${c.step||1}">`;
+   const inp=row.querySelector('input'),val=row.querySelector('b');if(c.cls)inp.classList.add(c.cls);
+   const fmt=()=>{val.textContent=c.fmt?c.fmt(state[c.k]):state[c.k];};inp.value=state[c.k];fmt();
+   inp.oninput=()=>{state[c.k]=+inp.value;fmt();schedule();};
+  }else if(c.t==='seg'){
+   const d=document.createElement('div');d.className='seg';
+   c.o.forEach(([v,l])=>{const b=document.createElement('button');b.textContent=l;b.classList.toggle('on',state[c.k]===v);
+    b.onclick=()=>{state[c.k]=v;d.querySelectorAll('button').forEach(x=>x.classList.remove('on'));b.classList.add('on');schedule();};d.appendChild(b);});
+   row.appendChild(d);
+  }else{
+   row.className='chk';row.innerHTML=`<input type="checkbox" id="c_${c.k}"><label for="c_${c.k}">${c.l}</label>`;
+   const inp=row.querySelector('input');inp.checked=!!state[c.k];inp.onchange=()=>{state[c.k]=inp.checked;schedule();};
+  }
+  box.appendChild(row);});}
+function buildStatic(){
+ const oc=$('objchips');OBJ_LIST.forEach(([k,l])=>{const b=document.createElement('button');b.textContent=l;b.dataset.k=k;b.onclick=()=>{state.obj=k;mark();schedule();};oc.appendChild(b);});
+ function mark(){oc.querySelectorAll('button').forEach(b=>b.classList.toggle('on',b.dataset.k===state.obj));}mark();
+ const lb=$('lightbar');
+ lb.innerHTML=`<div class="ctl" style="margin:0"><label><span>☀ Arah cahaya</span><b id="thv"></b></label><input type="range" id="th" min="0" max="359"></div>
+ <div class="ctl" style="margin:0"><label><span>Tinggi cahaya</span><b id="elv"></b></label><input type="range" id="elr" min="15" max="80"></div>`;
+ const th=$('th'),el=$('elr');th.value=state.theta;el.value=state.elev;
+ const upd=()=>{$('thv').textContent=state.theta+'°';$('elv').textContent=state.elev+'°';};upd();
+ th.oninput=()=>{state.theta=+th.value;upd();schedule();};el.oninput=()=>{state.elev=+el.value;upd();schedule();};
+ // readout
+ const cv=$('cv');
+ const probe=e=>{if(curTab!=='gelap')return;const r=cv.getBoundingClientRect(),x=Math.floor((e.clientX-r.left)/r.width*W),y=Math.floor((e.clientY-r.top)/r.height*H);
+  if(x<0||y<0||x>=W||y>=H)return;const i=y*W+x,ro=$('readout');
+  if(buf.id[i]<0){ro.firstChild.textContent=buf.sh[i]>.05?'Bayangan jatuh pada alas.':'Latar kertas (di luar benda).';return;}
+  const L=buf.lum[i],p=Math.round(L*100);
+  const nm=L>.85?'Cahaya (highlight)':L>.6?'Terang':L>.35?'Gelap terang menengah':L>.18?'Gelap':'Gelap sekali (bayangan inti)';
+  ro.firstChild.textContent='Kecerahan '+p+'% – '+nm;const m=$('mk');if(m)m.style.left='calc('+p+'% - 2px)';};
+ cv.addEventListener('pointerdown',probe);cv.addEventListener('pointermove',probe);
+}
+
+/* ---------- quiz ---------- */
+const QL=[['titik','Titik'],['garis','Garis'],['bidang','Bidang'],['gelap','Gelap terang'],['warna','Warna'],['tekstur','Tekstur']];
+const QEXP={titik:'Gambar tersusun dari titik-titik; ukuran dan kerapatan titik membentuk gelap terang.',garis:'Gambar dibuat dari goresan garis (arsir/kontur).',bidang:'Siluet hanya berupa bidang datar tanpa volume.',gelap:'Benda tampak bervolume karena gradasi gelap terang tanpa warna.',warna:'Yang paling menonjol adalah warna (hue) pada benda.',tekstur:'Permukaan tampak kasar/berpola: itulah tekstur semu.'};
+const TEXTQ=[
+ {q:'Titik-titik yang rapat di bagian gelap dan renggang di bagian terang digunakan untuk membuat…',o:['Gradasi gelap terang','Garis kontur','Perspektif atmosfer','Warna komplementer'],a:0,e:'Kerapatan dan ukuran titik mengatur gelap terang (pointilis).'},
+ {q:'Benda yang digambar lebih kecil, lebih tinggi, dan lebih pudar akan terkesan…',o:['Lebih dekat','Lebih jauh','Lebih kasar','Lebih berat'],a:1,e:'Itu cara menciptakan unsur ruang: kesan jarak dan kedalaman.'},
+ {q:'Apa beda bidang dan bentuk?',o:['Bidang bervolume, bentuk datar','Bidang datar 2 dimensi, bentuk bervolume 3 dimensi','Keduanya sama saja','Bidang selalu berwarna'],a:1,e:'Bidang datar (2D), sedangkan bentuk punya volume (3D).'},
+ {q:'Garis arsir yang makin rapat menghasilkan kesan…',o:['Lebih terang','Lebih gelap','Lebih licin','Lebih jauh'],a:1,e:'Arsir rapat dan silang membuat area tampak lebih gelap.'}];
+let qs=[],qi=0,score=0;
+function shuffle(a){for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;}
+function startQuiz(){
+ qs=[];const objs=OBJ_LIST.map(o=>o[0]);
+ shuffle(QL.slice()).forEach(([k,l])=>qs.push({img:k,label:l,obj:objs[Math.floor(Math.random()*objs.length)]}));
+ TEXTQ.forEach(t=>qs.push(t));shuffle(qs);qi=0;score=0;showQ();}
+function quizState(k,obj){
+ const base=Object.assign({},DEF,{obj,sun:false,labels:false,theta:110+Math.floor(Math.random()*60),elev:45});
+ const M={titik:{fillMode:'none',dots:true,dotSp:7},garis:{fillMode:'none',lineKind:'arsir',outline:true,lineSp:7},bidang:{fillMode:'sil'},
+  gelap:{fillMode:'tone'},warna:{fillMode:'color',hue:Math.floor(Math.random()*360),sat:75},tekstur:{fillMode:'color',hue:30,sat:40,texType:'kasar',texAmt:80}};
+ return Object.assign(base,M[k]);}
+function showQ(){
+ const box=$('quiz');
+ if(qi>=qs.length){const pct=Math.round(score/qs.length*100);
+  box.innerHTML=`<div class="card" style="text-align:center"><h2>Skor kamu: ${score} / ${qs.length}</h2><p>${pct>=80?'Hebat! Kamu sudah paham unsur rupa. 🌟':pct>=50?'Bagus! Coba pelajari lagi tab yang masih kurang paham. 👍':'Ayo belajar lagi di tab Titik, Garis, Gelap Terang, dan lainnya, lalu ulangi kuis. 💪'}</p><button class="btn" id="again">Ulangi kuis</button></div>`;
+  $('again').onclick=startQuiz;return;}
+ const q=qs[qi];let opts,ans;
+ if(q.img){const others=shuffle(QL.filter(x=>x[0]!==q.img)).slice(0,3);opts=shuffle([[q.img,q.label]].concat(others));ans=opts.findIndex(x=>x[0]===q.img);opts=opts.map(x=>x[1]);}
+ else{const idx=shuffle(q.o.map((t,i)=>i));opts=idx.map(i=>q.o[i]);ans=idx.indexOf(q.a);}
+ box.innerHTML=`<div class="card"><div style="font-size:.8rem;color:var(--mut)">Soal ${qi+1} dari ${qs.length}</div>
+  <h3 style="margin:6px 0">${q.img?'Unsur rupa apa yang paling menonjol pada gambar ini?':q.q}</h3>
+  ${q.img?'<div class="canvaswrap" style="max-width:300px;margin:8px auto"><canvas id="qcv" width="480" height="480"></canvas></div>':''}
+  <div id="opts">${opts.map((t,i)=>`<button class="opt" data-i="${i}">${t}</button>`).join('')}</div><div id="fb"></div></div>`;
+ if(q.img)render(quizState(q.img,q.obj),$('qcv'),{overlay:false});
+ box.querySelectorAll('.opt').forEach(b=>b.onclick=()=>{
+  const i=+b.dataset.i;box.querySelectorAll('.opt').forEach(x=>{x.disabled=true;});
+  box.querySelectorAll('.opt')[ans].classList.add('ok');if(i!==ans)b.classList.add('bad');else score++;
+  $('fb').innerHTML=`<div class="fb">${i===ans?'✅ Benar! ':'❌ Belum tepat. '}${q.img?QEXP[q.img]:q.e}</div><button class="btn" id="nx">${qi+1<qs.length?'Soal berikutnya':'Lihat skor'}</button>`;
+  $('nx').onclick=()=>{qi++;showQ();};});}
+
+buildTabs();buildStatic();selectTab('titik');
+</script>
+</body>
+</html>
