@@ -2,20 +2,21 @@
 <html lang="id">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="app-version" content="1.6.1">
 <title>Model 3D — Pratinjau</title>
 <style>
-*{box-sizing:border-box}body{margin:0;font-family:system-ui,sans-serif;background:#10151c;color:#e8edf3;display:flex;height:100vh;overflow:hidden}
-#side{width:300px;max-width:42vw;background:#171e28;display:flex;flex-direction:column;border-right:1px solid #263041}
+*{box-sizing:border-box}body{margin:0;font-family:system-ui,sans-serif;background:#10151c;color:#e8edf3;display:flex;height:100vh;height:100dvh;overflow:hidden}
+#side{min-height:0;width:300px;max-width:42vw;background:#171e28;display:flex;flex-direction:column;border-right:1px solid #263041}
 #side h1{font-size:16px;margin:12px 12px 6px}
 #cari{margin:6px 12px;padding:8px;border-radius:8px;border:1px solid #2c3a4e;background:#0f141b;color:#fff}
 #kat{display:flex;flex-wrap:wrap;gap:6px;padding:4px 12px}
 #kat button{border:1px solid #2c3a4e;background:#0f141b;color:#cfd8e3;border-radius:14px;padding:3px 10px;font-size:12px;cursor:pointer}
 #kat button.on{background:#3b82f6;border-color:#3b82f6;color:#fff}
-#daftar{flex:1;overflow:auto;padding:6px 8px 12px}
-.item{padding:8px 10px;border-radius:8px;cursor:pointer;font-size:14px;display:flex;justify-content:space-between;gap:8px}
+#daftar{flex:1;min-height:0;overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;touch-action:pan-y;padding:6px 8px max(16px,env(safe-area-inset-bottom))}
+.item{min-height:44px;align-items:center;padding:8px 10px;border-radius:8px;cursor:pointer;font-size:14px;display:flex;justify-content:space-between;gap:8px}
 .item:hover{background:#202a38}.item.on{background:#2b3b55}.item small{color:#8ea0b8}
-#main{flex:1;position:relative}
+#main{flex:1;position:relative;min-width:0;min-height:0}
 #c{width:100%;height:100%;display:block}
 #info{position:absolute;left:12px;top:10px;background:#000a;padding:8px 12px;border-radius:10px;font-size:13px;max-width:70%}
 #info b{font-size:16px}
@@ -33,12 +34,12 @@
 #anim .kosong{color:#8ea0b8}
 @media(max-width:640px){#anim{width:150px;max-height:40%;top:auto;bottom:56px}}
 #pesan{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;color:#8ea0b8;pointer-events:none;text-align:center;padding:20px}
-@media(max-width:640px){body{flex-direction:column}#side{width:100%;max-width:none;height:36vh;border-right:0;border-bottom:1px solid #263041}}
+@media(max-width:820px),(orientation:portrait){body{flex-direction:column}#side{width:100%;max-width:none;height:38vh;height:38dvh;flex:none;border-right:0;border-bottom:1px solid #263041}#main{flex:1}#kat{max-height:76px;overflow-y:auto}}
 </style>
 </head>
 <body>
 <div id="side">
-  <h1>Koleksi Model 3D</h1>
+  <h1>Koleksi Model 3D <small style="font-weight:400;opacity:.6;font-size:11px">v1.6.1</small></h1>
   <input id="cari" placeholder="Cari model…">
   <div id="kat"></div>
   <div id="daftar"></div>
