@@ -1,4 +1,4 @@
-/* Video Cerita v1.0.0 - art-head.js: kepala manusia (6 jenis) dan hewan (6 jenis) */
+/* Video Cerita v1.1.0 - art-head.js: kepala manusia (6 jenis) dan hewan (6 jenis) */
 (function (root) {
   'use strict';
   var Art = root.Art, OUT = Art.OUT, ell = Art.ell, fillOut = Art.fillOut, F = Art.face;

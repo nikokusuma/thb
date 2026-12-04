@@ -1,4 +1,4 @@
-/* Video Cerita v1.0.0 - app-main.js: input cerita, alur membuat video, hasil, dan tes komponen */
+/* Video Cerita v1.1.0 - app-main.js: input cerita, alur membuat video, hasil, dan tes komponen */
 (function (root) {
   'use strict';
   var App = root.App, Art = root.Art, Cerita = root.Cerita, $ = function (s) { return document.querySelector(s); };
@@ -12,11 +12,22 @@
   function note(box, cls, text) { var d = document.createElement('div'); d.className = cls; d.textContent = text; $(box).appendChild(d); return d; }
 
   /* ---------- draft otomatis ---------- */
-  function saveDraft() { try { localStorage.setItem(DRAFT, JSON.stringify({ title: $('#title').value, author: $('#author').value, text: $('#story').value })); } catch (e) { } }
-  try { var d = JSON.parse(localStorage.getItem(DRAFT) || 'null'); if (d) { $('#title').value = d.title || ''; $('#author').value = d.author || ''; $('#story').value = d.text || ''; } } catch (e) { }
-  ['#title', '#author', '#story'].forEach(function (s) { $(s).addEventListener('input', saveDraft); });
+  var FIELDS = ['#title', '#author', '#story', '#idea', '#notes', '#script'], CHKS = ['#oBenda', '#oEfek', '#oHiasan', '#oMusik'], mode = 'idea';
+  function saveDraft() { try { var d = { mode: mode, chk: CHKS.map(function (c) { return $(c).checked; }) }; FIELDS.forEach(function (f) { d[f] = $(f).value; }); localStorage.setItem(DRAFT, JSON.stringify(d)); } catch (e) { } }
+  function setMode(m) { mode = m; $('#modeIdea').hidden = m !== 'idea'; $('#modeFull').hidden = m !== 'full'; $('#tabIdea').classList.toggle('on', m === 'idea'); $('#tabFull').classList.toggle('on', m === 'full'); saveDraft(); }
+  try { var d = JSON.parse(localStorage.getItem(DRAFT) || 'null'); if (d) { FIELDS.forEach(function (f) { $(f).value = d[f] || (f === '#story' && d.text) || ''; }); (d.chk || []).forEach(function (v, i) { $(CHKS[i]).checked = v !== false; }); if (d.mode === 'full') setMode('full'); } } catch (e) { }
+  FIELDS.forEach(function (s) { $(s).addEventListener('input', saveDraft); }); CHKS.forEach(function (s) { $(s).addEventListener('change', saveDraft); });
+  $('#tabIdea').onclick = function () { setMode('idea'); }; $('#tabFull').onclick = function () { setMode('full'); };
+  function readOpts() { return { benda: $('#oBenda').checked, efek: $('#oEfek').checked, hiasan: $('#oHiasan').checked, musik: $('#oMusik').checked }; }
   $('#sample').onclick = function () { var S = Cerita.SAMPLE; $('#title').value = S.title; $('#author').value = S.author || ''; $('#story').value = S.text; saveDraft(); };
   $('#clear').onclick = function () { $('#title').value = ''; $('#author').value = ''; $('#story').value = ''; saveDraft(); };
+  var IDEA = {
+    title: 'Budi dan Layang-layang', idea: 'Budi takut gelap, tapi ia harus mengambil layang-layangnya di hutan saat sore. Kunang-kunang membantunya pulang.',
+    notes: 'Tokoh: Budi (anak laki-laki, baju merah), Nenek (nenek)\nLatar: hutan, sore\nAdegan 1: Di padang rumput, Budi bermain layang-layang bersama Nenek. Tiba-tiba angin kencang menerbangkan layang-layangnya ke hutan.\nAdegan 2: Budi masuk ke hutan yang mulai gelap sambil membawa senter. Ia gemetar ketakutan.\nAdegan 3: Malam tiba. Kunang-kunang bercahaya dan menuntun Budi pulang. Nenek memeluk Budi.\nPesan: Berani bukan berarti tidak takut.',
+    script: 'Budi: Nek, lihat layang-layangku terbang tinggi!\nNenek: Hati-hati, Nak. Anginnya kencang sekali.\nBudi (kaget): Oh tidak! Layang-layangku terbang ke hutan!\n[Adegan 2]\nBudi (takut): Gelap sekali... aku takut.\nBudi: Aku harus berani. Layang-layangku ada di sana.\n[Adegan 3]\nBudi (senang): Terima kasih, kunang-kunang!\nNenek: Syukurlah kamu selamat, Nak. Nenek sayang sekali padamu.'
+  };
+  $('#ideaSample').onclick = function () { $('#title').value = IDEA.title; $('#idea').value = IDEA.idea; $('#notes').value = IDEA.notes; $('#script').value = IDEA.script; saveDraft(); };
+  $('#ideaClear').onclick = function () { ['#title', '#idea', '#notes', '#script'].forEach(function (f) { $(f).value = ''; }); saveDraft(); };
 
   /* ---------- dari teks ke storyboard ---------- */
   $('#toBoard').onclick = function () {
@@ -28,9 +39,20 @@
     try { parsed = Cerita.parse(text); } catch (e) { return err('Cerita belum bisa dibaca: ' + e.message); }
     if (!parsed.scenes.length) return err('Tidak ada kalimat yang bisa dibaca dari cerita ini.');
     if (!title) title = 'Cerita Pendek';
-    App.story = App.prepareStory(title, author, parsed);
+    App.story = App.prepareStory(title, author, parsed, readOpts());
     if ($('#skip').checked) makeVideo(); else { show('boardCard'); App.showBoard(App.story); }
   };
+  // dari ide + keterangan + skrip. go: langsung buat video (1 klik) atau tampilkan storyboard dulu
+  function fromIdea(go) {
+    var old = document.querySelector('#inputCard .err'); if (old) old.remove();
+    function err(m) { var e = document.createElement('div'); e.className = 'err'; e.textContent = m; $('#modeIdea').appendChild(e); }
+    var r; try { r = Cerita.fromIdea({ title: $('#title').value, idea: $('#idea').value, notes: $('#notes').value, script: $('#script').value }); } catch (e) { return err(e.message); }
+    if (!r.parsed.scenes.length) return err('Belum ada kalimat yang bisa dijadikan adegan. Tulis ide atau skripnya lebih lengkap.');
+    var st = App.prepareStory(r.title, $('#author').value.trim(), r.parsed, readOpts()); st.hints = r.hints; st.generated = r.generated; App.story = st;
+    if (go) makeVideo(); else { show('boardCard'); App.showBoard(st); }
+  }
+  $('#oneClick').onclick = function () { fromIdea(true); };
+  $('#ideaBoard').onclick = function () { fromIdea(false); };
   $('#backBtn').onclick = function () { show('inputCard'); };
   $('#makeBtn').onclick = function () { makeVideo(); };
   $('#editAgain').onclick = function () { show('boardCard'); App.showBoard(App.story); };
@@ -83,7 +105,7 @@
       var tl = App.layout(plan);
       plan.forEach(function (sc) { sc.beats.forEach(function (b) { b.chunks = App.chunkWords(c2, b.words); }); });
       var job = {
-        plan: plan, chars: bp.chars, timeline: tl, title: story.title, author: story.author, credit: { lines: App.creditLines(c2, story) }, canvas: cv,
+        plan: plan, chars: bp.chars, timeline: tl, title: story.title, author: story.author, credit: { lines: App.creditLines(c2, story) }, canvas: cv, opts: bp.opts,
         onProgress: function (t, total) { bar(t / total); status('Merekam ' + Math.floor(t) + ' dari ' + Math.ceil(total) + ' detik. Biarkan tab ini tetap terbuka.'); },
         onWarn: function (m) { note('#msgs', 'warn', m); }
       };
@@ -110,6 +132,7 @@
     if (ext === 'webm') lines.push(['warn', 'Browser ini merekam dalam format WebM. Sebagian aplikasi (misalnya Instagram) lebih suka MP4. Bila gagal diunggah, buka di Chrome terbaru atau ubah dulu ke MP4.']);
     if (fps < 22) lines.push(['warn', 'Frame rate rekaman rendah (' + fps.toFixed(0) + ' fps) karena komputer sedang berat. Tutup tab lain lalu ulangi agar gerakan lebih halus.']);
     if (job.audioClockFallback) lines.push(['warn', 'Jam audio tidak berjalan, jadi waktu memakai jam biasa. Suara dan gambar mungkin sedikit tidak pas. Periksa videonya.']);
+    (story.hints || []).forEach(function (m) { lines.push(['est', m]); });
     lines.forEach(function (l) { note('#doneMsgs', l[0], l[1]); });
     var out = ['Judul: ' + story.title]; if (story.author) out.push('Penulis: ' + story.author);
     out.push('', 'Naskah:');
@@ -138,6 +161,26 @@
       var p = Cerita.parse(Cerita.SAMPLE.text);
       if (p.chars.length < 3 || p.scenes.length < 3) throw new Error('hasil tidak sesuai: ' + p.chars.length + ' tokoh, ' + p.scenes.length + ' adegan');
       return p.chars.length + ' tokoh, ' + p.scenes.length + ' adegan';
+    });
+    await t('Storyboard dari ide', function () {
+      var r = Cerita.fromIdea({ title: IDEA.title, idea: IDEA.idea, notes: IDEA.notes, script: IDEA.script }), st = App.prepareStory(r.title, '', r.parsed, { benda: true, efek: true, hiasan: true, musik: true });
+      var pr = 0, fx = 0; st.scenes.forEach(function (s) { pr += s.props.length; s.beats.forEach(function (b) { fx += b.fx.length; }); });
+      if (st.scenes.length < 3 || pr < 2) throw new Error('hasil tidak sesuai: ' + st.scenes.length + ' adegan, ' + pr + ' benda');
+      var r2 = Cerita.fromIdea({ title: '', idea: 'Budi takut gelap, tapi ia harus mengambil layang-layangnya di hutan.', notes: '', script: '' });
+      return st.scenes.length + ' adegan, ' + pr + ' benda, ' + fx + ' efek; kerangka dari ide saja: ' + r2.parsed.scenes.length + ' adegan';
+    });
+    await t('Gambar benda, efek, hiasan', function () {
+      var cv = document.createElement('canvas'); cv.width = 180; cv.height = 320; var g = cv.getContext('2d'), n = 0, k;
+      var chars = { a: { id: 'a', name: 'A', kind: 'anak_l', look: Art.defaultLook('anak_l', 0) }, b: { id: 'b', name: 'B', kind: 'nenek', look: Art.defaultLook('nenek', 1) } };
+      Art.PROPORDER.forEach(function (id) { g.clearRect(0, 0, 180, 320); g.save(); g.scale(0.25, 0.25); Art.drawStage(g, { setting: 'padang', time: 'siang', rain: false, chars: ['a', 'b'] }, chars, { t: 1.1, props: [{ id: id, owner: 'a', age: 9 }], fx: [], extras: [] }); g.restore(); n++; });
+      Art.FXORDER.forEach(function (id) { g.save(); g.scale(0.25, 0.25); Art.drawStage(g, { setting: 'padang', time: 'siang', rain: false, chars: ['a', 'b'] }, chars, { t: 1, fx: [{ id: id, who: 'a', age: 0.2, seed: 1 }, { id: id, who: 'b', age: 1.0, seed: 2 }] }); g.restore(); n++; });
+      g.save(); g.scale(0.25, 0.25); Art.drawStage(g, { setting: 'sungai', time: 'malam', rain: false, chars: ['a'] }, chars, { t: 2, extras: Art.EXTRAORDER }); g.restore();
+      return Art.PROPORDER.length + ' benda, ' + Art.FXORDER.length + ' efek, ' + Art.EXTRAORDER.length + ' hiasan';
+    });
+    await t('Efek suara dan musik', async function () {
+      var AC = window.AudioContext || window.webkitAudioContext, ac = new AC();
+      try { App.SFX_TYPES.forEach(function (ty) { var b = App.sfxBuffer(ac, ty), d = b.getChannelData(0), mx = 0; for (var i = 0; i < d.length; i++) { if (!isFinite(d[i])) throw new Error(ty + ' berisi nilai rusak'); mx = Math.max(mx, Math.abs(d[i])); } if (mx < 0.9 || mx > 1.01) throw new Error(ty + ' terlalu pelan atau keras (' + mx.toFixed(2) + ')'); }); } finally { try { ac.close(); } catch (e) { } }
+      return App.SFX_TYPES.length + ' bunyi, ' + App.MOODS.length + ' suasana musik';
     });
     await t('Gambar latar dan tokoh', function () {
       var cv = document.createElement('canvas'), n = 0; cv.width = 90; cv.height = 160;

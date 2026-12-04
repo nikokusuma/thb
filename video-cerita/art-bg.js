@@ -1,4 +1,4 @@
-/* Video Cerita v1.0.0 - art-bg.js: langit, alat gambar latar, dan latar luar ruangan */
+/* Video Cerita v1.1.0 - art-bg.js: langit, alat gambar latar, dan latar luar ruangan */
 (function (root) {
   'use strict';
   var Art = root.Art, W = Art.W, H = Art.H, ell = Art.ell, rng = Art.rng;

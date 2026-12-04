@@ -1,4 +1,4 @@
-/* Video Cerita v1.0.0 - app-board.js: storyboard yang bisa diedit (tokoh, suara, adegan, baris) */
+/* Video Cerita v1.1.0 - app-board.js: storyboard yang bisa diedit (tokoh, suara, adegan, baris) */
 (function (root) {
   'use strict';
   var App = root.App, Art = root.Art, $ = function (s) { return document.querySelector(s); };
@@ -13,8 +13,10 @@
     (kids || []).forEach(function (c) { if (c != null) e.appendChild(typeof c === 'string' ? document.createTextNode(c) : c); });
     return e;
   }
+  App.ui = { h: h };
   function opts(list, cur) { return list.map(function (o) { var op = h('option', { value: o[0] }, [o[1]]); if (o[0] === cur) op.selected = true; return op; }); }
   function sel(list, cur, onchange) { var s = h('select', { onchange: function () { onchange(s.value); } }, opts(list, cur)); return s; }
+  App.ui.sel = sel;
   function fmt(sec) { var m = Math.floor(sec / 60), s = sec % 60; return m ? m + ' menit ' + s + ' detik' : s + ' detik'; }
 
   /* ---------- cerita siap edit ---------- */
@@ -22,9 +24,10 @@
     var p = Art.KINDS[c.kind].voice, n = story.chars.filter(function (x) { return x !== c && x.voice && x.voice.preset === p; }).length;
     c.voice = { preset: p, pitch: +(App.VOICES[p].r * App.VOICE_OFFSETS[n % App.VOICE_OFFSETS.length]).toFixed(2) };
   };
-  App.prepareStory = function (title, author, parsed) {
+  App.prepareStory = function (title, author, parsed, opts) {
     var story = { title: title, author: author, narVoice: { preset: 'narator', pitch: 1 }, chars: [], scenes: parsed.scenes };
-    parsed.chars.forEach(function (c, i) { c.look = Art.defaultLook(c.kind, i); story.chars.push(c); App.assignVoice(story, c); });
+    parsed.chars.forEach(function (c, i) { c.look = Object.assign(Art.defaultLook(c.kind, i), c.lookHint || {}); delete c.lookHint; story.chars.push(c); App.assignVoice(story, c); });
+    root.Cerita.enrich(story, opts);
     return story;
   };
   App.cleanStory = function (story) { // buang baris kosong dan adegan kosong sebelum direkam
@@ -71,10 +74,11 @@
     if (!story) return;
     var c = JSON.parse(JSON.stringify({ scenes: story.scenes.map(function (s) { return { beats: s.beats.filter(function (b) { return b.text && b.text.trim(); }) }; }) }));
     var sec = root.Cerita.estimate(c), n = c.scenes.length;
+    var hb = $('#boardHints'); if (hb) hb.textContent = (story.hints || []).join(' ');
     $('#estimate').textContent = n + ' adegan, ' + story.chars.length + ' tokoh. Perkiraan video ±' + fmt(sec) + '. Merekam butuh waktu sekitar itu juga.' + (sec > 360 ? ' Video cukup panjang, pertimbangkan membaginya jadi beberapa bagian.' : '');
   };
   function render() {
-    var y = window.scrollY; renderChars(); renderScenes(); App.updateEstimate(); window.scrollTo(0, y);
+    var y = window.scrollY; renderChars(); renderScenes(); App.renderOpts && App.renderOpts(story, render); App.updateEstimate(); window.scrollTo(0, y);
   }
   App.renderBoard = render;
   App.showBoard = function (s) { story = App.story = s; render(); };
@@ -147,24 +151,28 @@
       var row = [sel(spk, b.who, function (v) { b.who = v; b.guess = false; if (v !== 'narator' && sc.chars.indexOf(v) < 0) sc.chars.push(v); render(); }), sel(emo, b.emotion || 'netral', function (v) { b.emotion = v; redrawThumb(i); })];
       if (b.who === 'narator') { var f = sel(foc, b.focus || '', function (v) { b.focus = v || null; }); f.title = 'Tokoh yang bereaksi pada kalimat narasi ini'; row.push(h('span', { class: 'hint', style: 'margin:0' }, ['tokoh yang bereaksi:']), f); }
       if (b.guess) row.push(h('span', { class: 'badge' }, ['cek pembicara']));
+      if (b.gen) row.push(h('span', { class: 'badge gen' }, ['otomatis']));
       row.push(h('span', { style: 'flex:1' }));
       if (k > 0) row.push(h('button', { class: 'small', type: 'button', title: 'Mulai adegan baru dari baris ini', onclick: function () { splitScene(i, k); } }, ['Adegan baru di sini']));
-      row.push(h('button', { class: 'small danger', type: 'button', onclick: function () { sc.beats.splice(k, 1); if (!sc.beats.length) story.scenes.splice(i, 1); render(); } }, ['Hapus']));
-      return h('div', { class: 'beat' }, [h('div', { class: 'beatsel' }, row), ta]);
+      row.push(h('button', { class: 'small danger', type: 'button', onclick: function () { sc.beats.splice(k, 1); (sc.props || []).forEach(function (p) { if (p.bi > k) p.bi--; }); if (!sc.beats.length) story.scenes.splice(i, 1); render(); } }, ['Hapus']));
+      return h('div', { class: 'beat' }, [h('div', { class: 'beatsel' }, row), ta, App.beatAddons ? App.beatAddons(b, render) : null]);
     });
     var foot = h('div', { class: 'actions', style: 'margin-top:6px' }, [
       h('button', { class: 'small', type: 'button', onclick: function () { sc.beats.push(newBeat()); render(); } }, ['+ Baris']),
       i > 0 ? h('button', { class: 'small', type: 'button', onclick: function () { mergeUp(i); } }, ['Gabung ke adegan sebelumnya']) : null,
       h('button', { class: 'small danger', type: 'button', onclick: function () { story.scenes.splice(i, 1); render(); } }, ['Hapus adegan'])
     ]);
-    return h('div', { class: 'scene' }, [head].concat(beats).concat([foot]));
+    return h('div', { class: 'scene' }, [head, App.sceneAddons ? App.sceneAddons(sc, i, render, redrawThumb, story) : null].concat(beats).concat([foot]));
   }
   function splitScene(i, k) {
-    var sc = story.scenes[i], rest = sc.beats.splice(k);
-    story.scenes.splice(i + 1, 0, { setting: sc.setting, time: sc.time, rain: sc.rain, chars: sc.chars.slice(), beats: rest }); render();
+    var sc = story.scenes[i], rest = sc.beats.splice(k), props = sc.props || [];
+    var moved = props.filter(function (p) { return p.bi >= k; }).map(function (p) { return { id: p.id, owner: p.owner, bi: p.bi - k }; }); sc.props = props.filter(function (p) { return p.bi < k; });
+    story.scenes.splice(i + 1, 0, { setting: sc.setting, time: sc.time, rain: sc.rain, chars: sc.chars.slice(), beats: rest, props: moved, extras: (sc.extras || []).slice(), mood: sc.mood || 'auto' }); render();
   }
   function mergeUp(i) {
     var a = story.scenes[i - 1], b = story.scenes[i];
+    var off = a.beats.length; a.props = (a.props || []); (b.props || []).forEach(function (p) { if (!a.props.some(function (q) { return q.id === p.id; })) a.props.push({ id: p.id, owner: p.owner, bi: p.bi + off }); });
+    a.extras = (a.extras || []); (b.extras || []).forEach(function (x) { if (a.extras.indexOf(x) < 0) a.extras.push(x); });
     a.beats = a.beats.concat(b.beats); b.chars.forEach(function (id) { if (a.chars.indexOf(id) < 0) a.chars.push(id); }); story.scenes.splice(i, 1); render();
   }
   function renderScenes() {

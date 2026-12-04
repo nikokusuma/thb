@@ -1,4 +1,4 @@
-/* Video Cerita v1.0.0 - parser.js (bagian 1): menemukan tokoh dan penanda dialog dari cerita biasa.
+/* Video Cerita v1.1.0 - parser.js (bagian 1): menemukan tokoh dan penanda dialog dari cerita biasa.
    Berbasis aturan (tanpa AI/API). Hasilnya selalu bisa diperbaiki di storyboard. */
 (function (root) {
   'use strict';

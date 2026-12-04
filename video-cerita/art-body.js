@@ -1,4 +1,4 @@
-/* Video Cerita v1.0.0 - art-body.js: tubuh boneka, pose emosi, gerak bicara dan jalan */
+/* Video Cerita v1.1.0 - art-body.js: tubuh boneka, pose emosi, gerak bicara dan jalan */
 (function (root) {
   'use strict';
   var Art = root.Art, OUT = Art.OUT, ell = Art.ell, fillOut = Art.fillOut, RAD = Art.RAD, F = Art.face;
@@ -65,12 +65,16 @@
     else if (P.tail === 'croc') { limb(g, [[bx, by], [bx - 60, by + 10 + sw], [bx - 110, by + 4 + sw * 1.5]], 26, L.skin); }
   }
 
-  // ch: {kind, look:{skin,hair,shirt,pants}}; st: {x,y,s,emotion,open,env,t,bt,walk,wt,lookx,seed}
+  // ch: {kind, look:{skin,hair,shirt,pants}}; st: {x,y,s,emotion,open,env,t,bt,walk,wt,lookx,seed,holds:[{id,side,age}]}
   Art.drawPuppet = function (g, ch, st) {
     var kind = ch.kind, K = Art.KINDS[kind] || Art.KINDS.anak_l, P = PROP[kind] || PROP.anak_l, L = ch.look || Art.defaultLook(kind, 0);
     var t = st.t || 0, em = st.emotion || 'netral', env = st.env || 0, seed = st.seed || 0;
     var talking = (st.open || 0) > 0.02 || env > 0.05;
     var po = poseOf(em, t, env, talking, seed, st.bt == null ? 9 : st.bt), sc = (st.s || 1) * po.sc;
+    var holds = st.holds || [], holdBy = {}; holds.forEach(function (h) { holdBy[h.side] = h; });
+    if ((holdBy[1] || holdBy[-1]) && (em === 'netral' || em === 'sedih')) { // memegang benda: lengan ditekuk ke depan
+      var hb = Math.sin(t * 2.4 + seed) * 4; if (holdBy[1]) po.aR = [34 + hb, 82 + hb]; if (holdBy[-1]) po.aL = [34 - hb, 82 - hb];
+    }
     var legsAnimal = !!K.animal, legCol = legsAnimal ? L.skin : L.pants, handCol = L.skin;
     g.save();
     g.fillStyle = 'rgba(0,0,0,0.22)'; ell(g, st.x, st.y + 6, P.w * 0.95 * sc, 15 * sc); g.fill();
@@ -114,6 +118,7 @@
       limb(g, pts, P.aw, handCol);
       limb(g, [pts[0], [pts[0][0] + (pts[1][0] - pts[0][0]) * 0.92, pts[0][1] + (pts[1][1] - pts[0][1]) * 0.92]], P.aw + 5, shirt);
       ell(g, pts[2][0], pts[2][1], P.aw * 0.72, P.aw * 0.72); fillOut(g, handCol, 3.5);
+      var hd = holdBy[side]; if (hd) { g.save(); g.translate(pts[2][0], pts[2][1]); Art.drawProp(g, hd.id, { age: hd.age, t: t, u: P.R / 62 }); g.restore(); }
       if (P.cane && side === 1) { g.strokeStyle = '#6b4423'; g.lineWidth = 7; g.lineCap = 'round'; g.beginPath(); g.moveTo(pts[2][0] + 2, pts[2][1] - 8); g.lineTo(pts[2][0] + 8, 0); g.stroke(); }
     });
     g.restore();
