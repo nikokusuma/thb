@@ -1,5 +1,5 @@
 {
- "versi": "1.6.1",
+ "versi": "1.7.0",
  "model": [
   {
    "id": "prahara",
@@ -504,6 +504,51 @@
    "grup": "Rantai makanan",
    "glb": "models/tanaman/fitoplankton.glb",
    "versi": "1.6.0"
+  },
+  {
+   "id": "pemadam_kebakaran",
+   "nama": "Pemadam kebakaran",
+   "kategori": "profesi",
+   "grup": "Model harian",
+   "glb": "models/profesi/pemadam_kebakaran.glb",
+   "versi": "1.7.0",
+   "tanggal": "2026-12-05"
+  },
+  {
+   "id": "dokter",
+   "nama": "Dokter",
+   "kategori": "profesi",
+   "grup": "Model harian",
+   "glb": "models/profesi/dokter.glb",
+   "versi": "1.7.0",
+   "tanggal": "2026-12-05"
+  },
+  {
+   "id": "bebek",
+   "nama": "Bebek",
+   "kategori": "hewan",
+   "grup": "Model harian",
+   "glb": "models/hewan/bebek.glb",
+   "versi": "1.7.0",
+   "tanggal": "2026-12-05"
+  },
+  {
+   "id": "jerapah",
+   "nama": "Jerapah",
+   "kategori": "hewan",
+   "grup": "Model harian",
+   "glb": "models/hewan/jerapah.glb",
+   "versi": "1.7.0",
+   "tanggal": "2026-12-05"
+  },
+  {
+   "id": "kincir_angin",
+   "nama": "Kincir angin",
+   "kategori": "benda",
+   "grup": "Model harian",
+   "glb": "models/benda/kincir_angin.glb",
+   "versi": "1.7.0",
+   "tanggal": "2026-12-05"
   }
  ]
 }
