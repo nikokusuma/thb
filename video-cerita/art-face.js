@@ -1,4 +1,4 @@
-/* Video Cerita v1.0.0 - art-face.js: mata, alis, mulut, dan efek emosi */
+/* Video Cerita v1.1.0 - art-face.js: mata, alis, mulut, dan efek emosi */
 (function (root) {
   'use strict';
   var Art = root.Art, OUT = Art.OUT, ell = Art.ell, fillOut = Art.fillOut;

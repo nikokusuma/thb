@@ -1,4 +1,4 @@
-/* Video Cerita v1.0.0 - parser-data.js: kamus untuk membaca cerita (tokoh, latar, waktu, emosi) */
+/* Video Cerita v1.1.0 - parser-data.js: kamus untuk membaca cerita (tokoh, latar, waktu, emosi) */
 (function (root) {
   'use strict';
   var D = (root.CeritaData = {});

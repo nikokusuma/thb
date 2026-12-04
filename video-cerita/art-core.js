@@ -1,4 +1,4 @@
-/* Video Cerita v1.0.0 - art-core.js: dasar gambar vektor, jenis tokoh, dan warna.
+/* Video Cerita v1.1.0 - art-core.js: dasar gambar vektor, jenis tokoh, dan warna.
    Semua gambar dibuat dengan kode (tanpa gambar luar), jadi bebas hak cipta. */
 (function (root) {
   'use strict';

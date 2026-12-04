@@ -1,4 +1,4 @@
-/* Video Cerita v1.0.0 - art-bg2.js: latar dalam ruangan, kota, penyusun latar, dan efek bergerak (hujan, kunang-kunang, obor) */
+/* Video Cerita v1.1.0 - art-bg2.js: latar dalam ruangan, kota, penyusun latar, dan efek bergerak (hujan, kunang-kunang, obor) */
 (function (root) {
   'use strict';
   var Art = root.Art, W = Art.W, H = Art.H, ell = Art.ell, rng = Art.rng, BG = Art.BG, U = Art.bgUtil;

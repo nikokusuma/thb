@@ -1,26 +1,8 @@
-/* Video Cerita v1.0.0 - app-record.js: musik latar buatan sendiri dan perekam video (real-time, jam audio sebagai patokan) */
+/* Video Cerita v1.1.0 - app-record.js: perekam video (real-time, jam audio sebagai patokan) */
 (function (root) {
   'use strict';
   var App = root.App, Art = root.Art, S = App.STYLE, W = Art.W, H = Art.H;
 
-  function addMusic(ac, out, t0, total) {
-    var master = ac.createGain();
-    master.gain.setValueAtTime(0.0001, t0);
-    master.gain.linearRampToValueAtTime(S.musicGain, t0 + 1.2);
-    master.gain.setValueAtTime(S.musicGain, Math.max(t0 + 1.3, t0 + total - 3.4));
-    master.gain.linearRampToValueAtTime(0.0001, t0 + total - 0.2);
-    var lp = ac.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = 1100; lp.Q.value = 0.4;
-    var trem = ac.createGain(); trem.gain.value = 0.85;
-    var lfo = ac.createOscillator(); lfo.frequency.value = 0.18; var lg = ac.createGain(); lg.gain.value = 0.12;
-    lfo.connect(lg); lg.connect(trem.gain); lfo.start(t0); lfo.stop(t0 + total + 1);
-    lp.connect(trem); trem.connect(master); master.connect(out);
-    var chords = [[220, 261.63, 329.63, 110], [174.61, 220, 261.63, 87.31], [196, 261.63, 329.63, 98], [196, 246.94, 293.66, 98]];
-    for (var v = 0; v < 4; v++) {
-      var o = ac.createOscillator(); o.type = v === 3 ? 'sine' : 'triangle'; o.frequency.setValueAtTime(chords[0][v], t0);
-      for (var k = 1; k * 4 < total + 4; k++) o.frequency.setTargetAtTime(chords[k % 4][v], t0 + k * 4, 0.4);
-      var vg = ac.createGain(); vg.gain.value = v === 3 ? 0.5 : 0.28; o.connect(vg); vg.connect(lp); o.start(t0); o.stop(t0 + total + 1);
-    }
-  }
   App.pickMime = function () {
     var c = ['video/mp4;codecs=avc1.42E01E,mp4a.40.2', 'video/mp4;codecs=avc1.4d002a,mp4a.40.2', 'video/mp4;codecs=avc1,mp4a.40.2', 'video/webm;codecs=vp9,opus', 'video/webm;codecs=vp8,opus', 'video/webm'];
     if (!window.MediaRecorder) return null;
@@ -29,7 +11,7 @@
   };
   function sleep(ms) { return new Promise(function (r) { setTimeout(r, ms); }); }
 
-  // job: {plan, chars, timeline, title, author, credit, canvas, onProgress(t,total), onWarn(msg)}
+  // job: {plan, chars, timeline, title, author, credit, canvas, opts, onProgress(t,total), onWarn(msg)}
   App.renderVideo = async function (job) {
     var plan = job.plan, tl = job.timeline, canvas = job.canvas, ctx = canvas.getContext('2d');
     var AC = window.AudioContext || window.webkitAudioContext, ac = new AC(); if (ac.state !== 'running') await ac.resume();
@@ -37,7 +19,7 @@
     var limiter = ac.createDynamicsCompressor(); limiter.threshold.value = -3; limiter.knee.value = 0; limiter.ratio.value = 20; limiter.attack.value = 0.003; limiter.release.value = 0.1; limiter.connect(dest);
     var t0 = ac.currentTime + 0.2;
     plan.forEach(function (sc) { sc.beats.forEach(function (b) { if (!b.buf) return; var src = ac.createBufferSource(); src.buffer = b.buf; src.connect(limiter); src.start(t0 + sc.start + b.offset); }); });
-    addMusic(ac, limiter, t0, tl.total);
+    App.addMusic(ac, limiter, t0, tl.total, plan, job.opts); App.scheduleSfx(ac, limiter, t0, plan, job.opts);
     var stream = canvas.captureStream(30);
     dest.stream.getAudioTracks().forEach(function (tr) { stream.addTrack(tr); });
     var mime = App.pickMime(), opts = { videoBitsPerSecond: 4000000, audioBitsPerSecond: 128000 }; if (mime) opts.mimeType = mime;

@@ -1,4 +1,4 @@
-/* Video Cerita v1.0.0 - parser2.js (bagian 2): memecah cerita menjadi adegan dan baris (narasi/dialog) lengkap dengan emosi */
+/* Video Cerita v1.1.0 - parser2.js (bagian 2): memecah cerita menjadi adegan dan baris (narasi/dialog) lengkap dengan emosi */
 (function (root) {
   'use strict';
   var D = root.CeritaData, C = root.Cerita;

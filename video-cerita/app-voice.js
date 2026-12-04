@@ -1,8 +1,8 @@
-/* Video Cerita v1.0.0 - app-voice.js: konfigurasi, suara Piper (satu suara Indonesia) dengan nada berbeda tiap tokoh, dan data gerak mulut */
+/* Video Cerita v1.1.0 - app-voice.js: konfigurasi, suara Piper (satu suara Indonesia) dengan nada berbeda tiap tokoh, dan data gerak mulut */
 (function (root) {
   'use strict';
   var App = root.App = root.App || {};
-  App.VERSION = '1.0.0';
+  App.VERSION = '1.1.0';
   App.CFG = {
     hfBase: 'https://huggingface.co/rhasspy/piper-voices/resolve/main/id/id_ID/news_tts/medium/',
     voiceFile: 'id_ID-news_tts-medium',

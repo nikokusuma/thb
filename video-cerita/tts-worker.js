@@ -1,4 +1,4 @@
-/* Video Cerita v1.0.0 - tts-worker.js
+/* Video Cerita v1.1.0 - tts-worker.js
    Suara Indonesia gratis yang berjalan di browser (tanpa API key): Piper, suara id_ID-news_tts-medium.
    Dijalankan di Web Worker lewat WebAssembly (fonemisasi eSpeak + ONNX Runtime).
    Alurnya diadaptasi dari piper_worker.js milik proyek 7kfpun/webtts (lisensi MIT)
