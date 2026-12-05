@@ -1,5 +1,5 @@
 {
- "versi": "1.8.18",
+ "versi": "1.8.19",
  "model": [
   {
    "id": "prahara",
@@ -336,7 +336,9 @@
    "kategori": "hewan",
    "grup": "Model harian",
    "glb": "models/hewan/gajah.gltf",
-   "versi": "1.3.2"
+   "versi": "2.0",
+   "pratinjau": "models/hewan/gajah.jpg",
+   "catatan": "v2.0 halus (perbaikan 2026-12-05)"
   },
   {
    "id": "botika",
