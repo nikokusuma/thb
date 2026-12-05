@@ -1,0 +1,7 @@
+node_modules/
+out/
+frames/
+*.mp4
+cek*.jpg
+__pycache__/
+package-lock.json

@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html><head><meta charset="utf-8">
+<style>html,body{margin:0;background:#dfe6ee}canvas{display:block}</style>
+<script type="importmap">{"imports":{"three":"./node_modules/three/build/three.module.js","three/addons/":"./node_modules/three/examples/jsm/"}}</script>
+</head><body>
+<script type="module">
+import * as THREE from 'three';
+import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
+const S = 640;
+const renderer = new THREE.WebGLRenderer({antialias:true, preserveDrawingBuffer:true});
+renderer.setSize(S, S); renderer.setPixelRatio(1);
+renderer.outputColorSpace = THREE.SRGBColorSpace;
+renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.toneMappingExposure = 1.05;
+renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+document.body.appendChild(renderer.domElement);
+const cache = {};
+const loader = new GLTFLoader();
+function load(url){ if(!cache[url]) cache[url] = new Promise((res,rej)=>loader.load(url, res, undefined, rej)); return cache[url]; }
+window.render = async (shot) => {
+  const scene = new THREE.Scene();
+  scene.background = new THREE.Color(0xdfe6ee);
+  scene.add(new THREE.HemisphereLight(0xffffff, 0x8899aa, 1.6));
+  const sun = new THREE.DirectionalLight(0xffffff, 2.2); sun.position.set(3, 6, 4);
+  sun.castShadow = true; sun.shadow.mapSize.set(1024,1024);
+  const sc = sun.shadow.camera; sc.left=-4; sc.right=4; sc.top=4; sc.bottom=-4; sc.far=20;
+  scene.add(sun);
+  const fill = new THREE.DirectionalLight(0xbfd4ff, 0.6); fill.position.set(-4, 2, -3); scene.add(fill);
+  const ground = new THREE.Mesh(new THREE.CircleGeometry(6, 48), new THREE.MeshStandardMaterial({color:0xc9d2dc, roughness:1}));
+  ground.rotation.x = -Math.PI/2; ground.receiveShadow = true; scene.add(ground);
+  const g = await load(shot.file);
+  const { clone } = await import('three/addons/utils/SkeletonUtils.js');
+  const root = clone(g.scene);
+  root.traverse(o => { if (o.isMesh) { o.frustumCulled = false; o.castShadow = true;
+    if (shot.wire) { o.material = o.material.clone(); o.material.wireframe = true; } } });
+  scene.add(root);
+  const names = g.animations.map(a => a.name);
+  if (shot.clip) {
+    const clip = g.animations.find(a => a.name === shot.clip);
+    if (clip) { const mixer = new THREE.AnimationMixer(root); mixer.clipAction(clip).play(); mixer.setTime(shot.t || 0); }
+  }
+  root.updateMatrixWorld(true);
+  const cam = new THREE.PerspectiveCamera(shot.fov || 35, 1, 0.01, 100);
+  cam.position.set(...shot.cam); cam.lookAt(new THREE.Vector3(...shot.tgt));
+  renderer.render(scene, cam);
+  return names;
+};
+window.ready = true;
+</script></body></html>

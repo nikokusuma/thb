@@ -1,0 +1,6 @@
+{
+ "name": "model3d-halus",
+ "private": true,
+ "description": "Alat cek model 3D halus (three.js + gltf-validator)",
+ "dependencies": {"three": "^0.187.0", "gltf-validator": "^2.0.0-dev.3.10"}
+}
