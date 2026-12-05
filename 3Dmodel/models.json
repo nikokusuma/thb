@@ -1,5 +1,5 @@
 {
- "versi": "1.8.21",
+ "versi": "1.8.22",
  "model": [
   {
    "id": "prahara",
@@ -233,7 +233,9 @@
    "kategori": "hewan",
    "grup": "Hewan",
    "glb": "models/hewan/lumba_lumba.glb",
-   "versi": ""
+   "versi": "2.0",
+   "pratinjau": "models/hewan/lumba_lumba.jpg",
+   "catatan": "v2.0 halus (perbaikan 2026-12-05)"
   },
   {
    "id": "kubus",
