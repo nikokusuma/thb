@@ -25,7 +25,7 @@
  "antrian": [
   {
    "batch": 1,
-   "status": "menunggu",
+   "status": "selesai",
    "model": [
     {
      "id": "anak_laki_laki",
@@ -61,7 +61,8 @@
       "lengan_bawah_kiri",
       "tangan_kiri"
      ],
-     "cara": "Pakai manusia_halus.tubuh() (18 tulang standar, nama tulang tetap). Samakan tinggi, proporsi, warna, pakaian dan rambut dengan model lama (anak lebih pendek dengan kepala lebih besar; kakek/nenek sedikit bungkuk). Buat semua klip lama dengan nama yang sama."
+     "cara": "Pakai manusia_halus.tubuh() (18 tulang standar, nama tulang tetap). Samakan tinggi, proporsi, warna, pakaian dan rambut dengan model lama (anak lebih pendek dengan kepala lebih besar; kakek/nenek sedikit bungkuk). Buat semua klip lama dengan nama yang sama.",
+     "selesai": "2026-12-05"
     },
     {
      "id": "anak_perempuan",
@@ -97,7 +98,8 @@
       "lengan_bawah_kiri",
       "tangan_kiri"
      ],
-     "cara": "Pakai manusia_halus.tubuh() (18 tulang standar, nama tulang tetap). Samakan tinggi, proporsi, warna, pakaian dan rambut dengan model lama (anak lebih pendek dengan kepala lebih besar; kakek/nenek sedikit bungkuk). Buat semua klip lama dengan nama yang sama."
+     "cara": "Pakai manusia_halus.tubuh() (18 tulang standar, nama tulang tetap). Samakan tinggi, proporsi, warna, pakaian dan rambut dengan model lama (anak lebih pendek dengan kepala lebih besar; kakek/nenek sedikit bungkuk). Buat semua klip lama dengan nama yang sama.",
+     "selesai": "2026-12-05"
     },
     {
      "id": "laki_laki_dewasa",
@@ -132,7 +134,8 @@
       "lengan_bawah_kiri",
       "tangan_kiri"
      ],
-     "cara": "Pakai manusia_halus.tubuh() (18 tulang standar, nama tulang tetap). Samakan tinggi, proporsi, warna, pakaian dan rambut dengan model lama (anak lebih pendek dengan kepala lebih besar; kakek/nenek sedikit bungkuk). Buat semua klip lama dengan nama yang sama."
+     "cara": "Pakai manusia_halus.tubuh() (18 tulang standar, nama tulang tetap). Samakan tinggi, proporsi, warna, pakaian dan rambut dengan model lama (anak lebih pendek dengan kepala lebih besar; kakek/nenek sedikit bungkuk). Buat semua klip lama dengan nama yang sama.",
+     "selesai": "2026-12-05"
     },
     {
      "id": "perempuan_dewasa",
@@ -167,7 +170,8 @@
       "lengan_bawah_kiri",
       "tangan_kiri"
      ],
-     "cara": "Pakai manusia_halus.tubuh() (18 tulang standar, nama tulang tetap). Samakan tinggi, proporsi, warna, pakaian dan rambut dengan model lama (anak lebih pendek dengan kepala lebih besar; kakek/nenek sedikit bungkuk). Buat semua klip lama dengan nama yang sama."
+     "cara": "Pakai manusia_halus.tubuh() (18 tulang standar, nama tulang tetap). Samakan tinggi, proporsi, warna, pakaian dan rambut dengan model lama (anak lebih pendek dengan kepala lebih besar; kakek/nenek sedikit bungkuk). Buat semua klip lama dengan nama yang sama.",
+     "selesai": "2026-12-05"
     }
    ]
   },

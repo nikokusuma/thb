@@ -425,6 +425,8 @@ def _q8(w4):
 
 def tulis_glb(path, model, klip, res=0.008, segitiga=20000, fps=30, ground=None, info=None):
     """klip = [(nama, detik, fn(t)->{tulang: offset4x4}, loop:bool)].
+    fn boleh menambah '_angkat': meter (naik setelah ground-lock, untuk lompat) dan
+    '_bebas': True (tanpa ground-lock, mis. duduk dengan akar diturunkan).
     ground = (daftar_tulang_kaki, tinggi) -> geser tubuh agar kaki terendah menapak (soft-min).
     Mengembalikan ringkasan dict."""
     names = model.names; idx = {n: i for i, n in enumerate(names)}
@@ -491,12 +493,14 @@ def tulis_glb(path, model, klip, res=0.008, segitiga=20000, fps=30, ground=None,
     roots = [idx[n] for n in names if model.parent[n] is None]
 
     def pose(fn, t):
-        W = model.fk(fn(t))
-        if ground:
+        off = dict(fn(t)); angkat = off.pop('_angkat', 0.0); bebas = off.pop('_bebas', False)
+        W = model.fk(off)
+        if ground and not bebas:
             kaki, y0 = ground
             hs = np.array([W[f][1, 3] for f in kaki]); b = 0.012   # soft-min: perpindahan tumpuan mulus
             m = -b * np.log(np.sum(np.exp(-(hs - hs.min()) / b))) + hs.min()
             W = {k: (Tm(0, y0 - m, 0) @ w) for k, w in W.items()}
+        if angkat: W = {k: (Tm(0, angkat, 0) @ w) for k, w in W.items()}   # lompatan (setelah menapak)
         return W
     animations = []
     for cname, dur, fn, loop in klip:
