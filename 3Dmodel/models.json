@@ -1,5 +1,5 @@
 {
- "versi": "1.8.32",
+ "versi": "1.8.33",
  "model": [
   {
    "id": "prahara",
@@ -185,7 +185,9 @@
    "kategori": "hewan",
    "grup": "Hewan",
    "glb": "models/hewan/burung_hantu.glb",
-   "versi": ""
+   "versi": "2.0",
+   "pratinjau": "models/hewan/burung_hantu.jpg",
+   "catatan": "v2.0 halus (perbaikan 2026-12-06)"
   },
   {
    "id": "anjing",
