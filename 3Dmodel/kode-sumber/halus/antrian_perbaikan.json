@@ -288,7 +288,7 @@
   },
   {
    "batch": 3,
-   "status": "menunggu",
+   "status": "selesai",
    "model": [
     {
      "id": "koki",
@@ -391,7 +391,8 @@
       "tangan_kiri"
      ],
      "cara": "Pakai manusia_halus.tubuh() + alat kerja sebagai Bagian di tangan, seperti dokter.py. Samakan seragam, warna dan alat dengan model lama. Semua klip lama dengan nama yang sama.",
-     "format": "Alamat file .gltf: tulis GLB lalu ubah dengan halus.glb_ke_gltf(glb, alamat_gltf) supaya alamatnya tetap; hapus file .bin lama hanya bila tidak dipakai lagi oleh file .gltf baru."
+     "format": "Alamat file .gltf: tulis GLB lalu ubah dengan halus.glb_ke_gltf(glb, alamat_gltf) supaya alamatnya tetap; hapus file .bin lama hanya bila tidak dipakai lagi oleh file .gltf baru.",
+     "selesai": "2026-12-05"
     }
    ]
   },
