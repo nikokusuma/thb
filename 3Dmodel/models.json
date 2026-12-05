@@ -1,5 +1,5 @@
 {
- "versi": "1.8.10",
+ "versi": "1.8.11",
  "model": [
   {
    "id": "prahara",
@@ -398,7 +398,8 @@
    "grup": "Model harian",
    "glb": "models/hewan/katak.glb",
    "pratinjau": "models/hewan/katak.jpg",
-   "versi": "1.5.1"
+   "versi": "2.0",
+   "catatan": "v2.0 halus (perbaikan 2026-12-05)"
   },
   {
    "id": "pohon_pisang",
