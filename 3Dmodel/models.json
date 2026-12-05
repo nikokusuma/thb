@@ -1,5 +1,5 @@
 {
- "versi": "1.8.23",
+ "versi": "1.8.24",
  "model": [
   {
    "id": "prahara",
@@ -191,7 +191,9 @@
    "kategori": "hewan",
    "grup": "Hewan",
    "glb": "models/hewan/anjing.glb",
-   "versi": ""
+   "versi": "2.0",
+   "pratinjau": "models/hewan/anjing.jpg",
+   "catatan": "v2.0 halus (perbaikan 2026-12-06)"
   },
   {
    "id": "kucing",
