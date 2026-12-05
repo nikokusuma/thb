@@ -1,5 +1,5 @@
 {
- "versi": "1.8.25",
+ "versi": "1.8.26",
  "model": [
   {
    "id": "prahara",
@@ -211,7 +211,9 @@
    "kategori": "hewan",
    "grup": "Hewan",
    "glb": "models/hewan/kura_kura.glb",
-   "versi": ""
+   "versi": "2.0",
+   "pratinjau": "models/hewan/kura_kura.jpg",
+   "catatan": "v2.0 halus (perbaikan 2026-12-06)"
   },
   {
    "id": "ikan",
