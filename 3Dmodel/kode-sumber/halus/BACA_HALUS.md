@@ -17,7 +17,9 @@ Alat untuk membuat model 3D yang **halus di setiap bagian**. Sambungannya tidak 
 - `halus.py`: inti: bentuk (kapsul, elips, kotak, silinder, torus, kerucut_elips, tabung_jalur, daerah), `Model`, `Bagian` (aksesori kaku), kurva animasi, dan `tulis_glb`.
 - `manusia_halus.py`: tubuh manusia 18 tulang standar (sama dengan model orang lama), pakaian (lengan panjang/pendek, celana, celana pendek, rok, jas), rambut (pendek, sanggul, kuncir, panjang, botak), wajah dari cat. Klip: `diam`, `jalan`, `lari`, `lambai`, `aksi(...)`.
 - `hewan_halus.py`: kaki 3 ruas (`kaki_hewan`), pola `pola_sel` (jerapah) dan `pola_belang` (zebra/harimau), serta jalan 4 kaki (`pose_jalan4`, gaya `langkah`/`pace`).
-- Contoh siap pakai: `dokter.py` (profesi), `jerapah.py` (hewan), `jam_dinding.py` (benda).
+- `orang_umum.py`: pembuat cepat orang (bahan, kaus kaki, kancing, sabuk, dasi, saku) dan peta klip `Diam/Jalan/Lari/Lompat/Lambai/Duduk`. Pilihan `tubuh()`: `tinggi_total` (sampai ujung rambut) dan `kepala` (1,3 untuk anak).
+- Contoh siap pakai: `dokter.py` (profesi), `jerapah.py` (hewan), `jam_dinding.py` (benda), dan `model/<id>.py` untuk model yang sudah diperbaiki.
+- `antrian_perbaikan.json`: antrean perbaikan model lama menjadi versi halus.
 - Pemeriksaan: `v.js` (gltf-validator), `render.py` + `view.html` (foto cek three.js), `cek_gerak.py` (kehalusan gerak dan sambungan loop).
 
 ## Cara pakai
