@@ -1,5 +1,5 @@
 {
- "versi": "1.8.27",
+ "versi": "1.8.28",
  "model": [
   {
    "id": "prahara",
@@ -626,6 +626,17 @@
    "grup": "Model harian",
    "glb": "models/profesi/guru.glb",
    "pratinjau": "models/profesi/guru.jpg",
+   "versi": "2.0",
+   "tanggal": "2026-12-06",
+   "catatan": "v2.0 halus"
+  },
+  {
+   "id": "sapi",
+   "nama": "Sapi",
+   "kategori": "hewan",
+   "grup": "Model harian",
+   "glb": "models/hewan/sapi.glb",
+   "pratinjau": "models/hewan/sapi.jpg",
    "versi": "2.0",
    "tanggal": "2026-12-06",
    "catatan": "v2.0 halus"
