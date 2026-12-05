@@ -20,9 +20,15 @@ def tubuh(m, cfg=None):
     c = dict(tinggi=1.72, lengan='panjang', bawah='celana', rambut='pendek', jas=False,
              bahu_lebar=1.0, perut=1.0, kepala=1.0, sudut_a=0.52, lengan_bahan=None)
     c.update(cfg or {})
-    k = c['tinggi'] / 1.72; c['k'] = k
-    def P(x, y, z): return np.array([x, y, z]) * k
     hk = c['kepala']
+    if c.get('tinggi_total'):                     # tinggi sampai ujung rambut (m), mis. anak 1.28
+        k = c['tinggi_total'] / (1.645 + .165 * hk)
+    else:
+        k = c['tinggi'] / 1.72
+    c['k'] = k
+    def P(x, y, z): return np.array([x, y, z]) * k
+    HC = P(0, 1.645, .005)
+    def H(x, y, z): return HC + np.array([x, y, z]) * k * hk     # titik relatif pusat kepala
     # ---- tulang
     m.tulang('akar', None, (0, 0, 0))
     m.tulang('pinggul', 'akar', P(0, .95, 0))
@@ -52,12 +58,12 @@ def tubuh(m, cfg=None):
     atas = 'jas' if c['jas'] else 'atas'
     lb_atas = c['lengan_bahan'] or atas
     # ---- kepala & leher
-    m.tambah(elips(P(0, 1.645, .005), np.array([.115, .13, .122]) * k * hk), 'kepala', 'kulit', k=.02, lentur=.02)
-    m.tambah(elips(P(0, 1.585, .035), np.array([.085, .07, .085]) * k * hk), 'kepala', 'kulit', k=.05, lentur=.02)
-    m.tambah(kapsul(P(0, 1.44, -.005), P(0, 1.56, 0), .047 * k), 'kepala', 'kulit', k=.03, lentur=.06)
-    m.tambah(elips(P(0, 1.632, .118 * hk), np.array([.018, .026, .022]) * k), 'kepala', 'kulit', k=.012, lentur=.01)
-    for s in (-1, 1):
-        m.tambah(elips(P(s * .113 * hk, 1.635, -.005), np.array([.018, .032, .024]) * k), 'kepala', 'kulit', k=.012, lentur=.01)
+    m.tambah(elips(HC, np.array([.115, .13, .122]) * k * hk), 'kepala', 'kulit', k=.02, lentur=.02)
+    m.tambah(elips(H(0, -.06, .03), np.array([.085, .07, .085]) * k * hk), 'kepala', 'kulit', k=.05, lentur=.02)
+    m.tambah(kapsul(P(0, 1.44, -.005), np.array([0, max(1.56 * k, HC[1] - .09 * k * hk), 0]), .047 * k), 'kepala', 'kulit', k=.03, lentur=.06)
+    m.tambah(elips(H(0, -.013, .113), np.array([.018, .026, .022]) * k * hk), 'kepala', 'kulit', k=.012, lentur=.01)
+    for s_ in (-1, 1):
+        m.tambah(elips(H(s_ * .113, -.01, -.01), np.array([.018, .032, .024]) * k * hk), 'kepala', 'kulit', k=.012, lentur=.01)
     # ---- badan
     bw = c['bahu_lebar']; pr = c['perut']
     m.tambah(elips(P(0, 1.27, 0), np.array([.165 * bw, .18, .11]) * k), 'badan', atas, k=.04, lentur=.07, prioritas=.01)
@@ -92,34 +98,43 @@ def tubuh(m, cfg=None):
         m.tambah(elips(P(s * .1, .042, .04), np.array([.056, .055, .118]) * k), 'kaki_' + sn, 'sepatu', k=.025, lentur=.025)
     m.kurang(kotak((0, -.1, 0), (3, .2, 3), .001), k=.006)       # telapak rata di lantai
     if c['bawah'] == 'rok' or c['jas']:
-        y_atas, y_bawah = (1.02 * k, (.80 if c['jas'] else .66) * k)
+        y_atas, y_bawah = (1.02 * k, (.80 if c['jas'] else c.get('rok_bawah', .62)) * k)
         r_bawah = (.19 if c['jas'] else .2) * k
         mt = 'jas' if c['jas'] else 'bawah'
-        rb = (.176 * k, .114 * k) if c['jas'] else (.2 * k, .15 * k)
-        m.tambah(kerucut_elips(1.05 * k, y_bawah, (.138 * k, .09 * k), rb, .014 * k), 'pinggul', mt, k=.03, lentur=.06, prioritas=.03)
+        rl = c.get('rok_lebar', 1.0)
+        rb = (.176 * k, .114 * k) if c['jas'] else (.2 * k * rl, .15 * k * rl)
+        m.tambah(kerucut_elips(1.05 * k, y_bawah, (.138 * k, .09 * k), rb, .014 * k), 'pinggul', mt, k=.008, lentur=.06, prioritas=.012)
         m.rok = dict(prim=len(m.tambah_list) - 1, y_atas=y_atas - .1 * k, y_bawah=y_bawah)
         m.kait_bobot = [bobot_rok]
     # ---- rambut
     r = c['rambut']
     if r != 'botak':
-        m.tambah(elips(P(0, 1.715, -.025), np.array([.124, .095, .125]) * k * hk), 'kepala', 'rambut', k=.02, lentur=.02)
-        m.tambah(elips(P(0, 1.65, -.055), np.array([.118, .11, .095]) * k * hk), 'kepala', 'rambut', k=.02, lentur=.02)
+        m.tambah(elips(H(0, .07, -.03), np.array([.124, .095, .125]) * k * hk), 'kepala', 'rambut', k=.02, lentur=.02)
+        m.tambah(elips(H(0, .005, -.06), np.array([.118, .11, .095]) * k * hk), 'kepala', 'rambut', k=.02, lentur=.02)
     if r == 'sanggul':
-        m.tambah(elips(P(0, 1.7, -.13), np.array([.06, .06, .055]) * k), 'kepala', 'rambut', k=.03, lentur=.02)
+        m.tambah(elips(H(0, .055, -.135), np.array([.06, .06, .055]) * k * hk), 'kepala', 'rambut', k=.03, lentur=.02)
     if r == 'kuncir':
-        m.tambah(kapsul(P(0, 1.69, -.12), P(0, 1.56, -.17), .045 * k, .03 * k), 'kepala', 'rambut', k=.03, lentur=.02)
-    if r == 'panjang':
-        m.tambah(elips(P(0, 1.56, -.07), np.array([.125, .15, .07]) * k), 'kepala', 'rambut', k=.03, lentur=.02)
+        m.tambah(kapsul(H(0, .045, -.125), H(0, -.085, -.175), .045 * k * hk, .03 * k * hk), 'kepala', 'rambut', k=.03, lentur=.02)
+    if r == 'kuncir_dua':                         # dua kuncir di samping (anak perempuan)
+        for s_ in (-1, 1):
+            m.tambah(kapsul(H(s_ * .12, .02, -.05), H(s_ * .155, -.07, -.06), .042 * k * hk, .036 * k * hk), 'kepala', 'rambut', k=.025, lentur=.02)
+            m.cat(torus(H(s_ * .127, .0, -.052), .03 * k * hk, .012 * k * hk, sumbu((s_ * .35, -1, 0), (0, 0, 1))), c.get('ikat_bahan', 'bawah'))
+    if r in ('panjang', 'sebahu'):
+        dy = -.2 if r == 'panjang' else -.115
+        m.tambah(elips(H(0, dy * .6, -.065), np.array([.125, abs(dy) * .9 + .06, .075]) * k * hk), 'kepala', 'rambut', k=.03, lentur=.02)
     # ---- wajah (cat, tanpa tonjolan)
-    for s in (-1, 1):
-        e = P(s * .042 * hk, 1.648, .118 * hk)
-        m.cat(elips(e, np.array([.0155, .021, .035]) * k), 'mata')
-        m.cat(elips(e + P(.005, .007, 0), np.array([.0048, .0048, .04]) * k), 'putih')
-        m.cat(elips(P(s * .047 * hk, 1.687, .112 * hk), np.array([.026, .006, .04]) * k), 'rambut')     # alis
+    for s_ in (-1, 1):
+        e = H(s_ * .042, .003, .113)
+        m.cat(elips(e, np.array([.0155, .021, .035]) * k * hk), 'mata')
+        m.cat(elips(e + np.array([.005, .007, 0]) * k * hk, np.array([.0048, .0048, .04]) * k * hk), 'putih')
+        m.cat(elips(H(s_ * .047, .042, .107), np.array([.026, .006, .04]) * k * hk), 'rambut')     # alis
+        if 'pipi' in m.matidx:
+            m.cat(elips(H(s_ * .07, -.035, .095), np.array([.016, .011, .04]) * k * hk), 'pipi')
     # mulut tersenyum: pita tipis melengkung
-    m.cat(daerah(lambda P_: np.maximum(np.abs(P_[:, 1] - (1.585 * k + 6 * (P_[:, 0] / k) ** 2 * k)) - .0045 * k,
-                                       np.abs(P_[:, 0]) - .026 * k) + np.where(P_[:, 2] > .08 * k, 0, 1),
-                 P(-.05, 1.55, .05), P(.05, 1.62, .2)), 'mulut')
+    yM = HC[1] - .06 * k * hk; kh = k * hk
+    m.cat(daerah(lambda P_: np.maximum(np.abs(P_[:, 1] - (yM + 6 * (P_[:, 0] / kh) ** 2 * kh)) - .0045 * kh,
+                                       np.abs(P_[:, 0]) - .026 * kh) + np.where(P_[:, 2] > .08 * kh, 0, 1),
+                 (-.1, yM - .05, 0), (.1, yM + .05, .3)), 'mulut')
     return c
 
 # ---------------------------------------------------------------- bobot rok/jas
@@ -222,3 +237,43 @@ def lambai(cfg, D=2.6, sisi='kanan'):
         'kepala': {'rz': [(0, 0), (D * .3, -s * .08), (D * .7, -s * .08), (D, 0)], 'rx': [(0, 0), (D * .4, -.05), (D, 0)]},
         'badan': {'rz': [(0, 0), (D * .3, -s * .03), (D * .7, -s * .03), (D, 0)]},
     }, masuk=.45, keluar=.55)
+
+
+def lompat(cfg, D=1.0, tinggi=.22):
+    """Lompat di tempat (loop): jongkok -> melesat -> melayang -> mendarat lembut."""
+    def fn(t):
+        u = t / D
+        jongkok = kunci(u, [(0, 0), (.25, 1), (.38, -.15), (.72, -.1), (.85, .8), (1.0, 0)])
+        naik = tinggi * np.sin(np.pi * np.clip((u - .36) / .5, 0, 1)) ** 1.2
+        o = pose_diam(t * 4.0 / D)
+        o['badan'] = (.25 * jongkok, 0, 0); o['kepala'] = (-.12 * jongkok, 0, 0)
+        for sn, s in SISI.items():
+            o['paha_' + sn] = (-.85 * max(jongkok, 0) + .1 * min(jongkok, 0), 0, 0)
+            o['betis_' + sn] = (1.4 * max(jongkok, 0) + .25 * (naik > .02) * ss(naik / tinggi), 0, 0)
+            o['kaki_' + sn] = (-.55 * max(jongkok, 0) + .35 * ss(naik / tinggi), 0, 0)
+            r = _istirahat(s)
+            ayun = kunci(u, [(0, 0), (.25, .6), (.45, -1.5), (.7, -1.15), (.88, .3), (1.0, 0)])
+            o['lengan_atas_' + sn] = (ayun, 0, r['lengan_atas'][2] + s * .45 * ss(naik / tinggi))
+            o['lengan_bawah_' + sn] = (-.35, 0, 0)
+        off = gabung(o, kerangka=cfg['kerangka']); off['_angkat'] = float(naik)
+        return off
+    return ('Lompat', D, fn, True)
+
+def duduk(cfg, D=3.0):
+    """Duduk santai di kursi (loop): paha mendatar, betis tegak, tangan di paha."""
+    k = cfg['k']
+    turun = -(0.90 - 0.52) * k
+    def fn(t):
+        o = {'akar': (0, 0, 0, 0, turun, 0), 'badan': (.04 - .015 * gel(t, D), 0, 0), 'pinggul': (0, 0, 0),
+             'kepala': (.03 * gel(t, D, 1, .5), .08 * gel(t, D, 1, 1.2), 0)}
+        for sn, s in SISI.items():
+            o['paha_' + sn] = (-1.5, -s * .06, 0)
+            o['betis_' + sn] = (1.5, 0, 0)
+            o['kaki_' + sn] = (0, 0, 0)
+            o['lengan_atas_' + sn] = (-.18 + .02 * gel(t, D, 1, s), 0, -s * .46)
+            o['lengan_bawah_' + sn] = (-.8, 0, 0)
+            o['tangan_' + sn] = (.15, 0, 0)
+            o['bahu_' + sn] = (0, 0, s * .012 * gel(t, D))
+        off = gabung(o, kerangka=cfg['kerangka']); off['_bebas'] = True
+        return off
+    return ('Duduk', D, fn, True)

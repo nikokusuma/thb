@@ -425,6 +425,8 @@ def _q8(w4):
 
 def tulis_glb(path, model, klip, res=0.008, segitiga=20000, fps=30, ground=None, info=None):
     """klip = [(nama, detik, fn(t)->{tulang: offset4x4}, loop:bool)].
+    fn boleh menambah '_angkat': meter (naik setelah ground-lock, untuk lompat) dan
+    '_bebas': True (tanpa ground-lock, mis. duduk dengan akar diturunkan).
     ground = (daftar_tulang_kaki, tinggi) -> geser tubuh agar kaki terendah menapak (soft-min).
     Mengembalikan ringkasan dict."""
     names = model.names; idx = {n: i for i, n in enumerate(names)}
@@ -491,12 +493,14 @@ def tulis_glb(path, model, klip, res=0.008, segitiga=20000, fps=30, ground=None,
     roots = [idx[n] for n in names if model.parent[n] is None]
 
     def pose(fn, t):
-        W = model.fk(fn(t))
-        if ground:
+        off = dict(fn(t)); angkat = off.pop('_angkat', 0.0); bebas = off.pop('_bebas', False)
+        W = model.fk(off)
+        if ground and not bebas:
             kaki, y0 = ground
             hs = np.array([W[f][1, 3] for f in kaki]); b = 0.012   # soft-min: perpindahan tumpuan mulus
             m = -b * np.log(np.sum(np.exp(-(hs - hs.min()) / b))) + hs.min()
             W = {k: (Tm(0, y0 - m, 0) @ w) for k, w in W.items()}
+        if angkat: W = {k: (Tm(0, angkat, 0) @ w) for k, w in W.items()}   # lompatan (setelah menapak)
         return W
     animations = []
     for cname, dur, fn, loop in klip:
@@ -539,3 +543,16 @@ class Bagian(Model):
         super().__init__('bagian', mats_model)
         s._res, s._segitiga = res, segitiga
         s._bahan_nama = {i: k for k, i in s.matidx.items()}
+
+def glb_ke_gltf(glb_path, gltf_path):
+    """Ubah GLB menjadi .gltf (JSON dengan buffer base64 tertanam) - untuk model yang alamatnya .gltf
+    (mis. kaktus.gltf, gajah.gltf) supaya aplikasi yang memakai alamat lama tetap jalan."""
+    import base64
+    b = open(glb_path, 'rb').read()
+    L = struct.unpack('<I', b[12:16])[0]
+    j = json.loads(b[20:20 + L].decode())
+    off = 20 + L; bl = struct.unpack('<I', b[off:off + 4])[0]
+    binb = b[off + 8: off + 8 + bl]
+    j['buffers'] = [{'byteLength': j['buffers'][0]['byteLength'],
+                     'uri': 'data:application/octet-stream;base64,' + base64.b64encode(binb[:j['buffers'][0]['byteLength']]).decode()}]
+    open(gltf_path, 'w').write(json.dumps(j, separators=(',', ':'), ensure_ascii=False))

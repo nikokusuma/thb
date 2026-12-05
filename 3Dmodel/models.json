@@ -1,5 +1,5 @@
 {
- "versi": "1.8.0",
+ "versi": "1.8.2",
  "model": [
   {
    "id": "prahara",
@@ -23,7 +23,9 @@
    "kategori": "manusia",
    "grup": "Manusia",
    "glb": "models/manusia/anak_laki_laki.glb",
-   "versi": ""
+   "versi": "2.0",
+   "pratinjau": "models/manusia/anak_laki_laki.jpg",
+   "catatan": "v2.0 halus (perbaikan 2026-12-05)"
   },
   {
    "id": "anak_perempuan",
@@ -31,7 +33,9 @@
    "kategori": "manusia",
    "grup": "Manusia",
    "glb": "models/manusia/anak_perempuan.glb",
-   "versi": ""
+   "versi": "2.0",
+   "pratinjau": "models/manusia/anak_perempuan.jpg",
+   "catatan": "v2.0 halus (perbaikan 2026-12-05)"
   },
   {
    "id": "laki_laki_dewasa",
@@ -39,7 +43,9 @@
    "kategori": "manusia",
    "grup": "Manusia",
    "glb": "models/manusia/laki_laki_dewasa.glb",
-   "versi": ""
+   "versi": "2.0",
+   "pratinjau": "models/manusia/laki_laki_dewasa.jpg",
+   "catatan": "v2.0 halus (perbaikan 2026-12-05)"
   },
   {
    "id": "perempuan_dewasa",
@@ -47,7 +53,9 @@
    "kategori": "manusia",
    "grup": "Manusia",
    "glb": "models/manusia/perempuan_dewasa.glb",
-   "versi": ""
+   "versi": "2.0",
+   "pratinjau": "models/manusia/perempuan_dewasa.jpg",
+   "catatan": "v2.0 halus (perbaikan 2026-12-05)"
   },
   {
    "id": "kakek",

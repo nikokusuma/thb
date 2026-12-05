@@ -1,0 +1,1864 @@
+{
+ "versi": "1.0",
+ "dibuat": "2026-12-05",
+ "tujuan": "Perbaiki semua model lama di thb/3Dmodel menjadi versi halus 2.0 dengan alat kode-sumber/halus.",
+ "aturan_umum": [
+  "id, nama, kategori, alamat file dan semua nama klip tetap sama",
+  "versi model menjadi 2.0; catatan \"v2.0 halus\"; pratinjau 400x400 di sebelah file model",
+  "arah hadap +Z, berdiri di y=0, ukuran sebanding model lama",
+  "cek: v.js 0 error, render Diam + aksi, cek_gerak.py sambungan loop ~0",
+  "simpan skrip pembuatnya di kode-sumber/halus/model/<id>.py"
+ ],
+ "tidak_diubah": {
+  "kubus": "bangun ruang harus bersudut tajam dan bersisi datar untuk jaring-jaring",
+  "balok": "idem",
+  "prisma_segitiga": "idem",
+  "limas_segi_empat": "idem",
+  "tabung": "idem",
+  "kerucut": "idem",
+  "bola": "sudah bulat; dipakai jaring/belahan",
+  "globe_peta_dunia": "bola peta dengan tekstur, sudah mulus",
+  "dokter": "sudah v2.0 halus",
+  "jerapah": "sudah v2.0 halus",
+  "jam_dinding": "sudah v2.0 halus"
+ },
+ "antrian": [
+  {
+   "batch": 1,
+   "status": "selesai",
+   "model": [
+    {
+     "id": "anak_laki_laki",
+     "nama": "Anak laki-laki",
+     "kategori": "manusia",
+     "file": "models/manusia/anak_laki_laki.glb",
+     "versi_lama": "1.0",
+     "klip_wajib": [
+      "Diam",
+      "Jalan",
+      "Lari",
+      "Lompat",
+      "Lambai",
+      "Duduk"
+     ],
+     "tulang_lama": [
+      "akar",
+      "pinggul",
+      "paha_kanan",
+      "betis_kanan",
+      "kaki_kanan",
+      "paha_kiri",
+      "betis_kiri",
+      "kaki_kiri",
+      "badan",
+      "kepala",
+      "bahu_kanan",
+      "lengan_atas_kanan",
+      "lengan_bawah_kanan",
+      "tangan_kanan",
+      "bahu_kiri",
+      "lengan_atas_kiri",
+      "lengan_bawah_kiri",
+      "tangan_kiri"
+     ],
+     "cara": "Pakai manusia_halus.tubuh() (18 tulang standar, nama tulang tetap). Samakan tinggi, proporsi, warna, pakaian dan rambut dengan model lama (anak lebih pendek dengan kepala lebih besar; kakek/nenek sedikit bungkuk). Buat semua klip lama dengan nama yang sama.",
+     "selesai": "2026-12-05"
+    },
+    {
+     "id": "anak_perempuan",
+     "nama": "Anak perempuan",
+     "kategori": "manusia",
+     "file": "models/manusia/anak_perempuan.glb",
+     "versi_lama": "1.0",
+     "klip_wajib": [
+      "Diam",
+      "Jalan",
+      "Lari",
+      "Lompat",
+      "Lambai",
+      "Duduk"
+     ],
+     "tulang_lama": [
+      "akar",
+      "pinggul",
+      "paha_kanan",
+      "betis_kanan",
+      "kaki_kanan",
+      "paha_kiri",
+      "betis_kiri",
+      "kaki_kiri",
+      "badan",
+      "kepala",
+      "bahu_kanan",
+      "lengan_atas_kanan",
+      "lengan_bawah_kanan",
+      "tangan_kanan",
+      "bahu_kiri",
+      "lengan_atas_kiri",
+      "lengan_bawah_kiri",
+      "tangan_kiri"
+     ],
+     "cara": "Pakai manusia_halus.tubuh() (18 tulang standar, nama tulang tetap). Samakan tinggi, proporsi, warna, pakaian dan rambut dengan model lama (anak lebih pendek dengan kepala lebih besar; kakek/nenek sedikit bungkuk). Buat semua klip lama dengan nama yang sama.",
+     "selesai": "2026-12-05"
+    },
+    {
+     "id": "laki_laki_dewasa",
+     "nama": "Laki-laki dewasa",
+     "kategori": "manusia",
+     "file": "models/manusia/laki_laki_dewasa.glb",
+     "versi_lama": "1.0",
+     "klip_wajib": [
+      "Diam",
+      "Jalan",
+      "Lari",
+      "Lambai",
+      "Duduk"
+     ],
+     "tulang_lama": [
+      "akar",
+      "pinggul",
+      "paha_kanan",
+      "betis_kanan",
+      "kaki_kanan",
+      "paha_kiri",
+      "betis_kiri",
+      "kaki_kiri",
+      "badan",
+      "kepala",
+      "bahu_kanan",
+      "lengan_atas_kanan",
+      "lengan_bawah_kanan",
+      "tangan_kanan",
+      "bahu_kiri",
+      "lengan_atas_kiri",
+      "lengan_bawah_kiri",
+      "tangan_kiri"
+     ],
+     "cara": "Pakai manusia_halus.tubuh() (18 tulang standar, nama tulang tetap). Samakan tinggi, proporsi, warna, pakaian dan rambut dengan model lama (anak lebih pendek dengan kepala lebih besar; kakek/nenek sedikit bungkuk). Buat semua klip lama dengan nama yang sama.",
+     "selesai": "2026-12-05"
+    },
+    {
+     "id": "perempuan_dewasa",
+     "nama": "Perempuan dewasa",
+     "kategori": "manusia",
+     "file": "models/manusia/perempuan_dewasa.glb",
+     "versi_lama": "1.0",
+     "klip_wajib": [
+      "Diam",
+      "Jalan",
+      "Lari",
+      "Lambai",
+      "Duduk"
+     ],
+     "tulang_lama": [
+      "akar",
+      "pinggul",
+      "paha_kanan",
+      "betis_kanan",
+      "kaki_kanan",
+      "paha_kiri",
+      "betis_kiri",
+      "kaki_kiri",
+      "badan",
+      "kepala",
+      "bahu_kanan",
+      "lengan_atas_kanan",
+      "lengan_bawah_kanan",
+      "tangan_kanan",
+      "bahu_kiri",
+      "lengan_atas_kiri",
+      "lengan_bawah_kiri",
+      "tangan_kiri"
+     ],
+     "cara": "Pakai manusia_halus.tubuh() (18 tulang standar, nama tulang tetap). Samakan tinggi, proporsi, warna, pakaian dan rambut dengan model lama (anak lebih pendek dengan kepala lebih besar; kakek/nenek sedikit bungkuk). Buat semua klip lama dengan nama yang sama.",
+     "selesai": "2026-12-05"
+    }
+   ]
+  },
+  {
+   "batch": 2,
+   "status": "menunggu",
+   "model": [
+    {
+     "id": "kakek",
+     "nama": "Kakek",
+     "kategori": "manusia",
+     "file": "models/manusia/kakek.glb",
+     "versi_lama": "1.0",
+     "klip_wajib": [
+      "Diam",
+      "Jalan",
+      "Lambai",
+      "Duduk"
+     ],
+     "tulang_lama": [
+      "akar",
+      "pinggul",
+      "paha_kanan",
+      "betis_kanan",
+      "kaki_kanan",
+      "paha_kiri",
+      "betis_kiri",
+      "kaki_kiri",
+      "badan",
+      "kepala",
+      "bahu_kanan",
+      "lengan_atas_kanan",
+      "lengan_bawah_kanan",
+      "tangan_kanan",
+      "bahu_kiri",
+      "lengan_atas_kiri",
+      "lengan_bawah_kiri",
+      "tangan_kiri"
+     ],
+     "cara": "Pakai manusia_halus.tubuh() (18 tulang standar, nama tulang tetap). Samakan tinggi, proporsi, warna, pakaian dan rambut dengan model lama (anak lebih pendek dengan kepala lebih besar; kakek/nenek sedikit bungkuk). Buat semua klip lama dengan nama yang sama."
+    },
+    {
+     "id": "nenek",
+     "nama": "Nenek",
+     "kategori": "manusia",
+     "file": "models/manusia/nenek.glb",
+     "versi_lama": "1.0",
+     "klip_wajib": [
+      "Diam",
+      "Jalan",
+      "Lambai",
+      "Duduk"
+     ],
+     "tulang_lama": [
+      "akar",
+      "pinggul",
+      "paha_kanan",
+      "betis_kanan",
+      "kaki_kanan",
+      "paha_kiri",
+      "betis_kiri",
+      "kaki_kiri",
+      "badan",
+      "kepala",
+      "bahu_kanan",
+      "lengan_atas_kanan",
+      "lengan_bawah_kanan",
+      "tangan_kanan",
+      "bahu_kiri",
+      "lengan_atas_kiri",
+      "lengan_bawah_kiri",
+      "tangan_kiri"
+     ],
+     "cara": "Pakai manusia_halus.tubuh() (18 tulang standar, nama tulang tetap). Samakan tinggi, proporsi, warna, pakaian dan rambut dengan model lama (anak lebih pendek dengan kepala lebih besar; kakek/nenek sedikit bungkuk). Buat semua klip lama dengan nama yang sama."
+    },
+    {
+     "id": "bayi",
+     "nama": "Bayi",
+     "kategori": "manusia",
+     "file": "models/manusia/bayi.glb",
+     "versi_lama": "1.0",
+     "klip_wajib": [
+      "Duduk",
+      "Merangkak",
+      "Lambai",
+      "Berdiri"
+     ],
+     "tulang_lama": [
+      "akar",
+      "pinggul",
+      "paha_kanan",
+      "betis_kanan",
+      "kaki_kanan",
+      "paha_kiri",
+      "betis_kiri",
+      "kaki_kiri",
+      "badan",
+      "kepala",
+      "bahu_kanan",
+      "lengan_atas_kanan",
+      "lengan_bawah_kanan",
+      "tangan_kanan",
+      "bahu_kiri",
+      "lengan_atas_kiri",
+      "lengan_bawah_kiri",
+      "tangan_kiri"
+     ],
+     "cara": "Pakai manusia_halus.tubuh() (18 tulang standar, nama tulang tetap). Samakan tinggi, proporsi, warna, pakaian dan rambut dengan model lama (anak lebih pendek dengan kepala lebih besar; kakek/nenek sedikit bungkuk). Buat semua klip lama dengan nama yang sama."
+    }
+   ]
+  },
+  {
+   "batch": 3,
+   "status": "menunggu",
+   "model": [
+    {
+     "id": "koki",
+     "nama": "Koki",
+     "kategori": "profesi",
+     "file": "models/profesi/koki.glb",
+     "versi_lama": "1.5.1",
+     "klip_wajib": [
+      "Diam",
+      "Jalan",
+      "Memasak",
+      "Lambai"
+     ],
+     "tulang_lama": [
+      "akar",
+      "pinggul",
+      "paha_kanan",
+      "betis_kanan",
+      "kaki_kanan",
+      "paha_kiri",
+      "betis_kiri",
+      "kaki_kiri",
+      "badan",
+      "kepala",
+      "bahu_kanan",
+      "lengan_atas_kanan",
+      "lengan_bawah_kanan",
+      "tangan_kanan",
+      "bahu_kiri",
+      "lengan_atas_kiri",
+      "lengan_bawah_kiri",
+      "tangan_kiri"
+     ],
+     "cara": "Pakai manusia_halus.tubuh() + alat kerja sebagai Bagian di tangan, seperti dokter.py. Samakan seragam, warna dan alat dengan model lama. Semua klip lama dengan nama yang sama."
+    },
+    {
+     "id": "pemadam_kebakaran",
+     "nama": "Pemadam kebakaran",
+     "kategori": "profesi",
+     "file": "models/profesi/pemadam_kebakaran.glb",
+     "versi_lama": "1.7.0",
+     "klip_wajib": [
+      "Diam",
+      "Jalan",
+      "Menyemprot"
+     ],
+     "tulang_lama": [
+      "akar",
+      "pinggul",
+      "badan",
+      "kepala",
+      "bahu_kanan",
+      "lengan_atas_kanan",
+      "lengan_bawah_kanan",
+      "tangan_kanan",
+      "paha_kanan",
+      "betis_kanan",
+      "kaki_kanan",
+      "bahu_kiri",
+      "lengan_atas_kiri",
+      "lengan_bawah_kiri",
+      "tangan_kiri",
+      "paha_kiri",
+      "betis_kiri",
+      "kaki_kiri"
+     ],
+     "cara": "Pakai manusia_halus.tubuh() + alat kerja sebagai Bagian di tangan, seperti dokter.py. Samakan seragam, warna dan alat dengan model lama. Semua klip lama dengan nama yang sama."
+    },
+    {
+     "id": "petani",
+     "nama": "Petani",
+     "kategori": "profesi",
+     "file": "models/profesi/petani.gltf",
+     "versi_lama": "1.3.1",
+     "klip_wajib": [
+      "Diam",
+      "Jalan",
+      "Menyiram"
+     ],
+     "tulang_lama": [
+      "akar",
+      "pinggul",
+      "paha_kanan",
+      "betis_kanan",
+      "kaki_kanan",
+      "paha_kiri",
+      "betis_kiri",
+      "kaki_kiri",
+      "badan",
+      "kepala",
+      "bahu_kanan",
+      "lengan_atas_kanan",
+      "lengan_bawah_kanan",
+      "tangan_kanan",
+      "bahu_kiri",
+      "lengan_atas_kiri",
+      "lengan_bawah_kiri",
+      "tangan_kiri"
+     ],
+     "cara": "Pakai manusia_halus.tubuh() + alat kerja sebagai Bagian di tangan, seperti dokter.py. Samakan seragam, warna dan alat dengan model lama. Semua klip lama dengan nama yang sama.",
+     "format": "Alamat file .gltf: tulis GLB lalu ubah dengan halus.glb_ke_gltf(glb, alamat_gltf) supaya alamatnya tetap; hapus file .bin lama hanya bila tidak dipakai lagi oleh file .gltf baru."
+    }
+   ]
+  },
+  {
+   "batch": 4,
+   "status": "menunggu",
+   "model": [
+    {
+     "id": "tikus",
+     "nama": "Tikus",
+     "kategori": "hewan",
+     "file": "models/hewan/tikus.glb",
+     "versi_lama": "1.6.0",
+     "klip_wajib": [
+      "Diam",
+      "Jalan",
+      "Lari",
+      "Makan"
+     ],
+     "tulang_lama": [
+      "akar",
+      "badan",
+      "kepala",
+      "ekor1",
+      "ekor2",
+      "kaki_depan_kanan",
+      "kaki_belakang_kanan",
+      "kaki_depan_kiri",
+      "kaki_belakang_kiri"
+     ],
+     "cara": "Pakai halus.py + hewan_halus.py (badan dari elips yang dilebur, leher/ekor berantai, kaki_hewan, pola dicat). Burung: sayap dari elips pipih yang dilebur ke badan dengan tulang sayap berantai; ikan: badan berantai untuk liukan; serangga: badan dilebur, sayap Bagian tipis. Samakan bentuk, ukuran, warna dan arah hadap dengan model lama. Semua klip lama dengan nama yang sama.",
+     "dipakai": "Aplikasi Rantai Makanan (rantai-makanan/index.html) memakai alamat file dan nama klip ini; arah hadap +Z, berdiri di y=0, ukuran sebanding dengan model lama."
+    },
+    {
+     "id": "kadal",
+     "nama": "Kadal",
+     "kategori": "hewan",
+     "file": "models/hewan/kadal.glb",
+     "versi_lama": "1.6.0",
+     "klip_wajib": [
+      "Diam",
+      "Jalan",
+      "Lari",
+      "Menyergap"
+     ],
+     "tulang_lama": [
+      "akar",
+      "badan",
+      "kepala",
+      "rahang",
+      "ekor1",
+      "ekor2",
+      "ekor3",
+      "kaki_depan_kanan",
+      "kaki_belakang_kanan",
+      "kaki_depan_kiri",
+      "kaki_belakang_kiri"
+     ],
+     "cara": "Pakai halus.py + hewan_halus.py (badan dari elips yang dilebur, leher/ekor berantai, kaki_hewan, pola dicat). Burung: sayap dari elips pipih yang dilebur ke badan dengan tulang sayap berantai; ikan: badan berantai untuk liukan; serangga: badan dilebur, sayap Bagian tipis. Samakan bentuk, ukuran, warna dan arah hadap dengan model lama. Semua klip lama dengan nama yang sama.",
+     "dipakai": "Aplikasi Rantai Makanan (rantai-makanan/index.html) memakai alamat file dan nama klip ini; arah hadap +Z, berdiri di y=0, ukuran sebanding dengan model lama."
+    },
+    {
+     "id": "katak",
+     "nama": "Katak",
+     "kategori": "hewan",
+     "file": "models/hewan/katak.glb",
+     "versi_lama": "1.5.1",
+     "klip_wajib": [
+      "Diam",
+      "Melompat",
+      "Makan"
+     ],
+     "tulang_lama": [
+      "akar",
+      "badan",
+      "kepala",
+      "rahang",
+      "lengan_kanan",
+      "paha_kanan",
+      "betis_kanan",
+      "lengan_kiri",
+      "paha_kiri",
+      "betis_kiri"
+     ],
+     "cara": "Pakai halus.py + hewan_halus.py (badan dari elips yang dilebur, leher/ekor berantai, kaki_hewan, pola dicat). Burung: sayap dari elips pipih yang dilebur ke badan dengan tulang sayap berantai; ikan: badan berantai untuk liukan; serangga: badan dilebur, sayap Bagian tipis. Samakan bentuk, ukuran, warna dan arah hadap dengan model lama. Semua klip lama dengan nama yang sama.",
+     "dipakai": "Aplikasi Rantai Makanan (rantai-makanan/index.html) memakai alamat file dan nama klip ini; arah hadap +Z, berdiri di y=0, ukuran sebanding dengan model lama."
+    },
+    {
+     "id": "belalang",
+     "nama": "Belalang",
+     "kategori": "hewan",
+     "file": "models/hewan/belalang.glb",
+     "versi_lama": "1.6.0",
+     "klip_wajib": [
+      "Diam",
+      "Jalan",
+      "Melompat"
+     ],
+     "tulang_lama": [
+      "akar",
+      "badan",
+      "kepala",
+      "antena_kanan",
+      "sayap_kanan",
+      "kaki_depan_kanan",
+      "kaki_tengah_kanan",
+      "paha_belakang_kanan",
+      "betis_belakang_kanan",
+      "antena_kiri",
+      "sayap_kiri",
+      "kaki_depan_kiri",
+      "kaki_tengah_kiri",
+      "paha_belakang_kiri",
+      "betis_belakang_kiri"
+     ],
+     "cara": "Pakai halus.py + hewan_halus.py (badan dari elips yang dilebur, leher/ekor berantai, kaki_hewan, pola dicat). Burung: sayap dari elips pipih yang dilebur ke badan dengan tulang sayap berantai; ikan: badan berantai untuk liukan; serangga: badan dilebur, sayap Bagian tipis. Samakan bentuk, ukuran, warna dan arah hadap dengan model lama. Semua klip lama dengan nama yang sama.",
+     "dipakai": "Aplikasi Rantai Makanan (rantai-makanan/index.html) memakai alamat file dan nama klip ini; arah hadap +Z, berdiri di y=0, ukuran sebanding dengan model lama."
+    }
+   ]
+  },
+  {
+   "batch": 5,
+   "status": "menunggu",
+   "model": [
+    {
+     "id": "ular",
+     "nama": "Ular",
+     "kategori": "hewan",
+     "file": "models/hewan/ular.glb",
+     "versi_lama": "1.6.0",
+     "klip_wajib": [
+      "Diam",
+      "Melata",
+      "Menyerang"
+     ],
+     "tulang_lama": [
+      "akar",
+      "badan_d1",
+      "badan_d2",
+      "badan_d3",
+      "badan_d4",
+      "badan_d5",
+      "kepala",
+      "rahang",
+      "ekor_1",
+      "ekor_2",
+      "ekor_3",
+      "ekor_4",
+      "ekor_5",
+      "ekor_6"
+     ],
+     "cara": "Pakai halus.py + hewan_halus.py (badan dari elips yang dilebur, leher/ekor berantai, kaki_hewan, pola dicat). Burung: sayap dari elips pipih yang dilebur ke badan dengan tulang sayap berantai; ikan: badan berantai untuk liukan; serangga: badan dilebur, sayap Bagian tipis. Samakan bentuk, ukuran, warna dan arah hadap dengan model lama. Semua klip lama dengan nama yang sama.",
+     "dipakai": "Aplikasi Rantai Makanan (rantai-makanan/index.html) memakai alamat file dan nama klip ini; arah hadap +Z, berdiri di y=0, ukuran sebanding dengan model lama."
+    },
+    {
+     "id": "udang",
+     "nama": "Udang",
+     "kategori": "hewan",
+     "file": "models/hewan/udang.glb",
+     "versi_lama": "1.6.0",
+     "klip_wajib": [
+      "Diam",
+      "Berenang",
+      "Melesat"
+     ],
+     "tulang_lama": [
+      "akar",
+      "dada",
+      "perut_1",
+      "perut_2",
+      "perut_3",
+      "perut_4",
+      "ekor",
+      "antena_kanan",
+      "kaki_kanan",
+      "antena_kiri",
+      "kaki_kiri"
+     ],
+     "cara": "Pakai halus.py + hewan_halus.py (badan dari elips yang dilebur, leher/ekor berantai, kaki_hewan, pola dicat). Burung: sayap dari elips pipih yang dilebur ke badan dengan tulang sayap berantai; ikan: badan berantai untuk liukan; serangga: badan dilebur, sayap Bagian tipis. Samakan bentuk, ukuran, warna dan arah hadap dengan model lama. Semua klip lama dengan nama yang sama.",
+     "dipakai": "Aplikasi Rantai Makanan (rantai-makanan/index.html) memakai alamat file dan nama klip ini; arah hadap +Z, berdiri di y=0, ukuran sebanding dengan model lama."
+    },
+    {
+     "id": "bangau",
+     "nama": "Bangau",
+     "kategori": "hewan",
+     "file": "models/hewan/bangau.glb",
+     "versi_lama": "1.6.0",
+     "klip_wajib": [
+      "Diam",
+      "Jalan",
+      "Terbang",
+      "Mematuk"
+     ],
+     "tulang_lama": [
+      "akar",
+      "badan",
+      "leher1",
+      "leher2",
+      "kepala",
+      "ekor",
+      "sayap_kanan",
+      "ujung_sayap_kanan",
+      "paha_kanan",
+      "betis_kanan",
+      "sayap_kiri",
+      "ujung_sayap_kiri",
+      "paha_kiri",
+      "betis_kiri"
+     ],
+     "cara": "Pakai halus.py + hewan_halus.py (badan dari elips yang dilebur, leher/ekor berantai, kaki_hewan, pola dicat). Burung: sayap dari elips pipih yang dilebur ke badan dengan tulang sayap berantai; ikan: badan berantai untuk liukan; serangga: badan dilebur, sayap Bagian tipis. Samakan bentuk, ukuran, warna dan arah hadap dengan model lama. Semua klip lama dengan nama yang sama.",
+     "dipakai": "Aplikasi Rantai Makanan (rantai-makanan/index.html) memakai alamat file dan nama klip ini; arah hadap +Z, berdiri di y=0, ukuran sebanding dengan model lama."
+    },
+    {
+     "id": "penyu",
+     "nama": "Penyu",
+     "kategori": "hewan",
+     "file": "models/hewan/penyu.glb",
+     "versi_lama": "1.6.0",
+     "klip_wajib": [
+      "Diam",
+      "Berenang",
+      "Makan"
+     ],
+     "tulang_lama": [
+      "akar",
+      "badan",
+      "kepala",
+      "ekor",
+      "sirip_depan_kanan",
+      "sirip_belakang_kanan",
+      "sirip_depan_kiri",
+      "sirip_belakang_kiri"
+     ],
+     "cara": "Pakai halus.py + hewan_halus.py (badan dari elips yang dilebur, leher/ekor berantai, kaki_hewan, pola dicat). Burung: sayap dari elips pipih yang dilebur ke badan dengan tulang sayap berantai; ikan: badan berantai untuk liukan; serangga: badan dilebur, sayap Bagian tipis. Samakan bentuk, ukuran, warna dan arah hadap dengan model lama. Semua klip lama dengan nama yang sama.",
+     "dipakai": "Aplikasi Rantai Makanan (rantai-makanan/index.html) memakai alamat file dan nama klip ini; arah hadap +Z, berdiri di y=0, ukuran sebanding dengan model lama."
+    }
+   ]
+  },
+  {
+   "batch": 6,
+   "status": "menunggu",
+   "model": [
+    {
+     "id": "zebra",
+     "nama": "Zebra",
+     "kategori": "hewan",
+     "file": "models/hewan/zebra.glb",
+     "versi_lama": "1.6.0",
+     "klip_wajib": [
+      "Diam",
+      "Jalan",
+      "Lari",
+      "Makan"
+     ],
+     "tulang_lama": [
+      "akar",
+      "pinggul",
+      "badan",
+      "leher",
+      "kepala",
+      "rahang",
+      "ekor",
+      "telinga_kanan",
+      "telinga_kiri",
+      "paha_depan_kanan",
+      "betis_depan_kanan",
+      "paha_belakang_kanan",
+      "betis_belakang_kanan",
+      "paha_depan_kiri",
+      "betis_depan_kiri",
+      "paha_belakang_kiri",
+      "betis_belakang_kiri"
+     ],
+     "cara": "Pakai halus.py + hewan_halus.py (badan dari elips yang dilebur, leher/ekor berantai, kaki_hewan, pola dicat). Burung: sayap dari elips pipih yang dilebur ke badan dengan tulang sayap berantai; ikan: badan berantai untuk liukan; serangga: badan dilebur, sayap Bagian tipis. Samakan bentuk, ukuran, warna dan arah hadap dengan model lama. Semua klip lama dengan nama yang sama.",
+     "dipakai": "Aplikasi Rantai Makanan (rantai-makanan/index.html) memakai alamat file dan nama klip ini; arah hadap +Z, berdiri di y=0, ukuran sebanding dengan model lama."
+    },
+    {
+     "id": "singa",
+     "nama": "Singa",
+     "kategori": "hewan",
+     "file": "models/hewan/singa.glb",
+     "versi_lama": "1.6.0",
+     "klip_wajib": [
+      "Diam",
+      "Jalan",
+      "Lari",
+      "Mengaum",
+      "Menerkam"
+     ],
+     "tulang_lama": [
+      "akar",
+      "pinggul",
+      "badan",
+      "leher",
+      "kepala",
+      "rahang",
+      "ekor1",
+      "ekor2",
+      "paha_depan_kanan",
+      "betis_depan_kanan",
+      "paha_belakang_kanan",
+      "betis_belakang_kanan",
+      "paha_depan_kiri",
+      "betis_depan_kiri",
+      "paha_belakang_kiri",
+      "betis_belakang_kiri"
+     ],
+     "cara": "Pakai halus.py + hewan_halus.py (badan dari elips yang dilebur, leher/ekor berantai, kaki_hewan, pola dicat). Burung: sayap dari elips pipih yang dilebur ke badan dengan tulang sayap berantai; ikan: badan berantai untuk liukan; serangga: badan dilebur, sayap Bagian tipis. Samakan bentuk, ukuran, warna dan arah hadap dengan model lama. Semua klip lama dengan nama yang sama.",
+     "dipakai": "Aplikasi Rantai Makanan (rantai-makanan/index.html) memakai alamat file dan nama klip ini; arah hadap +Z, berdiri di y=0, ukuran sebanding dengan model lama."
+    },
+    {
+     "id": "gajah",
+     "nama": "Gajah",
+     "kategori": "hewan",
+     "file": "models/hewan/gajah.gltf",
+     "versi_lama": "1.3.2",
+     "klip_wajib": [
+      "Diam",
+      "Jalan",
+      "Menyemprot"
+     ],
+     "tulang_lama": [
+      "akar",
+      "pinggul",
+      "badan",
+      "leher",
+      "kepala",
+      "belalai_1",
+      "belalai_2",
+      "belalai_3",
+      "telinga_kanan",
+      "telinga_kiri",
+      "ekor",
+      "paha_depan_kanan",
+      "betis_depan_kanan",
+      "paha_depan_kiri",
+      "betis_depan_kiri",
+      "paha_belakang_kanan",
+      "betis_belakang_kanan",
+      "paha_belakang_kiri",
+      "betis_belakang_kiri"
+     ],
+     "cara": "Pakai halus.py + hewan_halus.py (badan dari elips yang dilebur, leher/ekor berantai, kaki_hewan, pola dicat). Burung: sayap dari elips pipih yang dilebur ke badan dengan tulang sayap berantai; ikan: badan berantai untuk liukan; serangga: badan dilebur, sayap Bagian tipis. Samakan bentuk, ukuran, warna dan arah hadap dengan model lama. Semua klip lama dengan nama yang sama.",
+     "dipakai": "Aplikasi Rantai Makanan (rantai-makanan/index.html) memakai alamat file dan nama klip ini; arah hadap +Z, berdiri di y=0, ukuran sebanding dengan model lama.",
+     "format": "Alamat file .gltf: tulis GLB lalu ubah dengan halus.glb_ke_gltf(glb, alamat_gltf) supaya alamatnya tetap; hapus file .bin lama hanya bila tidak dipakai lagi oleh file .gltf baru."
+    }
+   ]
+  },
+  {
+   "batch": 7,
+   "status": "menunggu",
+   "model": [
+    {
+     "id": "ikan",
+     "nama": "Ikan",
+     "kategori": "hewan",
+     "file": "models/hewan/ikan.glb",
+     "versi_lama": "1.0",
+     "klip_wajib": [
+      "Berenang",
+      "Diam"
+     ],
+     "tulang_lama": [
+      "akar",
+      "badan_2",
+      "badan_1",
+      "badan_3",
+      "ekor",
+      "sirip_kanan",
+      "sirip_kiri"
+     ],
+     "cara": "Pakai halus.py + hewan_halus.py (badan dari elips yang dilebur, leher/ekor berantai, kaki_hewan, pola dicat). Burung: sayap dari elips pipih yang dilebur ke badan dengan tulang sayap berantai; ikan: badan berantai untuk liukan; serangga: badan dilebur, sayap Bagian tipis. Samakan bentuk, ukuran, warna dan arah hadap dengan model lama. Semua klip lama dengan nama yang sama.",
+     "dipakai": "Aplikasi Rantai Makanan (rantai-makanan/index.html) memakai alamat file dan nama klip ini; arah hadap +Z, berdiri di y=0, ukuran sebanding dengan model lama."
+    },
+    {
+     "id": "hiu",
+     "nama": "Hiu",
+     "kategori": "hewan",
+     "file": "models/hewan/hiu.glb",
+     "versi_lama": "1.0",
+     "klip_wajib": [
+      "Berenang",
+      "Diam",
+      "Menggigit"
+     ],
+     "tulang_lama": [
+      "akar",
+      "badan_2",
+      "badan_1",
+      "badan_3",
+      "ekor",
+      "sirip_kanan",
+      "sirip_kiri",
+      "rahang"
+     ],
+     "cara": "Pakai halus.py + hewan_halus.py (badan dari elips yang dilebur, leher/ekor berantai, kaki_hewan, pola dicat). Burung: sayap dari elips pipih yang dilebur ke badan dengan tulang sayap berantai; ikan: badan berantai untuk liukan; serangga: badan dilebur, sayap Bagian tipis. Samakan bentuk, ukuran, warna dan arah hadap dengan model lama. Semua klip lama dengan nama yang sama.",
+     "dipakai": "Aplikasi Rantai Makanan (rantai-makanan/index.html) memakai alamat file dan nama klip ini; arah hadap +Z, berdiri di y=0, ukuran sebanding dengan model lama."
+    },
+    {
+     "id": "lumba_lumba",
+     "nama": "Lumba-lumba",
+     "kategori": "hewan",
+     "file": "models/hewan/lumba_lumba.glb",
+     "versi_lama": "1.0",
+     "klip_wajib": [
+      "Berenang",
+      "Diam",
+      "Melompat"
+     ],
+     "tulang_lama": [
+      "akar",
+      "badan_2",
+      "badan_1",
+      "badan_3",
+      "ekor",
+      "sirip_kanan",
+      "sirip_kiri"
+     ],
+     "cara": "Pakai halus.py + hewan_halus.py (badan dari elips yang dilebur, leher/ekor berantai, kaki_hewan, pola dicat). Burung: sayap dari elips pipih yang dilebur ke badan dengan tulang sayap berantai; ikan: badan berantai untuk liukan; serangga: badan dilebur, sayap Bagian tipis. Samakan bentuk, ukuran, warna dan arah hadap dengan model lama. Semua klip lama dengan nama yang sama.",
+     "dipakai": "Aplikasi Rantai Makanan (rantai-makanan/index.html) memakai alamat file dan nama klip ini; arah hadap +Z, berdiri di y=0, ukuran sebanding dengan model lama."
+    },
+    {
+     "id": "elang",
+     "nama": "Elang",
+     "kategori": "hewan",
+     "file": "models/hewan/elang.glb",
+     "versi_lama": "1.0",
+     "klip_wajib": [
+      "Diam",
+      "Terbang",
+      "Melayang"
+     ],
+     "tulang_lama": [
+      "akar",
+      "badan",
+      "leher",
+      "kepala",
+      "ekor",
+      "sayap_1_kanan",
+      "sayap_2_kanan",
+      "paha_kanan",
+      "kaki_kanan",
+      "sayap_1_kiri",
+      "sayap_2_kiri",
+      "paha_kiri",
+      "kaki_kiri"
+     ],
+     "cara": "Pakai halus.py + hewan_halus.py (badan dari elips yang dilebur, leher/ekor berantai, kaki_hewan, pola dicat). Burung: sayap dari elips pipih yang dilebur ke badan dengan tulang sayap berantai; ikan: badan berantai untuk liukan; serangga: badan dilebur, sayap Bagian tipis. Samakan bentuk, ukuran, warna dan arah hadap dengan model lama. Semua klip lama dengan nama yang sama.",
+     "dipakai": "Aplikasi Rantai Makanan (rantai-makanan/index.html) memakai alamat file dan nama klip ini; arah hadap +Z, berdiri di y=0, ukuran sebanding dengan model lama."
+    }
+   ]
+  },
+  {
+   "batch": 8,
+   "status": "menunggu",
+   "model": [
+    {
+     "id": "anjing",
+     "nama": "Anjing",
+     "kategori": "hewan",
+     "file": "models/hewan/anjing.glb",
+     "versi_lama": "1.0",
+     "klip_wajib": [
+      "Diam",
+      "Jalan",
+      "Lari",
+      "Duduk",
+      "Menggonggong"
+     ],
+     "tulang_lama": [
+      "akar",
+      "pinggul",
+      "badan",
+      "leher",
+      "kepala",
+      "rahang",
+      "telinga_kanan",
+      "telinga_kiri",
+      "ekor_1",
+      "ekor_2",
+      "ekor_3",
+      "paha_depan_kanan",
+      "betis_depan_kanan",
+      "kaki_depan_kanan",
+      "paha_depan_kiri",
+      "betis_depan_kiri",
+      "kaki_depan_kiri",
+      "paha_belakang_kanan",
+      "betis_belakang_kanan",
+      "kaki_belakang_kanan",
+      "paha_belakang_kiri",
+      "betis_belakang_kiri",
+      "kaki_belakang_kiri"
+     ],
+     "cara": "Pakai halus.py + hewan_halus.py (badan dari elips yang dilebur, leher/ekor berantai, kaki_hewan, pola dicat). Burung: sayap dari elips pipih yang dilebur ke badan dengan tulang sayap berantai; ikan: badan berantai untuk liukan; serangga: badan dilebur, sayap Bagian tipis. Samakan bentuk, ukuran, warna dan arah hadap dengan model lama. Semua klip lama dengan nama yang sama."
+    },
+    {
+     "id": "kucing",
+     "nama": "Kucing",
+     "kategori": "hewan",
+     "file": "models/hewan/kucing.glb",
+     "versi_lama": "1.0",
+     "klip_wajib": [
+      "Diam",
+      "Jalan",
+      "Lari",
+      "Duduk",
+      "Mengeong"
+     ],
+     "tulang_lama": [
+      "akar",
+      "pinggul",
+      "badan",
+      "leher",
+      "kepala",
+      "rahang",
+      "telinga_kanan",
+      "telinga_kiri",
+      "ekor_1",
+      "ekor_2",
+      "ekor_3",
+      "paha_depan_kanan",
+      "betis_depan_kanan",
+      "kaki_depan_kanan",
+      "paha_depan_kiri",
+      "betis_depan_kiri",
+      "kaki_depan_kiri",
+      "paha_belakang_kanan",
+      "betis_belakang_kanan",
+      "kaki_belakang_kanan",
+      "paha_belakang_kiri",
+      "betis_belakang_kiri",
+      "kaki_belakang_kiri"
+     ],
+     "cara": "Pakai halus.py + hewan_halus.py (badan dari elips yang dilebur, leher/ekor berantai, kaki_hewan, pola dicat). Burung: sayap dari elips pipih yang dilebur ke badan dengan tulang sayap berantai; ikan: badan berantai untuk liukan; serangga: badan dilebur, sayap Bagian tipis. Samakan bentuk, ukuran, warna dan arah hadap dengan model lama. Semua klip lama dengan nama yang sama."
+    },
+    {
+     "id": "kura_kura",
+     "nama": "Kura-kura",
+     "kategori": "hewan",
+     "file": "models/hewan/kura_kura.glb",
+     "versi_lama": "1.0",
+     "klip_wajib": [
+      "Diam",
+      "Jalan",
+      "Sembunyi"
+     ],
+     "tulang_lama": [
+      "akar",
+      "badan",
+      "leher",
+      "kepala",
+      "ekor",
+      "kaki_depan_kanan",
+      "kaki_depan_kiri",
+      "kaki_belakang_kanan",
+      "kaki_belakang_kiri"
+     ],
+     "cara": "Pakai halus.py + hewan_halus.py (badan dari elips yang dilebur, leher/ekor berantai, kaki_hewan, pola dicat). Burung: sayap dari elips pipih yang dilebur ke badan dengan tulang sayap berantai; ikan: badan berantai untuk liukan; serangga: badan dilebur, sayap Bagian tipis. Samakan bentuk, ukuran, warna dan arah hadap dengan model lama. Semua klip lama dengan nama yang sama."
+    }
+   ]
+  },
+  {
+   "batch": 9,
+   "status": "menunggu",
+   "model": [
+    {
+     "id": "burung_merpati",
+     "nama": "Merpati",
+     "kategori": "hewan",
+     "file": "models/hewan/burung_merpati.glb",
+     "versi_lama": "1.0",
+     "klip_wajib": [
+      "Diam",
+      "Jalan",
+      "Mematuk",
+      "Terbang"
+     ],
+     "tulang_lama": [
+      "akar",
+      "badan",
+      "leher",
+      "kepala",
+      "ekor",
+      "sayap_1_kanan",
+      "sayap_2_kanan",
+      "paha_kanan",
+      "kaki_kanan",
+      "sayap_1_kiri",
+      "sayap_2_kiri",
+      "paha_kiri",
+      "kaki_kiri"
+     ],
+     "cara": "Pakai halus.py + hewan_halus.py (badan dari elips yang dilebur, leher/ekor berantai, kaki_hewan, pola dicat). Burung: sayap dari elips pipih yang dilebur ke badan dengan tulang sayap berantai; ikan: badan berantai untuk liukan; serangga: badan dilebur, sayap Bagian tipis. Samakan bentuk, ukuran, warna dan arah hadap dengan model lama. Semua klip lama dengan nama yang sama."
+    },
+    {
+     "id": "burung_hantu",
+     "nama": "Burung hantu",
+     "kategori": "hewan",
+     "file": "models/hewan/burung_hantu.glb",
+     "versi_lama": "1.0",
+     "klip_wajib": [
+      "Diam",
+      "Menoleh",
+      "Terbang"
+     ],
+     "tulang_lama": [
+      "akar",
+      "badan",
+      "leher",
+      "kepala",
+      "ekor",
+      "sayap_1_kanan",
+      "sayap_2_kanan",
+      "paha_kanan",
+      "kaki_kanan",
+      "sayap_1_kiri",
+      "sayap_2_kiri",
+      "paha_kiri",
+      "kaki_kiri"
+     ],
+     "cara": "Pakai halus.py + hewan_halus.py (badan dari elips yang dilebur, leher/ekor berantai, kaki_hewan, pola dicat). Burung: sayap dari elips pipih yang dilebur ke badan dengan tulang sayap berantai; ikan: badan berantai untuk liukan; serangga: badan dilebur, sayap Bagian tipis. Samakan bentuk, ukuran, warna dan arah hadap dengan model lama. Semua klip lama dengan nama yang sama."
+    },
+    {
+     "id": "bebek",
+     "nama": "Bebek",
+     "kategori": "hewan",
+     "file": "models/hewan/bebek.glb",
+     "versi_lama": "1.7.0",
+     "klip_wajib": [
+      "Diam",
+      "Jalan",
+      "Makan",
+      "Mengepak"
+     ],
+     "tulang_lama": [
+      "akar",
+      "badan",
+      "leher",
+      "kepala",
+      "paruh_bawah",
+      "ekor",
+      "sayap_kanan",
+      "kaki_kanan",
+      "sayap_kiri",
+      "kaki_kiri"
+     ],
+     "cara": "Pakai halus.py + hewan_halus.py (badan dari elips yang dilebur, leher/ekor berantai, kaki_hewan, pola dicat). Burung: sayap dari elips pipih yang dilebur ke badan dengan tulang sayap berantai; ikan: badan berantai untuk liukan; serangga: badan dilebur, sayap Bagian tipis. Samakan bentuk, ukuran, warna dan arah hadap dengan model lama. Semua klip lama dengan nama yang sama."
+    }
+   ]
+  },
+  {
+   "batch": 10,
+   "status": "menunggu",
+   "model": [
+    {
+     "id": "kupu_kupu",
+     "nama": "Kupu-kupu",
+     "kategori": "hewan",
+     "file": "models/hewan/kupu_kupu.glb",
+     "versi_lama": "1.0",
+     "klip_wajib": [
+      "Hinggap",
+      "Terbang"
+     ],
+     "tulang_lama": [
+      "akar",
+      "badan",
+      "sayap_atas_kanan",
+      "sayap_bawah_kanan",
+      "sayap_atas_kiri",
+      "sayap_bawah_kiri"
+     ],
+     "cara": "Pakai halus.py + hewan_halus.py (badan dari elips yang dilebur, leher/ekor berantai, kaki_hewan, pola dicat). Burung: sayap dari elips pipih yang dilebur ke badan dengan tulang sayap berantai; ikan: badan berantai untuk liukan; serangga: badan dilebur, sayap Bagian tipis. Samakan bentuk, ukuran, warna dan arah hadap dengan model lama. Semua klip lama dengan nama yang sama."
+    },
+    {
+     "id": "lebah",
+     "nama": "Lebah",
+     "kategori": "hewan",
+     "file": "models/hewan/lebah.glb",
+     "versi_lama": "1.0",
+     "klip_wajib": [
+      "Hinggap",
+      "Terbang"
+     ],
+     "tulang_lama": [
+      "akar",
+      "badan",
+      "kepala",
+      "perut",
+      "sayap_kanan",
+      "sayap_kiri"
+     ],
+     "cara": "Pakai halus.py + hewan_halus.py (badan dari elips yang dilebur, leher/ekor berantai, kaki_hewan, pola dicat). Burung: sayap dari elips pipih yang dilebur ke badan dengan tulang sayap berantai; ikan: badan berantai untuk liukan; serangga: badan dilebur, sayap Bagian tipis. Samakan bentuk, ukuran, warna dan arah hadap dengan model lama. Semua klip lama dengan nama yang sama."
+    }
+   ]
+  },
+  {
+   "batch": 11,
+   "status": "menunggu",
+   "model": [
+    {
+     "id": "padi",
+     "nama": "Padi",
+     "kategori": "tanaman",
+     "file": "models/tanaman/padi.glb",
+     "versi_lama": "1.6.0",
+     "klip_wajib": [
+      "Diam",
+      "Angin",
+      "Dimakan"
+     ],
+     "tulang_lama": [
+      "akar",
+      "tunas1_bawah",
+      "tunas1_atas",
+      "tunas2_bawah",
+      "tunas2_atas",
+      "tunas3_bawah",
+      "tunas3_atas",
+      "tunas4_bawah",
+      "tunas4_atas",
+      "tunas5_bawah",
+      "tunas5_atas",
+      "tunas6_bawah",
+      "tunas6_atas",
+      "tunas7_bawah",
+      "tunas7_atas"
+     ],
+     "cara": "Batang/tangkai berupa rantai tulang dengan bentuk dilebur; daun tipis dengan bahan dua sisi (mat dua_sisi=True) atau elips pipih yang dilebur; buah/bunga dilebur atau dicat. Samakan bentuk, ukuran dan warna dengan model lama. Semua klip lama dengan nama yang sama.",
+     "dipakai": "Aplikasi Rantai Makanan (rantai-makanan/index.html) memakai alamat file dan nama klip ini; arah hadap +Z, berdiri di y=0, ukuran sebanding dengan model lama."
+    },
+    {
+     "id": "rumput",
+     "nama": "Rumput",
+     "kategori": "tanaman",
+     "file": "models/tanaman/rumput.glb",
+     "versi_lama": "1.0",
+     "klip_wajib": [
+      "Diam",
+      "Angin"
+     ],
+     "tulang_lama": [
+      "akar",
+      "bilah_1",
+      "bilah_2",
+      "bilah_3",
+      "bilah_4",
+      "bilah_5",
+      "bilah_6",
+      "bilah_7",
+      "bilah_8",
+      "bilah_9",
+      "bilah_10",
+      "bilah_11",
+      "bilah_12",
+      "bilah_13",
+      "bilah_14"
+     ],
+     "cara": "Batang/tangkai berupa rantai tulang dengan bentuk dilebur; daun tipis dengan bahan dua sisi (mat dua_sisi=True) atau elips pipih yang dilebur; buah/bunga dilebur atau dicat. Samakan bentuk, ukuran dan warna dengan model lama. Semua klip lama dengan nama yang sama.",
+     "dipakai": "Aplikasi Rantai Makanan (rantai-makanan/index.html) memakai alamat file dan nama klip ini; arah hadap +Z, berdiri di y=0, ukuran sebanding dengan model lama."
+    },
+    {
+     "id": "kaktus",
+     "nama": "Kaktus",
+     "kategori": "tanaman",
+     "file": "models/tanaman/kaktus.gltf",
+     "versi_lama": "1.3.3",
+     "klip_wajib": [
+      "Diam",
+      "Angin",
+      "Mekar"
+     ],
+     "tulang_lama": [
+      "akar",
+      "batang_1",
+      "batang_2",
+      "pucuk",
+      "lengan_kanan_1",
+      "lengan_kanan_2",
+      "lengan_kiri_1",
+      "lengan_kiri_2",
+      "bunga",
+      "kelopak_1",
+      "kelopak_2",
+      "kelopak_3",
+      "kelopak_4",
+      "kelopak_5",
+      "kelopak_6",
+      "kelopak_7",
+      "kelopak_8"
+     ],
+     "cara": "Batang/tangkai berupa rantai tulang dengan bentuk dilebur; daun tipis dengan bahan dua sisi (mat dua_sisi=True) atau elips pipih yang dilebur; buah/bunga dilebur atau dicat. Samakan bentuk, ukuran dan warna dengan model lama. Semua klip lama dengan nama yang sama.",
+     "dipakai": "Aplikasi Rantai Makanan (rantai-makanan/index.html) memakai alamat file dan nama klip ini; arah hadap +Z, berdiri di y=0, ukuran sebanding dengan model lama.",
+     "format": "Alamat file .gltf: tulis GLB lalu ubah dengan halus.glb_ke_gltf(glb, alamat_gltf) supaya alamatnya tetap; hapus file .bin lama hanya bila tidak dipakai lagi oleh file .gltf baru."
+    },
+    {
+     "id": "ganggang",
+     "nama": "Ganggang",
+     "kategori": "tanaman",
+     "file": "models/tanaman/ganggang.glb",
+     "versi_lama": "1.6.0",
+     "klip_wajib": [
+      "Diam",
+      "Gelombang",
+      "Dimakan"
+     ],
+     "tulang_lama": [
+      "akar",
+      "helai1_bawah",
+      "helai1_tengah",
+      "helai1_ujung",
+      "helai2_bawah",
+      "helai2_tengah",
+      "helai2_ujung",
+      "helai3_bawah",
+      "helai3_tengah",
+      "helai3_ujung",
+      "helai4_bawah",
+      "helai4_tengah",
+      "helai4_ujung",
+      "helai5_bawah",
+      "helai5_tengah",
+      "helai5_ujung",
+      "helai6_bawah",
+      "helai6_tengah",
+      "helai6_ujung",
+      "helai7_bawah",
+      "helai7_tengah",
+      "helai7_ujung",
+      "helai8_bawah",
+      "helai8_tengah",
+      "helai8_ujung",
+      "helai9_bawah",
+      "helai9_tengah",
+      "helai9_ujung"
+     ],
+     "cara": "Batang/tangkai berupa rantai tulang dengan bentuk dilebur; daun tipis dengan bahan dua sisi (mat dua_sisi=True) atau elips pipih yang dilebur; buah/bunga dilebur atau dicat. Samakan bentuk, ukuran dan warna dengan model lama. Semua klip lama dengan nama yang sama.",
+     "dipakai": "Aplikasi Rantai Makanan (rantai-makanan/index.html) memakai alamat file dan nama klip ini; arah hadap +Z, berdiri di y=0, ukuran sebanding dengan model lama."
+    }
+   ]
+  },
+  {
+   "batch": 12,
+   "status": "menunggu",
+   "model": [
+    {
+     "id": "rumput_laut",
+     "nama": "Rumput laut",
+     "kategori": "tanaman",
+     "file": "models/tanaman/rumput_laut.glb",
+     "versi_lama": "1.6.0",
+     "klip_wajib": [
+      "Diam",
+      "Gelombang",
+      "Dimakan"
+     ],
+     "tulang_lama": [
+      "akar",
+      "kelp1_0",
+      "kelp1_1",
+      "kelp1_2",
+      "kelp2_0",
+      "kelp2_1",
+      "kelp2_2",
+      "kelp3_0",
+      "kelp3_1",
+      "kelp3_2",
+      "kelp4_0",
+      "kelp4_1",
+      "kelp4_2",
+      "kelp5_0",
+      "kelp5_1",
+      "kelp5_2"
+     ],
+     "cara": "Batang/tangkai berupa rantai tulang dengan bentuk dilebur; daun tipis dengan bahan dua sisi (mat dua_sisi=True) atau elips pipih yang dilebur; buah/bunga dilebur atau dicat. Samakan bentuk, ukuran dan warna dengan model lama. Semua klip lama dengan nama yang sama.",
+     "dipakai": "Aplikasi Rantai Makanan (rantai-makanan/index.html) memakai alamat file dan nama klip ini; arah hadap +Z, berdiri di y=0, ukuran sebanding dengan model lama."
+    },
+    {
+     "id": "fitoplankton",
+     "nama": "Fitoplankton",
+     "kategori": "tanaman",
+     "file": "models/tanaman/fitoplankton.glb",
+     "versi_lama": "1.6.0",
+     "klip_wajib": [
+      "Diam",
+      "Melayang",
+      "Dimakan"
+     ],
+     "tulang_lama": [
+      "akar",
+      "sel1",
+      "sel2",
+      "sel3",
+      "sel4",
+      "sel5",
+      "sel6",
+      "sel7",
+      "sel8"
+     ],
+     "cara": "Batang/tangkai berupa rantai tulang dengan bentuk dilebur; daun tipis dengan bahan dua sisi (mat dua_sisi=True) atau elips pipih yang dilebur; buah/bunga dilebur atau dicat. Samakan bentuk, ukuran dan warna dengan model lama. Semua klip lama dengan nama yang sama.",
+     "dipakai": "Aplikasi Rantai Makanan (rantai-makanan/index.html) memakai alamat file dan nama klip ini; arah hadap +Z, berdiri di y=0, ukuran sebanding dengan model lama."
+    },
+    {
+     "id": "bunga",
+     "nama": "Bunga",
+     "kategori": "tanaman",
+     "file": "models/tanaman/bunga.glb",
+     "versi_lama": "1.0",
+     "klip_wajib": [
+      "Diam",
+      "Angin",
+      "Mekar"
+     ],
+     "tulang_lama": [
+      "akar",
+      "batang_1",
+      "batang_2",
+      "kepala_bunga",
+      "kelopak_1",
+      "kelopak_2",
+      "kelopak_3",
+      "kelopak_4",
+      "kelopak_5",
+      "kelopak_6",
+      "kelopak_7",
+      "kelopak_8",
+      "kelopak_9",
+      "kelopak_10",
+      "daun_kanan",
+      "daun_kiri"
+     ],
+     "cara": "Batang/tangkai berupa rantai tulang dengan bentuk dilebur; daun tipis dengan bahan dua sisi (mat dua_sisi=True) atau elips pipih yang dilebur; buah/bunga dilebur atau dicat. Samakan bentuk, ukuran dan warna dengan model lama. Semua klip lama dengan nama yang sama."
+    }
+   ]
+  },
+  {
+   "batch": 13,
+   "status": "menunggu",
+   "model": [
+    {
+     "id": "pohon",
+     "nama": "Pohon",
+     "kategori": "tanaman",
+     "file": "models/tanaman/pohon.glb",
+     "versi_lama": "1.0",
+     "klip_wajib": [
+      "Diam",
+      "Angin"
+     ],
+     "tulang_lama": [
+      "akar",
+      "batang_1",
+      "batang_2",
+      "batang_3",
+      "pucuk",
+      "dahan_1",
+      "dahan_2",
+      "dahan_3",
+      "dahan_4"
+     ],
+     "cara": "Batang/tangkai berupa rantai tulang dengan bentuk dilebur; daun tipis dengan bahan dua sisi (mat dua_sisi=True) atau elips pipih yang dilebur; buah/bunga dilebur atau dicat. Samakan bentuk, ukuran dan warna dengan model lama. Semua klip lama dengan nama yang sama."
+    },
+    {
+     "id": "pohon_kelapa",
+     "nama": "Pohon kelapa",
+     "kategori": "tanaman",
+     "file": "models/tanaman/pohon_kelapa.glb",
+     "versi_lama": "1.0",
+     "klip_wajib": [
+      "Diam",
+      "Angin"
+     ],
+     "tulang_lama": [
+      "akar",
+      "batang_1",
+      "batang_2",
+      "batang_3",
+      "batang_4",
+      "batang_5",
+      "batang_6",
+      "mahkota",
+      "pelepah_1_a",
+      "pelepah_1_b",
+      "pelepah_2_a",
+      "pelepah_2_b",
+      "pelepah_3_a",
+      "pelepah_3_b",
+      "pelepah_4_a",
+      "pelepah_4_b",
+      "pelepah_5_a",
+      "pelepah_5_b",
+      "pelepah_6_a",
+      "pelepah_6_b",
+      "pelepah_7_a",
+      "pelepah_7_b",
+      "pelepah_8_a",
+      "pelepah_8_b",
+      "pelepah_9_a",
+      "pelepah_9_b"
+     ],
+     "cara": "Batang/tangkai berupa rantai tulang dengan bentuk dilebur; daun tipis dengan bahan dua sisi (mat dua_sisi=True) atau elips pipih yang dilebur; buah/bunga dilebur atau dicat. Samakan bentuk, ukuran dan warna dengan model lama. Semua klip lama dengan nama yang sama."
+    },
+    {
+     "id": "pohon_pisang",
+     "nama": "Pohon pisang",
+     "kategori": "tanaman",
+     "file": "models/tanaman/pohon_pisang.glb",
+     "versi_lama": "1.5.1",
+     "klip_wajib": [
+      "Diam",
+      "Angin",
+      "Buah_Jatuh"
+     ],
+     "tulang_lama": [
+      "akar",
+      "batang_1",
+      "batang_2",
+      "batang_3",
+      "pucuk",
+      "daun_1",
+      "daun_2",
+      "daun_3",
+      "daun_4",
+      "daun_5",
+      "daun_6",
+      "daun_7",
+      "tandan"
+     ],
+     "cara": "Batang/tangkai berupa rantai tulang dengan bentuk dilebur; daun tipis dengan bahan dua sisi (mat dua_sisi=True) atau elips pipih yang dilebur; buah/bunga dilebur atau dicat. Samakan bentuk, ukuran dan warna dengan model lama. Semua klip lama dengan nama yang sama."
+    }
+   ]
+  },
+  {
+   "batch": 14,
+   "status": "menunggu",
+   "model": [
+    {
+     "id": "mobil",
+     "nama": "Mobil",
+     "kategori": "benda",
+     "file": "models/benda/mobil.glb",
+     "versi_lama": "1.0",
+     "klip_wajib": [
+      "Diam",
+      "Jalan",
+      "Belok_Kiri",
+      "Belok_Kanan",
+      "Buka_Pintu"
+     ],
+     "tulang_lama": [
+      "akar",
+      "badan",
+      "pintu_kanan",
+      "pintu_kiri",
+      "kemudi_depan_kanan",
+      "roda_depan_kanan",
+      "roda_belakang_kanan",
+      "kemudi_depan_kiri",
+      "roda_depan_kiri",
+      "roda_belakang_kiri"
+     ],
+     "cara": "Badan utama dengan m.tambah (sudut membulat, kerucut_elips/kotak rad besar), bagian bergerak (roda, pintu, setang, kayuh, baling-baling, tempat duduk) sebagai Bagian di tulangnya dengan poros/engsel terlihat. Contoh: jam_dinding.py. Samakan bentuk, ukuran, warna dan tulang dengan model lama. Semua klip lama dengan nama yang sama."
+    },
+    {
+     "id": "motor",
+     "nama": "Motor",
+     "kategori": "benda",
+     "file": "models/benda/motor.glb",
+     "versi_lama": "1.0",
+     "klip_wajib": [
+      "Diam",
+      "Jalan",
+      "Belok_Kiri",
+      "Belok_Kanan",
+      "Parkir"
+     ],
+     "tulang_lama": [
+      "akar",
+      "rangka",
+      "stang",
+      "roda_depan",
+      "roda_belakang",
+      "standar"
+     ],
+     "cara": "Badan utama dengan m.tambah (sudut membulat, kerucut_elips/kotak rad besar), bagian bergerak (roda, pintu, setang, kayuh, baling-baling, tempat duduk) sebagai Bagian di tulangnya dengan poros/engsel terlihat. Contoh: jam_dinding.py. Samakan bentuk, ukuran, warna dan tulang dengan model lama. Semua klip lama dengan nama yang sama."
+    },
+    {
+     "id": "sepeda",
+     "nama": "Sepeda",
+     "kategori": "benda",
+     "file": "models/benda/sepeda.glb",
+     "versi_lama": "1.0",
+     "klip_wajib": [
+      "Diam",
+      "Jalan",
+      "Belok_Kiri",
+      "Belok_Kanan",
+      "Parkir"
+     ],
+     "tulang_lama": [
+      "akar",
+      "rangka",
+      "stang",
+      "roda_depan",
+      "roda_belakang",
+      "engkol",
+      "pedal_kanan",
+      "pedal_kiri",
+      "standar"
+     ],
+     "cara": "Badan utama dengan m.tambah (sudut membulat, kerucut_elips/kotak rad besar), bagian bergerak (roda, pintu, setang, kayuh, baling-baling, tempat duduk) sebagai Bagian di tulangnya dengan poros/engsel terlihat. Contoh: jam_dinding.py. Samakan bentuk, ukuran, warna dan tulang dengan model lama. Semua klip lama dengan nama yang sama."
+    }
+   ]
+  },
+  {
+   "batch": 15,
+   "status": "menunggu",
+   "model": [
+    {
+     "id": "kipas_angin",
+     "nama": "Kipas angin",
+     "kategori": "benda",
+     "file": "models/benda/kipas_angin.gltf",
+     "versi_lama": "1.3.4",
+     "klip_wajib": [
+      "Diam",
+      "Berputar",
+      "Menoleh"
+     ],
+     "tulang_lama": [
+      "akar",
+      "tiang",
+      "kepala",
+      "baling"
+     ],
+     "cara": "Badan utama dengan m.tambah (sudut membulat, kerucut_elips/kotak rad besar), bagian bergerak (roda, pintu, setang, kayuh, baling-baling, tempat duduk) sebagai Bagian di tulangnya dengan poros/engsel terlihat. Contoh: jam_dinding.py. Samakan bentuk, ukuran, warna dan tulang dengan model lama. Semua klip lama dengan nama yang sama.",
+     "format": "Alamat file .gltf: tulis GLB lalu ubah dengan halus.glb_ke_gltf(glb, alamat_gltf) supaya alamatnya tetap; hapus file .bin lama hanya bila tidak dipakai lagi oleh file .gltf baru."
+    },
+    {
+     "id": "ayunan",
+     "nama": "Ayunan",
+     "kategori": "benda",
+     "file": "models/benda/ayunan.glb",
+     "versi_lama": "1.5.1",
+     "klip_wajib": [
+      "Diam",
+      "Berayun"
+     ],
+     "tulang_lama": [
+      "akar",
+      "ayunan"
+     ],
+     "cara": "Badan utama dengan m.tambah (sudut membulat, kerucut_elips/kotak rad besar), bagian bergerak (roda, pintu, setang, kayuh, baling-baling, tempat duduk) sebagai Bagian di tulangnya dengan poros/engsel terlihat. Contoh: jam_dinding.py. Samakan bentuk, ukuran, warna dan tulang dengan model lama. Semua klip lama dengan nama yang sama."
+    },
+    {
+     "id": "kincir_angin",
+     "nama": "Kincir angin",
+     "kategori": "benda",
+     "file": "models/benda/kincir_angin.glb",
+     "versi_lama": "1.7.0",
+     "klip_wajib": [
+      "Diam",
+      "Berputar",
+      "Buka"
+     ],
+     "tulang_lama": [
+      "akar",
+      "menara",
+      "pintu",
+      "atap",
+      "baling"
+     ],
+     "cara": "Badan utama dengan m.tambah (sudut membulat, kerucut_elips/kotak rad besar), bagian bergerak (roda, pintu, setang, kayuh, baling-baling, tempat duduk) sebagai Bagian di tulangnya dengan poros/engsel terlihat. Contoh: jam_dinding.py. Samakan bentuk, ukuran, warna dan tulang dengan model lama. Semua klip lama dengan nama yang sama."
+    }
+   ]
+  },
+  {
+   "batch": 16,
+   "status": "menunggu",
+   "model": [
+    {
+     "id": "riakara",
+     "nama": "Riakara",
+     "kategori": "karakter",
+     "file": "models/karakter/riakara.glb",
+     "versi_lama": "1.5.1",
+     "klip_wajib": [
+      "Diam",
+      "Jalan",
+      "Lambai",
+      "Sihir"
+     ],
+     "tulang_lama": [
+      "akar",
+      "pinggul",
+      "badan",
+      "kepala",
+      "paha_kanan",
+      "betis_kanan",
+      "kaki_kanan",
+      "lengan_atas_kanan",
+      "lengan_bawah_kanan",
+      "tangan_kanan",
+      "paha_kiri",
+      "betis_kiri",
+      "kaki_kiri",
+      "lengan_atas_kiri",
+      "lengan_bawah_kiri",
+      "tangan_kiri",
+      "tongkat"
+     ],
+     "cara": "Karakter asli milik pengguna dipakai di game Defense Earth: WAJIB pertahankan semua nama tulang dan semua klip lama (nama sama, gerakan setara). Robot/zirah boleh tetap berupa potongan kaku per tulang, tetapi setiap potongan dibuat ulang dengan bentuk SDF halus (Bagian, sudut membulat, normal mulus) plus penutup sendi/poros supaya tidak bercelah atau tampak patah. Cari kode lama di artifact Koleksi Model 3D (slug 8ccc1032-1ec2-4b1b-aad5-0298c5f24fa8, list_files lalu read_file folder kode/) untuk mengikuti pose dan logika transformasi; kalau tidak ada, tiru dari render model lama."
+    },
+    {
+     "id": "botika",
+     "nama": "Botika",
+     "kategori": "karakter",
+     "file": "models/karakter/botika.gltf",
+     "versi_lama": "1.3.6",
+     "klip_wajib": [
+      "Diam",
+      "Jalan",
+      "Lambai",
+      "Lompat"
+     ],
+     "tulang_lama": [
+      "akar",
+      "pinggul",
+      "badan",
+      "kepala",
+      "antena",
+      "lengan_atas_kanan",
+      "lengan_bawah_kanan",
+      "tangan_kanan",
+      "lengan_atas_kiri",
+      "lengan_bawah_kiri",
+      "tangan_kiri",
+      "paha_kanan",
+      "betis_kanan",
+      "kaki_kanan",
+      "paha_kiri",
+      "betis_kiri",
+      "kaki_kiri"
+     ],
+     "cara": "Karakter asli milik pengguna dipakai di game Defense Earth: WAJIB pertahankan semua nama tulang dan semua klip lama (nama sama, gerakan setara). Robot/zirah boleh tetap berupa potongan kaku per tulang, tetapi setiap potongan dibuat ulang dengan bentuk SDF halus (Bagian, sudut membulat, normal mulus) plus penutup sendi/poros supaya tidak bercelah atau tampak patah. Cari kode lama di artifact Koleksi Model 3D (slug 8ccc1032-1ec2-4b1b-aad5-0298c5f24fa8, list_files lalu read_file folder kode/) untuk mengikuti pose dan logika transformasi; kalau tidak ada, tiru dari render model lama.",
+     "format": "Alamat file .gltf: tulis GLB lalu ubah dengan halus.glb_ke_gltf(glb, alamat_gltf) supaya alamatnya tetap; hapus file .bin lama hanya bila tidak dipakai lagi oleh file .gltf baru."
+    }
+   ]
+  },
+  {
+   "batch": 17,
+   "status": "menunggu",
+   "model": [
+    {
+     "id": "prahara",
+     "nama": "Prahara",
+     "kategori": "karakter",
+     "file": "models/karakter/prahara.glb",
+     "versi_lama": "1.0",
+     "klip_wajib": [
+      "Diam",
+      "Jalan",
+      "Pukul",
+      "Tembak"
+     ],
+     "tulang_lama": [
+      "akar",
+      "pinggul",
+      "paha_kanan",
+      "betis_kanan",
+      "kaki_kanan",
+      "paha_kiri",
+      "betis_kiri",
+      "kaki_kiri",
+      "badan",
+      "kepala",
+      "bahu_kanan",
+      "lengan_atas_kanan",
+      "lengan_bawah_kanan",
+      "tangan_kanan",
+      "bahu_kiri",
+      "lengan_atas_kiri",
+      "lengan_bawah_kiri",
+      "tangan_kiri"
+     ],
+     "cara": "Karakter asli milik pengguna dipakai di game Defense Earth: WAJIB pertahankan semua nama tulang dan semua klip lama (nama sama, gerakan setara). Robot/zirah boleh tetap berupa potongan kaku per tulang, tetapi setiap potongan dibuat ulang dengan bentuk SDF halus (Bagian, sudut membulat, normal mulus) plus penutup sendi/poros supaya tidak bercelah atau tampak patah. Cari kode lama di artifact Koleksi Model 3D (slug 8ccc1032-1ec2-4b1b-aad5-0298c5f24fa8, list_files lalu read_file folder kode/) untuk mengikuti pose dan logika transformasi; kalau tidak ada, tiru dari render model lama."
+    }
+   ]
+  },
+  {
+   "batch": 18,
+   "status": "menunggu",
+   "model": [
+    {
+     "id": "rexantara",
+     "nama": "Rexantara",
+     "kategori": "karakter",
+     "file": "models/karakter/rexantara.glb",
+     "versi_lama": "1.0",
+     "klip_wajib": [
+      "Transformasi",
+      "Kembali_TRex",
+      "TRex_Diam",
+      "TRex_Jalan",
+      "TRex_Gigit",
+      "Robot_Diam",
+      "Robot_Jalan",
+      "Robot_Tebas"
+     ],
+     "tulang_lama": [
+      "akar",
+      "pinggul",
+      "paha_kanan",
+      "betis_kanan",
+      "kaki_kanan",
+      "paha_kiri",
+      "betis_kiri",
+      "kaki_kiri",
+      "ekor_1",
+      "ekor_2",
+      "badan",
+      "kepala_robot",
+      "kepala_trex",
+      "rahang_trex",
+      "bahu_kanan",
+      "lengan_atas_kanan",
+      "lengan_bawah_kanan",
+      "tangan_kanan",
+      "cakar_kanan",
+      "bahu_kiri",
+      "lengan_atas_kiri",
+      "lengan_bawah_kiri",
+      "tangan_kiri",
+      "cakar_kiri",
+      "ekor_pedang"
+     ],
+     "cara": "Karakter asli milik pengguna dipakai di game Defense Earth: WAJIB pertahankan semua nama tulang dan semua klip lama (nama sama, gerakan setara). Robot/zirah boleh tetap berupa potongan kaku per tulang, tetapi setiap potongan dibuat ulang dengan bentuk SDF halus (Bagian, sudut membulat, normal mulus) plus penutup sendi/poros supaya tidak bercelah atau tampak patah. Cari kode lama di artifact Koleksi Model 3D (slug 8ccc1032-1ec2-4b1b-aad5-0298c5f24fa8, list_files lalu read_file folder kode/) untuk mengikuti pose dan logika transformasi; kalau tidak ada, tiru dari render model lama."
+    }
+   ]
+  },
+  {
+   "batch": 19,
+   "status": "menunggu",
+   "model": [
+    {
+     "id": "rangka_manusia",
+     "nama": "Rangka manusia",
+     "kategori": "pelajaran",
+     "file": "models/pelajaran/rangka_manusia.glb",
+     "versi_lama": "1.4.0",
+     "klip_wajib": [
+      "Diam",
+      "Jalan",
+      "Lambai",
+      "Bicara",
+      "Urai",
+      "Satukan"
+     ],
+     "tulang_lama": [
+      "akar",
+      "pinggul",
+      "paha_kanan",
+      "betis_kanan",
+      "kaki_kanan",
+      "paha_kiri",
+      "betis_kiri",
+      "kaki_kiri",
+      "badan",
+      "kepala",
+      "rahang",
+      "bahu_kanan",
+      "lengan_atas_kanan",
+      "lengan_bawah_kanan",
+      "tangan_kanan",
+      "bahu_kiri",
+      "lengan_atas_kiri",
+      "lengan_bawah_kiri",
+      "tangan_kiri"
+     ],
+     "cara": "Media belajar: WAJIB pertahankan nama tulang dan semua klip (Urai, Satukan, Aliran_Udara, dll.) dan susunan bagian, karena gerakannya bergantung pada itu. Buat setiap organ/tulang dengan bentuk SDF halus (Bagian per tulang bila perlu terurai), warna dan label sama."
+    }
+   ]
+  },
+  {
+   "batch": 20,
+   "status": "menunggu",
+   "model": [
+    {
+     "id": "sistem_pernapasan",
+     "nama": "Sistem pernapasan",
+     "kategori": "pelajaran",
+     "file": "models/pelajaran/sistem_pernapasan.glb",
+     "versi_lama": "1.4.0",
+     "klip_wajib": [
+      "Bernapas",
+      "Aliran_Udara",
+      "Buka",
+      "Tutup"
+     ],
+     "tulang_lama": [
+      "akar",
+      "dada",
+      "saluran",
+      "diafragma",
+      "paru_kanan",
+      "paru_kiri",
+      "paru_kanan_atas",
+      "paru_kanan_tengah",
+      "paru_kanan_bawah",
+      "paru_kiri_atas",
+      "paru_kiri_bawah",
+      "oksigen_01",
+      "oksigen_02",
+      "oksigen_03",
+      "oksigen_04",
+      "oksigen_05",
+      "oksigen_06",
+      "oksigen_07",
+      "oksigen_08",
+      "oksigen_09",
+      "oksigen_10",
+      "karbon_dioksida_01",
+      "karbon_dioksida_02",
+      "karbon_dioksida_03",
+      "karbon_dioksida_04",
+      "karbon_dioksida_05",
+      "karbon_dioksida_06",
+      "karbon_dioksida_07",
+      "karbon_dioksida_08",
+      "karbon_dioksida_09",
+      "karbon_dioksida_10"
+     ],
+     "cara": "Media belajar: WAJIB pertahankan nama tulang dan semua klip (Urai, Satukan, Aliran_Udara, dll.) dan susunan bagian, karena gerakannya bergantung pada itu. Buat setiap organ/tulang dengan bentuk SDF halus (Bagian per tulang bila perlu terurai), warna dan label sama."
+    },
+    {
+     "id": "sistem_pencernaan",
+     "nama": "Sistem pencernaan",
+     "kategori": "pelajaran",
+     "file": "models/pelajaran/sistem_pencernaan.glb",
+     "versi_lama": "1.4.0",
+     "klip_wajib": [
+      "Aliran_Makanan",
+      "Gerak_Lambung",
+      "Buka",
+      "Tutup"
+     ],
+     "tulang_lama": [
+      "akar",
+      "tubuh",
+      "mulut",
+      "rahang",
+      "kerongkongan_01",
+      "kerongkongan_02",
+      "kerongkongan_03",
+      "kerongkongan_04",
+      "kerongkongan_05",
+      "kerongkongan_06",
+      "kerongkongan_07",
+      "kerongkongan_08",
+      "kerongkongan_09",
+      "kerongkongan_10",
+      "lambung",
+      "hati",
+      "pankreas",
+      "usus_halus",
+      "usus_besar",
+      "makanan"
+     ],
+     "cara": "Media belajar: WAJIB pertahankan nama tulang dan semua klip (Urai, Satukan, Aliran_Udara, dll.) dan susunan bagian, karena gerakannya bergantung pada itu. Buat setiap organ/tulang dengan bentuk SDF halus (Bagian per tulang bila perlu terurai), warna dan label sama."
+    }
+   ]
+  }
+ ]
+}
