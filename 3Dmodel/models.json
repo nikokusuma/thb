@@ -1,5 +1,5 @@
 {
- "versi": "1.8.15",
+ "versi": "1.8.16",
  "model": [
   {
    "id": "prahara",
@@ -485,7 +485,9 @@
    "kategori": "hewan",
    "grup": "Rantai makanan",
    "glb": "models/hewan/penyu.glb",
-   "versi": "1.6.0"
+   "versi": "2.0",
+   "pratinjau": "models/hewan/penyu.jpg",
+   "catatan": "v2.0 halus (perbaikan 2026-12-05)"
   },
   {
    "id": "zebra",
