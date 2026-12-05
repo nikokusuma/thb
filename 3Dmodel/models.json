@@ -1,5 +1,5 @@
 {
- "versi": "1.8.13",
+ "versi": "1.8.14",
  "model": [
   {
    "id": "prahara",
@@ -465,7 +465,9 @@
    "kategori": "hewan",
    "grup": "Rantai makanan",
    "glb": "models/hewan/udang.glb",
-   "versi": "1.6.0"
+   "versi": "2.0",
+   "pratinjau": "models/hewan/udang.jpg",
+   "catatan": "v2.0 halus (perbaikan 2026-12-05)"
   },
   {
    "id": "bangau",
