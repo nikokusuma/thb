@@ -356,7 +356,8 @@
       "betis_kiri",
       "kaki_kiri"
      ],
-     "cara": "Pakai manusia_halus.tubuh() + alat kerja sebagai Bagian di tangan, seperti dokter.py. Samakan seragam, warna dan alat dengan model lama. Semua klip lama dengan nama yang sama."
+     "cara": "Pakai manusia_halus.tubuh() + alat kerja sebagai Bagian di tangan, seperti dokter.py. Samakan seragam, warna dan alat dengan model lama. Semua klip lama dengan nama yang sama.",
+     "selesai": "2026-12-05"
     },
     {
      "id": "petani",

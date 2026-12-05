@@ -1,5 +1,5 @@
 {
- "versi": "1.8.6",
+ "versi": "1.8.7",
  "model": [
   {
    "id": "prahara",
@@ -526,8 +526,10 @@
    "kategori": "profesi",
    "grup": "Model harian",
    "glb": "models/profesi/pemadam_kebakaran.glb",
-   "versi": "1.7.0",
-   "tanggal": "2026-12-05"
+   "versi": "2.0",
+   "tanggal": "2026-12-05",
+   "pratinjau": "models/profesi/pemadam_kebakaran.jpg",
+   "catatan": "v2.0 halus (perbaikan 2026-12-05)"
   },
   {
    "id": "dokter",
