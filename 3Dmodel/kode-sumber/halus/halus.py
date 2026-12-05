@@ -539,3 +539,16 @@ class Bagian(Model):
         super().__init__('bagian', mats_model)
         s._res, s._segitiga = res, segitiga
         s._bahan_nama = {i: k for k, i in s.matidx.items()}
+
+def glb_ke_gltf(glb_path, gltf_path):
+    """Ubah GLB menjadi .gltf (JSON dengan buffer base64 tertanam) - untuk model yang alamatnya .gltf
+    (mis. kaktus.gltf, gajah.gltf) supaya aplikasi yang memakai alamat lama tetap jalan."""
+    import base64
+    b = open(glb_path, 'rb').read()
+    L = struct.unpack('<I', b[12:16])[0]
+    j = json.loads(b[20:20 + L].decode())
+    off = 20 + L; bl = struct.unpack('<I', b[off:off + 4])[0]
+    binb = b[off + 8: off + 8 + bl]
+    j['buffers'] = [{'byteLength': j['buffers'][0]['byteLength'],
+                     'uri': 'data:application/octet-stream;base64,' + base64.b64encode(binb[:j['buffers'][0]['byteLength']]).decode()}]
+    open(gltf_path, 'w').write(json.dumps(j, separators=(',', ':'), ensure_ascii=False))
