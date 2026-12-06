@@ -1,5 +1,5 @@
 {
- "versi": "1.8.36",
+ "versi": "1.8.37",
  "model": [
   {
    "id": "prahara",
@@ -539,7 +539,9 @@
    "kategori": "tanaman",
    "grup": "Rantai makanan",
    "glb": "models/tanaman/padi.glb",
-   "versi": "1.6.0"
+   "versi": "2.0",
+   "pratinjau": "models/tanaman/padi.jpg",
+   "catatan": "v2.0 halus (perbaikan 2026-12-06)"
   },
   {
    "id": "ganggang",
