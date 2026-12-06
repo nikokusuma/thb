@@ -1067,7 +1067,7 @@
   },
   {
    "batch": 10,
-   "status": "menunggu",
+   "status": "selesai",
    "model": [
     {
      "id": "kupu_kupu",
@@ -1108,7 +1108,8 @@
       "sayap_kanan",
       "sayap_kiri"
      ],
-     "cara": "Pakai halus.py + hewan_halus.py (badan dari elips yang dilebur, leher/ekor berantai, kaki_hewan, pola dicat). Burung: sayap dari elips pipih yang dilebur ke badan dengan tulang sayap berantai; ikan: badan berantai untuk liukan; serangga: badan dilebur, sayap Bagian tipis. Samakan bentuk, ukuran, warna dan arah hadap dengan model lama. Semua klip lama dengan nama yang sama."
+     "cara": "Pakai halus.py + hewan_halus.py (badan dari elips yang dilebur, leher/ekor berantai, kaki_hewan, pola dicat). Burung: sayap dari elips pipih yang dilebur ke badan dengan tulang sayap berantai; ikan: badan berantai untuk liukan; serangga: badan dilebur, sayap Bagian tipis. Samakan bentuk, ukuran, warna dan arah hadap dengan model lama. Semua klip lama dengan nama yang sama.",
+     "selesai": "2026-12-06"
     }
    ]
   },

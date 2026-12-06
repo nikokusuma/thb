@@ -1,5 +1,5 @@
 {
- "versi": "1.8.35",
+ "versi": "1.8.36",
  "model": [
   {
    "id": "prahara",
@@ -159,7 +159,9 @@
    "kategori": "hewan",
    "grup": "Hewan",
    "glb": "models/hewan/lebah.glb",
-   "versi": ""
+   "versi": "2.0",
+   "pratinjau": "models/hewan/lebah.jpg",
+   "catatan": "v2.0 halus (perbaikan 2026-12-06)"
   },
   {
    "id": "burung_merpati",
