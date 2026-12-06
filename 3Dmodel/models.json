@@ -1,5 +1,5 @@
 {
- "versi": "1.8.40",
+ "versi": "1.8.41",
  "model": [
   {
    "id": "prahara",
@@ -563,7 +563,9 @@
    "kategori": "tanaman",
    "grup": "Rantai makanan",
    "glb": "models/tanaman/rumput_laut.glb",
-   "versi": "1.6.0"
+   "versi": "2.0",
+   "pratinjau": "models/tanaman/rumput_laut.jpg",
+   "catatan": "v2.0 halus (perbaikan 2026-12-06)"
   },
   {
    "id": "fitoplankton",
