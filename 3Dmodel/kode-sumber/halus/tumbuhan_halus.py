@@ -131,10 +131,40 @@ class ModelTumbuhan(Model):
         N = s.normal(V)
         fn = np.cross(V[F[:, 1]] - V[F[:, 0]], V[F[:, 2]] - V[F[:, 0]])
         if ((fn * N[F[:, 0]]).sum(1) > 0).mean() < .5: F = F[:, ::-1].copy()
+        smaks = getattr(s, 'sisi_maks', None)    # bagi sisi yang panjang (segitiga jadi seragam)
+        for _ in range(12 if smaks else 0):
+            E = np.sort(np.vstack([F[:, [0, 1]], F[:, [1, 2]], F[:, [2, 0]]]), 1)
+            E = np.unique(E, axis=0)
+            E = E[np.linalg.norm(V[E[:, 0]] - V[E[:, 1]], axis=1) > smaks]
+            if not len(E): break
+            V, F, N = s._bagi_sisi(V, F, N, E)
         for _ in range(getattr(s, 'perhalus', 2)): V, F, N = s._perhalus_batas(V, F, N, res)
         V, F, N = s._potong_warna(V, F, N)
         lab = s.label(V[F].mean(1))
         return V, F, N, lab
+
+    def _bagi_sisi(s, V, F, N, E):
+        """Bagi dua sisi-sisi E (tanpa celah); titik baru ditempel ke permukaan halus."""
+        M = (V[E[:, 0]] + V[E[:, 1]]) / 2
+        for _ in range(3): M = M - s.normal(M) * s.sdf(M)[:, None]
+        base = len(V); V = np.vstack([V, M]); N = np.vstack([N, s.normal(M)])
+        key = {(int(a), int(b)): base + i for i, (a, b) in enumerate(E)}
+        def mid(a, b): return key.get((a, b) if a < b else (b, a), -1)
+        out = []
+        for a, b, c_ in F.tolist():
+            m_ = [mid(a, b), mid(b, c_), mid(c_, a)]; n_ = sum(x >= 0 for x in m_)
+            if n_ == 0: out.append((a, b, c_)); continue
+            if n_ == 3:
+                ab, bc, ca = m_; out += [(a, ab, ca), (ab, b, bc), (ca, bc, c_), (ab, bc, ca)]; continue
+            vs = [a, b, c_]; ms = m_
+            for r in range(3):
+                if n_ == 1 and ms[0] >= 0: break
+                if n_ == 2 and ms[2] < 0: break
+                vs = vs[1:] + vs[:1]; ms = ms[1:] + ms[:1]
+            a, b, c_ = vs; ab, bc, ca = ms
+            if n_ == 1: out += [(a, ab, c_), (ab, b, c_)]
+            else: out += [(ab, b, bc), (a, ab, bc), (a, bc, c_)]
+        return V, np.array(out, np.int64), N
 
     # ------------------------------------------------------------ jaring analitik (daun tipis, bulir)
     def tambah_mesh(s, V, F, N, bahan, tulang, bobot=None):
@@ -252,7 +282,7 @@ def tabung_mesh(C, r, na=10, tutup=(True, True)):
     if tutup[1]:
         V.append(C[-1] + tg[-1] * r[-1]); N.append(tg[-1]); U.append(1.0); p = len(V) - 1; b = (nr - 1) * na
         F += [(p, b + (j + 1) % na, b + j) for j in range(na)]
-    V = np.array(V); F = np.array(F, np.int64); N = np.array(N)
+    V = np.array(V); F = np.array(F, np.int64); N = np.array(N); N /= np.linalg.norm(N, axis=1, keepdims=True)
     F = _arahkan(V, F, N)
     return V, F, N, np.array(U)
 
@@ -272,6 +302,6 @@ def elips_mesh(c, r, R=None, nu=8, nv=7):
     F += [(p, (j + 1) % nu, j) for j in range(nu)]
     V.append(c + R @ (np.array([0, 0, -1.0]) * r)); N.append(R @ np.array([0, 0, -1.0])); q_ = len(V) - 1; b = (nv - 2) * nu
     F += [(q_, b + j, b + (j + 1) % nu) for j in range(nu)]
-    V = np.array(V); F = np.array(F, np.int64); N = np.array(N)
+    V = np.array(V); F = np.array(F, np.int64); N = np.array(N); N /= np.linalg.norm(N, axis=1, keepdims=True)
     F = _arahkan(V, F, N)
     return V, F, N

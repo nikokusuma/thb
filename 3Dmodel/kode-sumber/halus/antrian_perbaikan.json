@@ -1115,7 +1115,7 @@
   },
   {
    "batch": 11,
-   "status": "menunggu",
+   "status": "selesai",
    "model": [
     {
      "id": "padi",
@@ -1257,7 +1257,8 @@
       "helai9_ujung"
      ],
      "cara": "Batang/tangkai berupa rantai tulang dengan bentuk dilebur; daun tipis dengan bahan dua sisi (mat dua_sisi=True) atau elips pipih yang dilebur; buah/bunga dilebur atau dicat. Samakan bentuk, ukuran dan warna dengan model lama. Semua klip lama dengan nama yang sama.",
-     "dipakai": "Aplikasi Rantai Makanan (rantai-makanan/index.html) memakai alamat file dan nama klip ini; arah hadap +Z, berdiri di y=0, ukuran sebanding dengan model lama."
+     "dipakai": "Aplikasi Rantai Makanan (rantai-makanan/index.html) memakai alamat file dan nama klip ini; arah hadap +Z, berdiri di y=0, ukuran sebanding dengan model lama.",
+     "selesai": "2026-12-06"
     }
    ]
   },
