@@ -1,5 +1,5 @@
 {
- "versi": "1.8.43",
+ "versi": "1.8.44",
  "model": [
   {
    "id": "prahara",
@@ -117,7 +117,9 @@
    "kategori": "tanaman",
    "grup": "Tumbuhan",
    "glb": "models/tanaman/pohon.glb",
-   "versi": ""
+   "versi": "2.0",
+   "pratinjau": "models/tanaman/pohon.jpg",
+   "catatan": "v2.0 halus (perbaikan 2026-12-06)"
   },
   {
    "id": "pohon_kelapa",
