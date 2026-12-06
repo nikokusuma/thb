@@ -1,5 +1,5 @@
 {
- "versi": "1.8.34",
+ "versi": "1.8.35",
  "model": [
   {
    "id": "prahara",
@@ -149,7 +149,9 @@
    "kategori": "hewan",
    "grup": "Hewan",
    "glb": "models/hewan/kupu_kupu.glb",
-   "versi": ""
+   "versi": "2.0",
+   "pratinjau": "models/hewan/kupu_kupu.jpg",
+   "catatan": "v2.0 halus (perbaikan 2026-12-06)"
   },
   {
    "id": "lebah",
