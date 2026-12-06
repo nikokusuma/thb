@@ -1264,7 +1264,7 @@
   },
   {
    "batch": 12,
-   "status": "menunggu",
+   "status": "selesai",
    "model": [
     {
      "id": "rumput_laut",
@@ -1354,7 +1354,8 @@
       "daun_kanan",
       "daun_kiri"
      ],
-     "cara": "Batang/tangkai berupa rantai tulang dengan bentuk dilebur; daun tipis dengan bahan dua sisi (mat dua_sisi=True) atau elips pipih yang dilebur; buah/bunga dilebur atau dicat. Samakan bentuk, ukuran dan warna dengan model lama. Semua klip lama dengan nama yang sama."
+     "cara": "Batang/tangkai berupa rantai tulang dengan bentuk dilebur; daun tipis dengan bahan dua sisi (mat dua_sisi=True) atau elips pipih yang dilebur; buah/bunga dilebur atau dicat. Samakan bentuk, ukuran dan warna dengan model lama. Semua klip lama dengan nama yang sama.",
+     "selesai": "2026-12-06"
     }
    ]
   },
