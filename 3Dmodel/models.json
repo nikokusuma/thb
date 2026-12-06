@@ -1,5 +1,5 @@
 {
- "versi": "1.8.47",
+ "versi": "1.8.48",
  "model": [
   {
    "id": "prahara",
@@ -103,7 +103,9 @@
    "kategori": "benda",
    "grup": "Kendaraan",
    "glb": "models/benda/motor.glb",
-   "versi": ""
+   "versi": "2.0",
+   "pratinjau": "models/benda/motor.jpg",
+   "catatan": "v2.0 halus (perbaikan 2026-12-06)"
   },
   {
    "id": "sepeda",
