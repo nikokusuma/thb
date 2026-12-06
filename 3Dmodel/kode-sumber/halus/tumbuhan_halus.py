@@ -141,7 +141,32 @@ class ModelTumbuhan(Model):
         for _ in range(getattr(s, 'perhalus', 2)): V, F, N = s._perhalus_batas(V, F, N, res)
         V, F, N = s._potong_warna(V, F, N)
         lab = s.label(V[F].mean(1))
+        if getattr(s, 'rapikan', 0): V, N = s._rapikan_lipatan(V, F, N, s.rapikan)
         return V, F, N, lab
+
+    def _rapikan_lipatan(s, V, F, N, putaran=8):
+        """Opsional (s.rapikan = jumlah putaran): segitiga terlipat di lekukan sempit (mis. pangkal
+        akar, pertemuan batang dan tajuk) dirapikan: titik-titiknya beserta tetangga diratakan
+        (Laplacian) lalu ditempel lagi ke permukaan halus, sampai tidak ada yang terbalik."""
+        from scipy import sparse
+        e = np.vstack([F[:, [0, 1]], F[:, [1, 2]], F[:, [2, 0]]])
+        A = sparse.coo_matrix((np.ones(len(e)), (e[:, 0], e[:, 1])), shape=(len(V), len(V)))
+        A = ((A + A.T) > 0).astype(float).tocsr()
+        deg = np.asarray(A.sum(1)).ravel(); deg[deg == 0] = 1
+        for _ in range(putaran):
+            fn = np.cross(V[F[:, 1]] - V[F[:, 0]], V[F[:, 2]] - V[F[:, 0]])
+            fa = np.linalg.norm(fn, axis=1); fu = fn / np.maximum(fa, 1e-12)[:, None]
+            cmin = np.min([(fu * N[F[:, i]]).sum(1) for i in range(3)], 0)
+            bad = ((fn * N[F].sum(1)).sum(1) <= 0) | (fa < 1e-12) | (cmin < getattr(s, 'rapikan_cos', -2))
+            if not bad.any(): break
+            sel = np.zeros(len(V), bool); sel[F[bad].ravel()] = True
+            for _ in range(2): sel = sel | (A @ sel.astype(float) > 0)
+            idx = np.where(sel)[0]
+            M = (A[idx] @ V) / deg[idx, None]
+            P = V[idx] * .3 + M * .7
+            for _ in range(3): P = P - s.normal(P) * s.sdf(P)[:, None]
+            V = V.copy(); V[idx] = P; N = N.copy(); N[idx] = s.normal(P)
+        return V, N
 
     def _bagi_sisi(s, V, F, N, E):
         """Bagi dua sisi-sisi E (tanpa celah); titik baru ditempel ke permukaan halus."""
