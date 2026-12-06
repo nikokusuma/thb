@@ -1461,7 +1461,7 @@
   },
   {
    "batch": 14,
-   "status": "menunggu",
+   "status": "selesai",
    "model": [
     {
      "id": "mobil",
@@ -1539,7 +1539,8 @@
       "pedal_kiri",
       "standar"
      ],
-     "cara": "Badan utama dengan m.tambah (sudut membulat, kerucut_elips/kotak rad besar), bagian bergerak (roda, pintu, setang, kayuh, baling-baling, tempat duduk) sebagai Bagian di tulangnya dengan poros/engsel terlihat. Contoh: jam_dinding.py. Samakan bentuk, ukuran, warna dan tulang dengan model lama. Semua klip lama dengan nama yang sama."
+     "cara": "Badan utama dengan m.tambah (sudut membulat, kerucut_elips/kotak rad besar), bagian bergerak (roda, pintu, setang, kayuh, baling-baling, tempat duduk) sebagai Bagian di tulangnya dengan poros/engsel terlihat. Contoh: jam_dinding.py. Samakan bentuk, ukuran, warna dan tulang dengan model lama. Semua klip lama dengan nama yang sama.",
+     "selesai": "2026-12-06"
     }
    ]
   },

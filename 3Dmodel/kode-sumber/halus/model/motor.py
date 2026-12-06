@@ -21,7 +21,7 @@ BAHAN = {'cat': mat('#d6332a', .38), 'jok': mat('#1d1c1e', .7), 'plastik': mat('
 # ---------------------------------------------------------------- kendaraan roda dua: geometri umum
 class RodaDua:
     """Sumbu kemudi miring (rake) melalui poros roda depan; standar samping di kiri (+X)."""
-    def __init__(s, roda_depan, roda_belakang, rake_deg, t_stang, pivot_standar, kaki_standar, miring_parkir_deg, belok_deg, miring_belok_deg):
+    def __init__(s, roda_depan, roda_belakang, rake_deg, t_stang, pivot_standar, kaki_standar, miring_parkir_deg, belok_deg, miring_belok_deg, lipat=(.04, .05, 1.0)):
         s.RD = np.array(roda_depan, float); s.RB = np.array(roda_belakang, float)
         r = np.radians(rake_deg); s.u = np.array([0, np.cos(r), -np.sin(r)])          # arah sumbu kemudi (ke atas)
         s.n = np.array([0, -np.sin(r), -np.cos(r)])                                        # tegak lurus sumbu, ke belakang
@@ -29,7 +29,7 @@ class RodaDua:
         s.Rk = np.stack([np.array([1., 0, 0]), s.u, np.cross([1., 0, 0], s.u)], 1)      # kerangka kemudi (y = sumbu)
         s.miring_parkir = np.radians(miring_parkir_deg); s.belok = np.radians(belok_deg); s.miring_belok = np.radians(miring_belok_deg)
         # standar: arah terlipat (ke depan, rapat di bawah dek) -> arah turun ke tanah saat motor miring
-        s.PIV = np.array(pivot_standar, float); s.f = np.array([.04, .05, 1.0]); s.f /= np.linalg.norm(s.f)
+        s.PIV = np.array(pivot_standar, float); s.f = np.array(lipat, float); s.f /= np.linalg.norm(s.f)
         th = -s.miring_parkir; c, sn = np.cos(th), np.sin(th)
         Rz = lambda a: np.array([[np.cos(a), -np.sin(a), 0], [np.sin(a), np.cos(a), 0], [0, 0, 1]])
         piv_dunia = Rz(th) @ s.PIV
@@ -55,22 +55,23 @@ class RodaDua:
         M['standar'] = AA(s.ax, standar * s.sudut_standar)
         return M
 
-    def klip(s, D_jalan, putaran, tambahan=None):
+    def klip(s, D_jalan, putaran, tambahan=None, putaran_parkir=1, kemudi_parkir=7, goyang=0, tambahan_parkir=None):
+        kp = np.radians(kemudi_parkir); tp = tambahan if tambahan_parkir is None else tambahan_parkir
         def diam(t, D=2.0):
-            return s.pose(t, D, 0, -s.miring_parkir, np.radians(7), 1.0, 0.0, tambahan=tambahan)
+            return s.pose(t, D, 0, -s.miring_parkir, kp + np.radians(goyang) * gel(t, D, 1), 1.0, 0.0, tambahan=tambahan)
         def jalan(t, D=D_jalan):
             return s.pose(t, D, putaran, 0, 0, 0, bob=.003 * gel(t, D, 2), tambahan=tambahan)
         def belok(arah):
             def f(t, D=D_jalan):
                 return s.pose(t, D, putaran, -arah * s.miring_belok + .004 * gel(t, D, 1), arah * s.belok, 0, bob=.002 * gel(t, D, 2), tambahan=tambahan)
             return f
-        # parkir: meluncur pelan sampai berhenti (roda tepat 1 putaran), standar turun, motor miring, setang dibelokkan
+        # parkir: meluncur pelan sampai berhenti (roda tepat putaran_parkir putaran), standar turun, motor miring, setang dibelokkan
         g = np.linspace(0, 2.0, 2001)
-        kec = 1 - ss(g / .9); kum = np.concatenate([[0], np.cumsum((kec[1:] + kec[:-1]) / 2 * np.diff(g))]); w = 2 * np.pi / kum[-1]
+        kec = 1 - ss(g / .9); kum = np.concatenate([[0], np.cumsum((kec[1:] + kec[:-1]) / 2 * np.diff(g))]); w = 2 * np.pi * putaran_parkir / kum[-1]
         def parkir(t, D=2.0):
             th = float(np.interp(t, g, kum)) * w
-            return s.pose(t, D, 0, -s.miring_parkir * ss((t - .95) / .65), np.radians(7) * ss((t - 1.3) / .6),
-                          ss((t - .45) / .55), sudut_roda=th, tambahan=tambahan)
+            return s.pose(t, D, 0, -s.miring_parkir * ss((t - .95) / .65), kp * ss((t - 1.3) / .6),
+                          ss((t - .45) / .55), sudut_roda=th, tambahan=tp)
         return [('Diam', 2.0, diam, True), ('Jalan', D_jalan, jalan, True), ('Belok_Kiri', D_jalan, belok(1), True),
                 ('Belok_Kanan', D_jalan, belok(-1), True), ('Parkir', 2.0, parkir, False)]
 
