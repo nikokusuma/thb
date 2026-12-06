@@ -136,6 +136,9 @@ class ModelTumbuhan(Model):
             E = np.sort(np.vstack([F[:, [0, 1]], F[:, [1, 2]], F[:, [2, 0]]]), 1)
             E = np.unique(E, axis=0)
             E = E[np.linalg.norm(V[E[:, 0]] - V[E[:, 1]], axis=1) > smaks]
+            if getattr(s, 'sisi_maks_cat', False) and len(E) and s.cat_list:   # hanya di dekat batas cat
+                Mp = (V[E[:, 0]] + V[E[:, 1]]) / 2; Lm = np.linalg.norm(V[E[:, 0]] - V[E[:, 1]], axis=1)
+                E = E[np.min([np.abs(c['b'].d(Mp)) for c in s.cat_list], 0) < Lm + smaks]
             if not len(E): break
             V, F, N = s._bagi_sisi(V, F, N, E)
         for _ in range(getattr(s, 'perhalus', 2)): V, F, N = s._perhalus_batas(V, F, N, res)
