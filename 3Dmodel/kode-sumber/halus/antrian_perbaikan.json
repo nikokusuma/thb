@@ -1566,7 +1566,8 @@
       "baling"
      ],
      "cara": "Badan utama dengan m.tambah (sudut membulat, kerucut_elips/kotak rad besar), bagian bergerak (roda, pintu, setang, kayuh, baling-baling, tempat duduk) sebagai Bagian di tulangnya dengan poros/engsel terlihat. Contoh: jam_dinding.py. Samakan bentuk, ukuran, warna dan tulang dengan model lama. Semua klip lama dengan nama yang sama.",
-     "format": "Alamat file .gltf: tulis GLB lalu ubah dengan halus.glb_ke_gltf(glb, alamat_gltf) supaya alamatnya tetap; hapus file .bin lama hanya bila tidak dipakai lagi oleh file .gltf baru."
+     "format": "Alamat file .gltf: tulis GLB lalu ubah dengan halus.glb_ke_gltf(glb, alamat_gltf) supaya alamatnya tetap; hapus file .bin lama hanya bila tidak dipakai lagi oleh file .gltf baru.",
+     "selesai": "2026-12-09"
     },
     {
      "id": "ayunan",
