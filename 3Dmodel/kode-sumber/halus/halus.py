@@ -209,6 +209,14 @@ def gabung(*offs, kerangka=None):
             Rf = np.eye(4); Rf[:3, :3] = kerangka[k]; M = Rf @ M @ Rf.T
         out[k] = M
     return out
+def skala_tulang(off, sk):
+    """Tambahkan skala ke offset hasil gabung(): sk = {tulang: s atau (sx, sy, sz)} (pada sumbu lokal tulang).
+    Dipakai untuk organ yang mengembang (paru-paru, lambung, kerongkongan) dan partikel yang muncul/hilang.
+    Skala diam (pose ikat) yang bukan 1 diatur dengan model.skala_awal = {tulang: s}."""
+    for k, s in sk.items():
+        s = (s, s, s) if np.ndim(s) == 0 else s
+        M = np.array(off.get(k, np.eye(4)), float); M[:3, :3] = M[:3, :3] @ np.diag(s); off[k] = M
+    return off
 def kerangka_anggota(arah, depan=(0, 0, 1)):
     """Kerangka anggota tubuh: y = berlawanan arah tulang (ke induk), z = depan, x = engsel."""
     y = -np.asarray(arah, float); y /= np.linalg.norm(y)
@@ -432,6 +440,7 @@ def tulis_glb(path, model, klip, res=0.008, segitiga=20000, fps=30, ground=None,
     ground = (daftar_tulang_kaki, tinggi) -> geser tubuh agar kaki terendah menapak (soft-min).
     Mengembalikan ringkasan dict."""
     names = model.names; idx = {n: i for i, n in enumerate(names)}
+    skala_awal = {k: (tuple(v) if np.ndim(v) else (v, v, v)) for k, v in getattr(model, 'skala_awal', {}).items()}
     V, F, N, lab = model.mesh(res, segitiga)
     J4, W4 = model.bobot(V, F)
     for kait in getattr(model, 'kait_bobot', []): J4, W4 = kait(model, V, J4, W4)
@@ -488,6 +497,7 @@ def tulis_glb(path, model, klip, res=0.008, segitiga=20000, fps=30, ground=None,
     for n in names:
         p = model.parent[n]; L = W0[n] if p is None else inv(W0[p]) @ W0[n]
         d = {'name': n, 'translation': [float(x) for x in L[:3, 3]]}
+        if n in skala_awal: d['scale'] = [float(x) for x in skala_awal[n]]
         if children[n]: d['children'] = children[n]
         nodes.append(d)
     mesh_node = len(nodes)
@@ -511,10 +521,11 @@ def tulis_glb(path, model, klip, res=0.008, segitiga=20000, fps=30, ground=None,
         t_acc = add_acc(times.tobytes(), 5126, 'SCALAR', Nf + 1, None, [0.0], [float(dur)])
         samplers, channels = [], []
         for n in names:
-            p = model.parent[n]; T = []; Q = []
+            p = model.parent[n]; T = []; Q = []; S = []
             for W in Ws:
                 L = W[n] if p is None else inv(W[p]) @ W[n]
-                T.append(L[:3, 3]); q = m2q(L[:3, :3]); Q.append([q[1], q[2], q[3], q[0]])
+                sk = np.linalg.norm(L[:3, :3], axis=0); S.append(sk)          # skala (lihat skala_tulang)
+                T.append(L[:3, 3]); q = m2q(L[:3, :3] / sk); Q.append([q[1], q[2], q[3], q[0]])
             Q = np.array(Q, np.float32)
             for k in range(1, len(Q)):
                 if np.dot(Q[k], Q[k - 1]) < 0: Q[k] = -Q[k]
@@ -525,6 +536,10 @@ def tulis_glb(path, model, klip, res=0.008, segitiga=20000, fps=30, ground=None,
                 channels.append({'sampler': len(samplers) - 1, 'target': {'node': idx[n], 'path': 'translation'}})
             samplers.append({'input': t_acc, 'output': add_acc(Q.tobytes(), 5126, 'VEC4', len(Q)), 'interpolation': 'LINEAR'})
             channels.append({'sampler': len(samplers) - 1, 'target': {'node': idx[n], 'path': 'rotation'}})
+            S = np.array(S, np.float32)
+            if np.abs(S - np.array(skala_awal.get(n, (1, 1, 1)), np.float32)).max() > 1e-5:
+                samplers.append({'input': t_acc, 'output': add_acc(S.tobytes(), 5126, 'VEC3', len(S)), 'interpolation': 'LINEAR'})
+                channels.append({'sampler': len(samplers) - 1, 'target': {'node': idx[n], 'path': 'scale'}})
         animations.append({'name': cname, 'samplers': samplers, 'channels': channels})
     gj = {'asset': {'version': '2.0', 'generator': 'halus.py v%s (Claude)' % VERSI, **({'extras': info} if info else {})},
           'scene': 0, 'scenes': [{'nodes': roots + [mesh_node]}], 'nodes': nodes,
