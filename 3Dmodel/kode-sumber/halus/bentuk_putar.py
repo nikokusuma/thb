@@ -124,3 +124,110 @@ class Superelips(Bagian):
         ok = np.linalg.norm(fn, axis=1) > 1e-12; F = F[ok]; fn = fn[ok]
         if ((fn * N[F[:, 0]]).sum(1) > 0).mean() < .5: F = F[:, ::-1].copy()
         return V, F, N, np.full(len(F), s.matidx[s.bahan])
+
+
+class Segi8(Bagian):
+    """Benda bersegi delapan (menara, alas, atap limas) dengan sudut tegak membulat, dibuat langsung sebagai mesh.
+    profil = [(s, rho, y, bahan), ...] dari bawah ke atas; titik = s * (inti*(A(y) - rc) + n*rc) + n*rho,
+    inti = titik segi delapan apotema 1 (satu sisi menghadap +Z), n = normal luar 2D, A(y) = apotema.
+    s = 0 menutup di sumbu (alas/atap). Normal dihitung dari turunan permukaan (mulus, sisi datar tetap datar)."""
+    def __init__(s, mats, profil, A, rc=.05, c=(0, 0), n_sisi=4, n_sudut=6):
+        super().__init__(mats); s.profil = profil; s.A = A; s.rc = rc; s.c = np.asarray(c, float)
+        s.ns, s.nk = n_sisi, n_sudut
+    def _uv(s):
+        """Titik inti & normal 2D sepanjang keliling (8 x (sisi datar + busur sudut))."""
+        th = np.pi / 8; core = []; nrm = []
+        for k in range(8):
+            a = k * np.pi / 4                                   # normal sisi k (k=0 -> +Z)
+            f = np.array([np.sin(a), np.cos(a)]); tg = np.array([np.cos(a), -np.sin(a)])
+            v0 = f - tg * np.tan(th); v1 = f + tg * np.tan(th)  # sudut inti (apotema 1)
+            for t in np.linspace(0, 1, s.ns, endpoint=False):
+                core.append(v0 + (v1 - v0) * t); nrm.append(f)
+            for t in np.linspace(0, 1, s.nk, endpoint=False):
+                b = a + np.pi / 4 * t; core.append(v1); nrm.append(np.array([np.sin(b), np.cos(b)]))
+        return np.array(core), np.array(nrm)
+    def mesh(s, res=None, segitiga=None):
+        core, nrm = s._uv(); n = len(core); pr = s.profil; m = len(pr)
+        V = np.zeros((m, n, 3))
+        for i, (sc, rho, y, _) in enumerate(pr):
+            A = s.A(y)
+            xz = sc * (core * (A - s.rc) + nrm * s.rc) + nrm * rho
+            V[i, :, 0] = xz[:, 0] + s.c[0]; V[i, :, 2] = xz[:, 1] + s.c[1]; V[i, :, 1] = y
+        du = np.roll(V, -1, 1) - np.roll(V, 1, 1)
+        dt = np.gradient(V, axis=0)
+        N = np.cross(dt, du)
+        L = np.linalg.norm(N, axis=2)
+        for i, (sc, rho, y, _) in enumerate(pr):              # baris di sumbu: normal tegak
+            if sc == 0 and rho == 0: N[i] = (0, 1 if i == m - 1 else -1, 0); L[i] = 1
+        N = N / np.maximum(L, 1e-12)[..., None]
+        side = np.array([p[0] > 0 for p in pr])
+        rad = V[side][..., [0, 2]] - s.c
+        if (np.sum(N[side][..., [0, 2]] * rad, -1) < 0).mean() > .5:
+            N = -N
+            for i, (sc, rho, y, _) in enumerate(pr):
+                if sc == 0 and rho == 0: N[i] = (0, 1 if i == m - 1 else -1, 0)
+        F = []; lab = []
+        for i in range(m - 1):
+            for k in range(n):
+                k2 = (k + 1) % n
+                a_, b_, c_, d_ = i * n + k, i * n + k2, (i + 1) * n + k2, (i + 1) * n + k
+                F += [(a_, b_, c_), (a_, c_, d_)]; lab += [s.matidx[pr[i][3]]] * 2
+        V = V.reshape(-1, 3); N = N.reshape(-1, 3); F = np.array(F, np.int64); lab = np.array(lab)
+        fn = np.cross(V[F[:, 1]] - V[F[:, 0]], V[F[:, 2]] - V[F[:, 0]])
+        ok = np.linalg.norm(fn, axis=1) > 1e-12; F = F[ok]; lab = lab[ok]; fn = fn[ok]
+        if ((fn * N[F[:, 0]]).sum(1) > 0).mean() < .5: F = F[:, ::-1].copy()
+        return V, F, N, lab
+
+
+def garis_lengkung(r, h, n_busur=24, r_sudut=.02, n_sudut=4, bawah=True):
+    """Titik keliling (x, v) bentuk pintu/jendela melengkung (lebar 2r, sisi tegak h, atap setengah lingkaran),
+    berlawanan jarum jam mulai kanan bawah. Sudut bawah dibulatkan r_sudut. bawah=False -> jalur terbuka (tanpa sisi bawah)."""
+    P = []
+    if bawah:
+        for a in np.linspace(-np.pi / 2, 0, n_sudut):                       # sudut kanan bawah
+            P.append((r - r_sudut + r_sudut * np.cos(a), r_sudut + r_sudut * np.sin(a)))
+    else:
+        P.append((r, 0.0))
+    for v in np.linspace(r_sudut if bawah else 0, h, 5)[1:]: P.append((r, v))
+    for a in np.linspace(0, np.pi, n_busur)[1:]: P.append((r * np.cos(a), h + r * np.sin(a)))
+    for v in np.linspace(h, r_sudut if bawah else 0, 5)[1:]: P.append((-r, v))
+    if bawah:
+        for a in np.linspace(np.pi, 3 * np.pi / 2, n_sudut)[1:]:
+            P.append((-r + r_sudut + r_sudut * np.cos(a), r_sudut + r_sudut * np.sin(a)))
+        for x in np.linspace(-r + r_sudut, r - r_sudut, 6)[1:-1]: P.append((x, 0.0))
+    return np.array(P)
+
+
+class Lempeng(Bagian):
+    """Lempeng tipis berbentuk keliling cembung (x, v) dengan tepi membulat penuh, pada kerangka (O, RF):
+    titik dunia = O + RF @ (x, v, w). Tebal 2t, bidang tengah w = w0. Tepi luar = keliling + t."""
+    def __init__(s, mats, bahan, keliling, O, RF, w0, t, n_tepi=7):
+        super().__init__(mats); s.k = np.asarray(keliling, float); s.O = np.asarray(O, float); s.RF = np.asarray(RF, float)
+        s.w0, s.t, s.nt, s.bahan = w0, t, n_tepi, bahan
+    def mesh(s, res=None, segitiga=None):
+        K = s.k; n = len(K)
+        T = np.roll(K, -1, 0) - np.roll(K, 1, 0); T /= np.linalg.norm(T, axis=1, keepdims=True)
+        n2 = np.stack([T[:, 1], -T[:, 0]], 1)                                  # normal luar (keliling berlawanan jarum jam)
+        ph = np.linspace(-np.pi / 2, np.pi / 2, s.nt)
+        Vl, Nl = [], []
+        for f in ph:
+            xy = K + n2 * s.t * np.cos(f)
+            Vl.append(np.column_stack([xy, np.full(n, s.w0 + s.t * np.sin(f))]))
+            Nl.append(np.column_stack([n2 * np.cos(f), np.full(n, np.sin(f))]))
+        c = K.mean(0)
+        Vl.append(np.array([[c[0], c[1], s.w0 - s.t]])); Nl.append(np.array([[0, 0, -1.]]))
+        Vl.append(np.array([[c[0], c[1], s.w0 + s.t]])); Nl.append(np.array([[0, 0, 1.]]))
+        V = np.vstack(Vl); N = np.vstack(Nl); F = []
+        for i in range(s.nt - 1):
+            for k in range(n):
+                k2 = (k + 1) % n; a, b, c_, d = i * n + k, i * n + k2, (i + 1) * n + k2, (i + 1) * n + k
+                F += [(a, b, c_), (a, c_, d)]
+        cb, cf = s.nt * n, s.nt * n + 1
+        for k in range(n):
+            k2 = (k + 1) % n
+            F.append((cb, k2, k)); F.append((cf, (s.nt - 1) * n + k, (s.nt - 1) * n + k2))
+        F = np.array(F, np.int64)
+        V = s.O + V @ s.RF.T; N = N @ s.RF.T
+        fn = np.cross(V[F[:, 1]] - V[F[:, 0]], V[F[:, 2]] - V[F[:, 0]])
+        if ((fn * N[F[:, 0]]).sum(1) > 0).mean() < .5: F = F[:, ::-1].copy()
+        return V, F, N, np.full(len(F), s.matidx[s.bahan])

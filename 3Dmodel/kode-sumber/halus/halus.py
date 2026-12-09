@@ -288,9 +288,10 @@ class Model:
         vol = vol.reshape(n)
         V, F, _, _ = measure.marching_cubes(vol, 0.0, spacing=(res, res, res))
         V = V + lo
-        if len(F) > segitiga:
+        for _ in range(3):                                  # mesh besar kadang perlu > 1 putaran pengurangan
+            if len(F) <= segitiga * 1.1: break
             V, F = fast_simplification.simplify(V.astype(np.float32), F.astype(np.int32), 1 - segitiga / len(F))
-            V = V.astype(float)
+        V = V.astype(float)
         for _ in range(3):                                  # tempelkan verteks ke permukaan halus
             d = s.sdf(V); V = V - s.normal(V) * d[:, None]
         N = s.normal(V)
