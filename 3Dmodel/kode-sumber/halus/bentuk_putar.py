@@ -88,3 +88,39 @@ class Bubut(Bagian):
         fn = np.cross(V[F[:, 1]] - V[F[:, 0]], V[F[:, 2]] - V[F[:, 0]])
         if ((fn * N[F[:, 0]]).sum(1) > 0).mean() < .5: F = F[:, ::-1].copy()
         return V, F, N, lab
+
+
+class Superelips(Bagian):
+    """Superelipsoid (kotak membulat mulus) dengan jari-jari (a,b,c) dan eksponen e (kecil = makin kotak).
+    Mesh parametrik dengan normal dari gradien implisit (tanpa marching cubes)."""
+    def __init__(s, mats, bahan, c, r, e=.25, R=None, nu=72, nv=36):
+        super().__init__(mats); s.c = np.asarray(c, float); s.r = np.asarray(r, float); s.e = e
+        s.R = np.eye(3) if R is None else np.asarray(R, float); s.nu, s.nv = nu, nv; s.bahan = bahan
+    def mesh(s, res=None, segitiga=None):
+        e = s.e; a, b, c = s.r
+        def sc(w): return np.sign(np.cos(w)) * np.abs(np.cos(w)) ** e
+        def ss_(w): return np.sign(np.sin(w)) * np.abs(np.sin(w)) ** e
+        u = np.linspace(-np.pi, np.pi, s.nu, endpoint=False)
+        v = np.linspace(-np.pi / 2, np.pi / 2, s.nv)
+        U, Vv = np.meshgrid(u, v)
+        X = a * sc(Vv) * sc(U); Y = b * ss_(Vv); Z = c * sc(Vv) * ss_(U)
+        P = np.stack([X, Y, Z], -1).reshape(-1, 3)
+        q = 2 / e                                                   # gradien implisit |x/a|^q + |y/b|^q + |z/c|^q
+        G = np.stack([np.sign(P[:, 0]) * np.abs(P[:, 0] / a) ** (q - 1) / a,
+                      np.sign(P[:, 1]) * np.abs(P[:, 1] / b) ** (q - 1) / b,
+                      np.sign(P[:, 2]) * np.abs(P[:, 2] / c) ** (q - 1) / c], 1)
+        G[np.abs(Vv.reshape(-1)) > np.pi / 2 - 1e-6] = (0, 1, 0)
+        G[Vv.reshape(-1) < -np.pi / 2 + 1e-6] = (0, -1, 0)
+        N = G / np.linalg.norm(G, axis=1, keepdims=True)
+        F = []
+        for i in range(s.nv - 1):
+            for k in range(s.nu):
+                k2 = (k + 1) % s.nu
+                a_, b_, c_, d_ = i * s.nu + k, i * s.nu + k2, (i + 1) * s.nu + k2, (i + 1) * s.nu + k
+                F += [(a_, b_, c_), (a_, c_, d_)]
+        F = np.array(F, np.int64)
+        V = s.c + P @ s.R.T; N = N @ s.R.T
+        fn = np.cross(V[F[:, 1]] - V[F[:, 0]], V[F[:, 2]] - V[F[:, 0]])
+        ok = np.linalg.norm(fn, axis=1) > 1e-12; F = F[ok]; fn = fn[ok]
+        if ((fn * N[F[:, 0]]).sum(1) > 0).mean() < .5: F = F[:, ::-1].copy()
+        return V, F, N, np.full(len(F), s.matidx[s.bahan])
