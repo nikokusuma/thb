@@ -410,6 +410,7 @@ class Model:
         Wb /= Wb.sum(1, keepdims=True)
         for _ in range(haluskan): Wb = 0.5 * Wb + 0.5 * (A @ Wb)
         # 4 terbesar, dinormalkan
+        if nb < 4: Wb = np.hstack([Wb, np.zeros((len(V), 4 - nb))])    # model < 4 tulang: lengkapi kolom
         top = np.argsort(-Wb, 1)[:, :4]
         w4 = np.take_along_axis(Wb, top, 1); w4[w4 < 0.01] = 0
         w4 /= w4.sum(1, keepdims=True)
