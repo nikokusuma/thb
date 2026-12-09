@@ -1727,7 +1727,7 @@
   },
   {
    "batch": 18,
-   "status": "menunggu",
+   "status": "selesai",
    "model": [
     {
      "id": "rexantara",
@@ -1772,7 +1772,8 @@
       "cakar_kiri",
       "ekor_pedang"
      ],
-     "cara": "Karakter asli milik pengguna dipakai di game Defense Earth: WAJIB pertahankan semua nama tulang dan semua klip lama (nama sama, gerakan setara). Robot/zirah boleh tetap berupa potongan kaku per tulang, tetapi setiap potongan dibuat ulang dengan bentuk SDF halus (Bagian, sudut membulat, normal mulus) plus penutup sendi/poros supaya tidak bercelah atau tampak patah. Cari kode lama di artifact Koleksi Model 3D (slug 8ccc1032-1ec2-4b1b-aad5-0298c5f24fa8, list_files lalu read_file folder kode/) untuk mengikuti pose dan logika transformasi; kalau tidak ada, tiru dari render model lama."
+     "cara": "Karakter asli milik pengguna dipakai di game Defense Earth: WAJIB pertahankan semua nama tulang dan semua klip lama (nama sama, gerakan setara). Robot/zirah boleh tetap berupa potongan kaku per tulang, tetapi setiap potongan dibuat ulang dengan bentuk SDF halus (Bagian, sudut membulat, normal mulus) plus penutup sendi/poros supaya tidak bercelah atau tampak patah. Cari kode lama di artifact Koleksi Model 3D (slug 8ccc1032-1ec2-4b1b-aad5-0298c5f24fa8, list_files lalu read_file folder kode/) untuk mengikuti pose dan logika transformasi; kalau tidak ada, tiru dari render model lama.",
+     "selesai": "2026-12-09"
     }
    ]
   },
