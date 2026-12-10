@@ -1,5 +1,5 @@
 {
- "versi": "1.8.68",
+ "versi": "1.8.69",
  "model": [
   {
    "id": "prahara",
@@ -822,6 +822,17 @@
    "grup": "Model harian",
    "glb": "models/hewan/buaya.glb",
    "pratinjau": "models/hewan/buaya.jpg",
+   "versi": "2.0",
+   "tanggal": "2026-12-11",
+   "catatan": "v2.0 halus"
+  },
+  {
+   "id": "helikopter",
+   "nama": "Helikopter",
+   "kategori": "benda",
+   "grup": "Model harian",
+   "glb": "models/benda/helikopter.glb",
+   "pratinjau": "models/benda/helikopter.jpg",
    "versi": "2.0",
    "tanggal": "2026-12-11",
    "catatan": "v2.0 halus"
