@@ -1,5 +1,5 @@
 {
- "versi": "1.8.63",
+ "versi": "1.8.64",
  "model": [
   {
    "id": "prahara",
@@ -363,7 +363,9 @@
    "grup": "Media belajar",
    "glb": "models/pelajaran/sistem_pencernaan.glb",
    "mapel": "IPA",
-   "versi": "1.4.0"
+   "versi": "2.0",
+   "pratinjau": "models/pelajaran/sistem_pencernaan.jpg",
+   "catatan": "v2.0 halus (perbaikan 2026-12-10)"
   },
   {
    "id": "globe_peta_dunia",
