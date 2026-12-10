@@ -1,5 +1,5 @@
 {
- "versi": "1.8.66",
+ "versi": "1.8.67",
  "model": [
   {
    "id": "prahara",
@@ -800,6 +800,17 @@
    "grup": "Model harian",
    "glb": "models/profesi/penjahit.glb",
    "pratinjau": "models/profesi/penjahit.jpg",
+   "versi": "2.0",
+   "tanggal": "2026-12-11",
+   "catatan": "v2.0 halus"
+  },
+  {
+   "id": "kelinci",
+   "nama": "Kelinci",
+   "kategori": "hewan",
+   "grup": "Model harian",
+   "glb": "models/hewan/kelinci.glb",
+   "pratinjau": "models/hewan/kelinci.jpg",
    "versi": "2.0",
    "tanggal": "2026-12-11",
    "catatan": "v2.0 halus"
