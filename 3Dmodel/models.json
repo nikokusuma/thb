@@ -1,5 +1,5 @@
 {
- "versi": "1.8.74",
+ "versi": "1.8.75",
  "model": [
   {
    "id": "prahara",
@@ -868,7 +868,7 @@
    "pratinjau": "models/hewan/kepiting.jpg",
    "versi": "2.0",
    "tanggal": "2026-12-12",
-   "catatan": "v2.0 halus"
+   "catatan": "v2.0 halus; pratinjau diperbaiki"
   },
   {
    "id": "tukang_pos",
