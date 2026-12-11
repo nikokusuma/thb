@@ -1,5 +1,5 @@
 {
- "versi": "1.8.72",
+ "versi": "1.8.73",
  "model": [
   {
    "id": "prahara",
@@ -866,6 +866,17 @@
    "grup": "Model harian",
    "glb": "models/hewan/kepiting.glb",
    "pratinjau": "models/hewan/kepiting.jpg",
+   "versi": "2.0",
+   "tanggal": "2026-12-12",
+   "catatan": "v2.0 halus"
+  },
+  {
+   "id": "tukang_pos",
+   "nama": "Tukang pos",
+   "kategori": "profesi",
+   "grup": "Model harian",
+   "glb": "models/profesi/tukang_pos.glb",
+   "pratinjau": "models/profesi/tukang_pos.jpg",
    "versi": "2.0",
    "tanggal": "2026-12-12",
    "catatan": "v2.0 halus"
