@@ -1,5 +1,5 @@
 {
- "versi": "1.8.75",
+ "versi": "1.8.76",
  "model": [
   {
    "id": "prahara",
@@ -890,6 +890,17 @@
    "pratinjau": "models/profesi/pelukis.jpg",
    "versi": "2.0",
    "tanggal": "2026-12-12",
+   "catatan": "v2.0 halus"
+  },
+  {
+   "id": "harimau",
+   "nama": "Harimau",
+   "kategori": "hewan",
+   "grup": "Model harian",
+   "glb": "models/hewan/harimau.glb",
+   "pratinjau": "models/hewan/harimau.jpg",
+   "versi": "2.0",
+   "tanggal": "2026-12-13",
    "catatan": "v2.0 halus"
   }
  ]
