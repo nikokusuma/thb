@@ -1,5 +1,5 @@
 {
- "versi": "1.8.84",
+ "versi": "1.8.85",
  "model": [
   {
    "id": "prahara",
@@ -987,6 +987,17 @@
    "grup": "Model harian",
    "glb": "models/profesi/polisi_lalu_lintas.glb",
    "pratinjau": "models/profesi/polisi_lalu_lintas.jpg",
+   "versi": "2.0",
+   "tanggal": "2026-12-14",
+   "catatan": "v2.0 halus"
+  },
+  {
+   "id": "penari_tradisional",
+   "nama": "Penari Tradisional",
+   "kategori": "profesi",
+   "grup": "Model harian",
+   "glb": "models/profesi/penari_tradisional.glb",
+   "pratinjau": "models/profesi/penari_tradisional.jpg",
    "versi": "2.0",
    "tanggal": "2026-12-14",
    "catatan": "v2.0 halus"
