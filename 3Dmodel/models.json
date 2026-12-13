@@ -1,5 +1,5 @@
 {
- "versi": "1.8.81",
+ "versi": "1.8.82",
  "model": [
   {
    "id": "prahara",
@@ -954,6 +954,17 @@
    "grup": "Model harian",
    "glb": "models/benda/jungkat_jungkit.glb",
    "pratinjau": "models/benda/jungkat_jungkit.jpg",
+   "versi": "2.0",
+   "tanggal": "2026-12-14",
+   "catatan": "v2.0 halus"
+  },
+  {
+   "id": "rusa",
+   "nama": "Rusa",
+   "kategori": "hewan",
+   "grup": "Model harian",
+   "glb": "models/hewan/rusa.glb",
+   "pratinjau": "models/hewan/rusa.jpg",
    "versi": "2.0",
    "tanggal": "2026-12-14",
    "catatan": "v2.0 halus"
