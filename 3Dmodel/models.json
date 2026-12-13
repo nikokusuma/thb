@@ -1,5 +1,5 @@
 {
- "versi": "1.8.80",
+ "versi": "1.8.81",
  "model": [
   {
    "id": "prahara",
@@ -945,6 +945,17 @@
    "pratinjau": "models/profesi/petugas_kebersihan.jpg",
    "versi": "2.0",
    "tanggal": "2026-12-13",
+   "catatan": "v2.0 halus"
+  },
+  {
+   "id": "jungkat_jungkit",
+   "nama": "Jungkat-jungkit",
+   "kategori": "benda",
+   "grup": "Model harian",
+   "glb": "models/benda/jungkat_jungkit.glb",
+   "pratinjau": "models/benda/jungkat_jungkit.jpg",
+   "versi": "2.0",
+   "tanggal": "2026-12-14",
    "catatan": "v2.0 halus"
   }
  ]
