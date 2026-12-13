@@ -1,5 +1,5 @@
 {
- "versi": "1.8.82",
+ "versi": "1.8.83",
  "model": [
   {
    "id": "prahara",
@@ -965,6 +965,17 @@
    "grup": "Model harian",
    "glb": "models/hewan/rusa.glb",
    "pratinjau": "models/hewan/rusa.jpg",
+   "versi": "2.0",
+   "tanggal": "2026-12-14",
+   "catatan": "v2.0 halus"
+  },
+  {
+   "id": "capung",
+   "nama": "Capung",
+   "kategori": "hewan",
+   "grup": "Model harian",
+   "glb": "models/hewan/capung.glb",
+   "pratinjau": "models/hewan/capung.jpg",
    "versi": "2.0",
    "tanggal": "2026-12-14",
    "catatan": "v2.0 halus"
