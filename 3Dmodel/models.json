@@ -1,5 +1,5 @@
 {
- "versi": "1.8.85",
+ "versi": "1.8.86",
  "model": [
   {
    "id": "prahara",
@@ -1000,6 +1000,17 @@
    "pratinjau": "models/profesi/penari_tradisional.jpg",
    "versi": "2.0",
    "tanggal": "2026-12-14",
+   "catatan": "v2.0 halus"
+  },
+  {
+   "id": "mikroskop",
+   "nama": "Mikroskop",
+   "kategori": "benda",
+   "grup": "Model harian",
+   "glb": "models/benda/mikroskop.glb",
+   "pratinjau": "models/benda/mikroskop.jpg",
+   "versi": "2.0",
+   "tanggal": "2026-12-15",
    "catatan": "v2.0 halus"
   }
  ]
