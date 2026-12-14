@@ -1,5 +1,5 @@
 {
- "versi": "1.8.87",
+ "versi": "1.8.88",
  "model": [
   {
    "id": "prahara",
@@ -1020,6 +1020,17 @@
    "grup": "Model harian",
    "glb": "models/hewan/badak.glb",
    "pratinjau": "models/hewan/badak.jpg",
+   "versi": "2.0",
+   "tanggal": "2026-12-15",
+   "catatan": "v2.0 halus"
+  },
+  {
+   "id": "flamingo",
+   "nama": "Flamingo",
+   "kategori": "hewan",
+   "grup": "Model harian",
+   "glb": "models/hewan/flamingo.glb",
+   "pratinjau": "models/hewan/flamingo.jpg",
    "versi": "2.0",
    "tanggal": "2026-12-15",
    "catatan": "v2.0 halus"
