@@ -1,5 +1,5 @@
 {
- "versi": "1.8.93",
+ "versi": "1.8.94",
  "model": [
   {
    "id": "prahara",
@@ -1086,6 +1086,17 @@
    "grup": "Model harian",
    "glb": "models/hewan/semut.glb",
    "pratinjau": "models/hewan/semut.jpg",
+   "versi": "2.0",
+   "tanggal": "2026-12-16",
+   "catatan": "v2.0 halus"
+  },
+  {
+   "id": "pustakawan",
+   "nama": "Pustakawan",
+   "kategori": "profesi",
+   "grup": "Model harian",
+   "glb": "models/profesi/pustakawan.glb",
+   "pratinjau": "models/profesi/pustakawan.jpg",
    "versi": "2.0",
    "tanggal": "2026-12-16",
    "catatan": "v2.0 halus"
