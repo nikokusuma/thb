@@ -1,10 +1,10 @@
-/* Video Cerita v1.1.0 - enrich.js: menambahkan benda, efek, hiasan latar, dan suasana musik sesuai isi cerita (aturan kata kunci, tanpa AI) */
+/* Video Cerita v2.0.0 - enrich.js: menambahkan benda, efek, hiasan latar, dan suasana musik sesuai isi cerita (aturan kata kunci, tanpa AI) */
 (function (root) {
   'use strict';
   var C = root.Cerita, Art = root.Art;
   var NEG = /\b(?:tidak|tak|tanpa|bukan|belum|jangan|nggak)\s+(?:\p{L}+\s+){0,2}$/iu;
   function negated(text, re) { var m = re.exec(text); if (!m) return true; return NEG.test(text.slice(Math.max(0, m.index - 28), m.index)); }
-  C.ENRICH_DEFAULT = { benda: true, efek: true, hiasan: true, musik: true };
+  C.ENRICH_DEFAULT = { benda: true, efek: true, hiasan: true, musik: true, gaya: 'sinematik' };
 
   // only: daftar kategori yang dihitung ulang (benda, efek, hiasan, musik); kosong = semuanya
   C.enrich = function (story, opts, only) {
@@ -39,6 +39,7 @@
   };
 
   // suasana musik satu adegan: 'ceria' | 'sedih' | 'tegang' | 'tenang'
+  var SERAM = /\b(?:seram|menyeramkan|merinding|misterius|angker|horor|gelap gulita|bayangan|jeritan|mengetuk|ketukan|tok,? tok|berderit|mencekam|mengintip)/gi;
   C.moodOf = function (sc) {
     if (sc.mood && sc.mood !== 'auto') return sc.mood;
     var happy = 0, sad = 0, tense = 0;
@@ -47,18 +48,25 @@
       (b.fx || []).forEach(function (f) { if (f === 'petir' || f === 'ledakan' || f === 'gempa') tense += 2; else if (f === 'tawa' || f === 'nada' || f === 'hati') happy++; });
     });
     if ((sc.extras || []).indexOf('kembangapi') >= 0) happy += 2;
+    var seram = 0; sc.beats.forEach(function (b) { var mm = b.text.match(SERAM); if (mm) seram += mm.length; });
+    if (sc.time === 'malam' && /^(kolong|loteng|kamar|depan_rumah|hutan|gua)$/.test(sc.setting) && (tense || seram)) seram++;
+    if (seram && seram + tense >= happy + 1 && seram >= sad) return 'seram';
     var m = Math.max(happy, sad, tense); if (!m) return 'tenang';
     return tense === m ? 'tegang' : (sad === m ? 'sedih' : 'ceria');
   };
 
   // bunyi yang harus diputar di sebuah adegan: [{type, bi}] (bi = nomor baris pemicu)
-  var KNOCK = /\bmengetuk|\bketukan|\btok tok|\bgedor/i, BELL = /\bbel\b|\blonceng/i;
+  var KNOCK = /\bmengetuk|\bketukan|\btok,? tok|\bgedor/i, BELL = /\bbel\b|\blonceng/i;
+  var MORE = [['jantung', /\bjantung|\bberdebar|\bdeg-degan|\bdeg\b/i], ['klik', /\bsenter\b|\bmenyalakan lampu|\bmematikan lampu|\bsaklar|\bklik\b/i],
+    ['srek', /\btirai|\bmenyibak|\bmembuka pintu|\bmembuka jendela|\bsrek/i], ['denting', /\bternyata\b|\brupanya\b/i]];
   C.sfxPlan = function (sc, opts) {
     var out = []; opts = opts || C.ENRICH_DEFAULT; if (!opts.efek) return out;
     (sc.props || []).forEach(function (p) { out.push({ type: 'pop', bi: p.bi }); });
     sc.beats.forEach(function (b, bi) {
       (b.fx || []).forEach(function (f) { var s = Art.FXDEF[f] && Art.FXDEF[f].sfx; if (s) out.push({ type: s, bi: bi }); });
       if (KNOCK.test(b.text)) out.push({ type: 'ketuk', bi: bi }); if (BELL.test(b.text)) out.push({ type: 'bel', bi: bi });
+      MORE.forEach(function (m) { if (m[1].test(b.text)) out.push({ type: m[0], bi: bi }); });
+      if (/\bangin\b|\bbertiup|\bberhembus/i.test(b.text)) sc.windy = true;
     });
     if ((sc.extras || []).indexOf('kembangapi') >= 0) { var re = Art.EXTRADEF.kembangapi.re; for (var i = 0; i < sc.beats.length; i++) if (re.test(sc.beats[i].text)) { out.push({ type: 'kembangapi', bi: i }); break; } }
     return out;

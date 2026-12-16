@@ -1,4 +1,4 @@
-/* Video Cerita v1.1.0 - art-stage.js: menata latar + tokoh dalam satu adegan */
+/* Video Cerita v2.0.0 - art-stage.js: menata latar + tokoh dalam satu adegan */
 (function (root) {
   'use strict';
   var Art = root.Art, W = Art.W, H = Art.H;
@@ -21,10 +21,14 @@
   //     props:[{id,owner,age}], fx:[{id,who,age}], extras:[id]}
   Art.drawStage = function (g, scene, chars, o) {
     o = o || {};
-    var t = o.t || 0, L = Art.stageLayout(scene, chars), ids = L.ids, n = L.n, cs = o.charScale || 1;
+    var t = o.t || 0, L = Art.stageLayout(scene, chars), ids = L.ids, n = L.n, cs = o.charScale || 1, cam = o.cam, cy = H * 0.58;
+    if (cam) { // gaya sinematik: latar bergerak setengah dari kamera (parallax) dan sedikit diperbesar agar tepinya tidak terlihat
+      var bz = 1.07 * (1 + (cam.z - 1) * 0.5); g.save(); g.translate(W / 2, cy); g.scale(bz, bz); g.translate(-W / 2 + cam.x * 0.5, -cy + cam.y * 0.5);
+    }
     g.drawImage(Art.bgCanvas(scene.setting, scene.time, scene.rain), 0, 0);
     Art.drawBgFx(g, scene.setting, scene.time, scene.rain, t);
     if (o.extras && o.extras.length && Art.drawExtras) Art.drawExtras(g, o.extras, t, { setting: scene.setting, time: scene.time });
+    if (cam) { g.restore(); g.save(); g.translate(W / 2, cy); g.scale(cam.z, cam.z); g.translate(-W / 2 + cam.x, -cy + cam.y); }
     var held = {}, gk = 0;
     (o.props || []).forEach(function (p) {
       var d = Art.PROPDEF && Art.PROPDEF[p.id]; if (!d) return;
@@ -61,6 +65,7 @@
       });
       Art.drawFx(g, list);
     }
+    if (cam) g.restore();
   };
 
   // gambar mini adegan untuk storyboard

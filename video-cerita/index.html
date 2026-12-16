@@ -92,7 +92,7 @@ select.adder{width:auto;padding:2px 6px;font-size:.8rem;border-radius:99px;borde
 <header>
   <div>
     <h1>Video Cerita 2D Otomatis</h1>
-    <p>Tulis ceritamu sendiri. Tokoh, adegan, suara, dan animasi 2D dibuat otomatis.</p>
+    <p>Tulis ceritamu sendiri. Tokoh, adegan, suara, dan animasi 2D dibuat otomatis, kini dengan gaya sinematik.</p>
   </div>
   <span class="ver" id="ver"></span>
 </header>
@@ -121,6 +121,7 @@ select.adder{width:auto;padding:2px 6px;font-size:.8rem;border-radius:99px;borde
         <label class="chip"><input type="checkbox" id="oEfek" checked> Efek visual dan suara</label>
         <label class="chip"><input type="checkbox" id="oHiasan" checked> Hiasan latar (burung, kupu-kupu...)</label>
         <label class="chip"><input type="checkbox" id="oMusik" checked> Musik sesuai suasana</label>
+        <label class="chip">Gaya <select id="oGaya" style="width:auto;padding:2px 6px;border-radius:8px"><option value="sinematik">Sinematik (kamera bergerak, warna film)</option><option value="kartun">Kartun cerah</option></select></label>
       </div>
       <div class="actions">
         <button class="primary big1" id="oneClick" type="button">Buat Video (1 klik)</button>
@@ -145,11 +146,11 @@ select.adder{width:auto;padding:2px 6px;font-size:.8rem;border-radius:99px;borde
 
     <details>
       <summary>Tips menulis dan tes komponen</summary>
-      <p class="hint">Aplikasi membaca tokoh, dialog, tempat (hutan, sungai, rumah, kelas, dll.), waktu (pagi sampai malam), hujan, perasaan, serta benda dan kejadian (payung, petir, kue, layang-layang, dan lain-lain) dari tulisanmu. Tulis nama tokoh dengan huruf kapital dan pisahkan adegan dengan baris kosong bertanda ***.</p>
+      <p class="hint">Aplikasi membaca tokoh (termasuk monster dan hantu kecil yang lucu), dialog, tempat (hutan, sungai, rumah, kelas, kamar, kolong kasur, loteng, dapur, perpustakaan, pasar, taman bermain, lapangan sekolah, perkemahan, bawah laut, luar angkasa, dll.), waktu (pagi sampai malam), hujan, perasaan, serta benda dan kejadian (payung, petir, kue, layang-layang, dan lain-lain) dari tulisanmu. Tulis nama tokoh dengan huruf kapital dan pisahkan adegan dengan baris kosong bertanda ***.</p>
       <button id="testBtn" type="button">Tes komponen</button>
       <ul class="test" id="testOut"></ul>
     </details>
-    <p class="hint">Gratis, tanpa API key. Semua diproses di browser Anda dan ceritamu tidak dikirim ke mana pun. Pertama kali, suara mengunduh ±60 MB (sekali saja, lalu tersimpan). Merekam video berjalan real-time, jadi biarkan tab tetap terbuka.</p>
+    <p class="hint">Gratis, tanpa API key. Semua diproses di browser Anda dan ceritamu tidak dikirim ke mana pun. Pertama kali, suara mengunduh ±60 MB (sekali saja, lalu tersimpan). Di Chrome atau Edge terbaru, video langsung dibuat sebagai MP4 frame demi frame, jadi hasilnya selalu 30 fps dan tab boleh disembunyikan. Browser lama merekam real-time, jadi biarkan tab tetap terbuka.</p>
   </section>
 
   <section class="card" id="boardCard" hidden>
@@ -195,34 +196,39 @@ select.adder{width:auto;padding:2px 6px;font-size:.8rem;border-radius:99px;borde
 </main>
 
 <footer>
-  Semua video memakai gaya yang sama: 720×1280 (9:16), 30 fps, tokoh boneka 2D gambar vektor, suara Piper Indonesia dengan nada berbeda tiap tokoh, caption kuning, musik latar lembut, dan kredit di akhir.
+  Semua video memakai gaya yang sama: 720×1280 (9:16), 30 fps, tokoh boneka 2D gambar vektor, suara Piper Indonesia dengan nada berbeda tiap tokoh, caption kuning, musik latar lembut, dan kredit di akhir. Gaya sinematik menambahkan gerak kamera dengan parallax, warna film sesuai suasana, cahaya berpendar, butiran film, dan transisi gelap antar adegan.
   Semua gambar dibuat dengan kode, tanpa gambar dari luar.
 </footer>
 
-<script src="art-core.js?v=1.1.0"></script>
-<script src="art-face.js?v=1.1.0"></script>
-<script src="art-head.js?v=1.1.0"></script>
-<script src="art-body.js?v=1.1.0"></script>
-<script src="art-bg.js?v=1.1.0"></script>
-<script src="art-bg2.js?v=1.1.0"></script>
-<script src="art-props.js?v=1.1.0"></script>
-<script src="art-props2.js?v=1.1.0"></script>
-<script src="art-props3.js?v=1.1.0"></script>
-<script src="art-fx.js?v=1.1.0"></script>
-<script src="art-extras.js?v=1.1.0"></script>
-<script src="art-stage.js?v=1.1.0"></script>
-<script src="parser-data.js?v=1.1.0"></script>
-<script src="parser.js?v=1.1.0"></script>
-<script src="parser2.js?v=1.1.0"></script>
-<script src="enrich.js?v=1.1.0"></script>
-<script src="idea.js?v=1.1.0"></script>
-<script src="app-voice.js?v=1.1.0"></script>
-<script src="app-render.js?v=1.1.0"></script>
-<script src="app-sfx.js?v=1.1.0"></script>
-<script src="app-music.js?v=1.1.0"></script>
-<script src="app-record.js?v=1.1.0"></script>
-<script src="app-board.js?v=1.1.0"></script>
-<script src="app-board2.js?v=1.1.0"></script>
-<script src="app-main.js?v=1.1.0"></script>
+<script src="art-core.js?v=2.0.0"></script>
+<script src="art-face.js?v=2.0.0"></script>
+<script src="art-head.js?v=2.0.0"></script>
+<script src="art-body.js?v=2.0.0"></script>
+<script src="art-monster.js?v=2.0.0"></script>
+<script src="art-bg.js?v=2.0.0"></script>
+<script src="art-bg2.js?v=2.0.0"></script>
+<script src="art-bg3.js?v=2.0.0"></script>
+<script src="art-props.js?v=2.0.0"></script>
+<script src="art-props2.js?v=2.0.0"></script>
+<script src="art-props3.js?v=2.0.0"></script>
+<script src="art-fx.js?v=2.0.0"></script>
+<script src="art-extras.js?v=2.0.0"></script>
+<script src="art-stage.js?v=2.0.0"></script>
+<script src="cine.js?v=2.0.0"></script>
+<script src="parser-data.js?v=2.0.0"></script>
+<script src="parser.js?v=2.0.0"></script>
+<script src="parser2.js?v=2.0.0"></script>
+<script src="enrich.js?v=2.0.0"></script>
+<script src="idea.js?v=2.0.0"></script>
+<script src="app-voice.js?v=2.0.0"></script>
+<script src="app-render.js?v=2.0.0"></script>
+<script src="app-sfx.js?v=2.0.0"></script>
+<script src="app-music.js?v=2.0.0"></script>
+<script src="app-record.js?v=2.0.0"></script>
+<script src="lib-mp4-muxer.js?v=2.0.0"></script>
+<script src="app-export.js?v=2.0.0"></script>
+<script src="app-board.js?v=2.0.0"></script>
+<script src="app-board2.js?v=2.0.0"></script>
+<script src="app-main.js?v=2.0.0"></script>
 </body>
 </html>

@@ -1,4 +1,4 @@
-/* Video Cerita v1.1.0 - art-fx.js: efek visual (petir, ledakan, hati, tanda tanya, bintang, debu, dan lain-lain) */
+/* Video Cerita v2.0.0 - art-fx.js: efek visual (petir, ledakan, hati, tanda tanya, bintang, debu, dan lain-lain) */
 (function (root) {
   'use strict';
   var Art = root.Art, W = Art.W, H = Art.H, ell = Art.ell, fillOut = Art.fillOut, clamp = Art.clamp, ease = Art.ease;

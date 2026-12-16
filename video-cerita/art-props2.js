@@ -1,4 +1,4 @@
-/* Video Cerita v1.1.0 - art-props2.js: benda yang dipegang tokoh (bagian 2: makanan, hadiah, mainan) */
+/* Video Cerita v2.0.0 - art-props2.js: benda yang dipegang tokoh (bagian 2: makanan, hadiah, mainan) */
 (function (root) {
   'use strict';
   var Art = root.Art, ell = Art.ell, fillOut = Art.fillOut, rrp = Art.rrp, OUT = Art.OUT, U = Art.propUtil, line = U.line;

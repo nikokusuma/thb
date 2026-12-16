@@ -1,4 +1,4 @@
-/* Video Cerita v1.1.0 - app-record.js: perekam video (real-time, jam audio sebagai patokan) */
+/* Video Cerita v2.0.0 - app-record.js: perekam video (real-time, jam audio sebagai patokan) */
 (function (root) {
   'use strict';
   var App = root.App, Art = root.Art, S = App.STYLE, W = Art.W, H = Art.H;
