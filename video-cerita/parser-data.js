@@ -1,4 +1,4 @@
-/* Video Cerita v1.1.0 - parser-data.js: kamus untuk membaca cerita (tokoh, latar, waktu, emosi) */
+/* Video Cerita v2.0.0 - parser-data.js: kamus untuk membaca cerita (tokoh, latar, waktu, emosi) */
 (function (root) {
   'use strict';
   var D = (root.CeritaData = {});
@@ -13,7 +13,8 @@
     kakek: ['Kakek', 'kakek'], nenek: ['Nenek', 'nenek'], eyang: ['Eyang', 'kakek'],
     raja: ['Raja', 'dewasa_l'], ratu: ['Ratu', 'dewasa_p'], pangeran: ['Pangeran', 'dewasa_l'],
     kancil: ['Kancil', 'kancil'], rusa: ['Rusa', 'kancil'], kelinci: ['Kelinci', 'kelinci'], kucing: ['Kucing', 'kucing'],
-    anjing: ['Anjing', 'anjing'], harimau: ['Harimau', 'harimau'], macan: ['Macan', 'harimau'], singa: ['Singa', 'harimau'], buaya: ['Buaya', 'buaya']
+    anjing: ['Anjing', 'anjing'], harimau: ['Harimau', 'harimau'], macan: ['Macan', 'harimau'], singa: ['Singa', 'harimau'], buaya: ['Buaya', 'buaya'],
+    monster: ['Monster', 'monster'], hantu: ['Hantu', 'hantu']
   };
   delete D.ROLES.ayahnya;
   D.TITLES = { pak: 'dewasa_l', bapak: 'dewasa_l', ayah: 'dewasa_l', om: 'dewasa_l', paman: 'dewasa_l', abang: 'dewasa_l', mas: 'dewasa_l',
@@ -37,17 +38,29 @@
 
   // kata kunci latar (urutan = prioritas bila seri)
   D.SETTING_KW = {
+    luar_angkasa: ['luar angkasa', 'antariksa', 'astronot', 'roket', 'planet', 'galaksi', 'pesawat luar angkasa'],
+    bawah_laut: ['bawah laut', 'dasar laut', 'menyelam', 'terumbu', 'karang laut', 'kapal selam', 'ikan hias'],
+    kolong: ['kolong', 'bawah kasur', 'bawah tempat tidur', 'bawah ranjang'],
+    loteng: ['loteng', 'gudang tua', 'gudang', 'rumah tua', 'rumah kosong', 'sarang laba-laba'],
+    kamar: ['kamar tidur', 'kamarnya', 'kamar', 'kasur', 'tempat tidur', 'ranjang', 'selimut', 'bantal', 'tirai'],
+    perpustakaan: ['perpustakaan', 'rak buku', 'meminjam buku', 'pustakawan'],
+    dapur: ['dapur', 'kompor', 'memasak', 'panci', 'wajan'],
+    kemah: ['kemah', 'berkemah', 'perkemahan', 'tenda', 'api unggun', 'pramuka'],
+    taman_bermain: ['taman bermain', 'ayunan', 'perosotan', 'jungkat-jungkit', 'bak pasir'],
+    lapangan: ['lapangan sekolah', 'halaman sekolah', 'upacara', 'tiang bendera', 'lapangan'],
+    pasar: ['pasar', 'pedagang', 'penjual', 'lapak', 'berbelanja'],
+    depan_rumah: ['depan rumah', 'halaman rumah', 'teras', 'pagar rumah', 'pintu depan'],
     gua: ['gua', 'goa', 'lorong gelap'],
     istana: ['istana', 'kerajaan', 'singgasana', 'prajurit', 'raja', 'ratu', 'pangeran'],
     kelas: ['sekolah', 'kelas', 'murid', 'papan tulis', 'guru', 'kantin', 'bel masuk', 'bel pulang'],
-    rumah: ['rumah', 'kamar', 'dapur', 'ruang tamu', 'ruang makan', 'sofa', 'tempat tidur', 'meja makan', 'jendela'],
+    rumah: ['rumah', 'ruang tamu', 'ruang makan', 'sofa', 'meja makan'],
     pantai: ['pantai', 'laut', 'pasir', 'ombak', 'perahu', 'nelayan'],
     sungai: ['sungai', 'kali ', 'jembatan', 'danau', 'air terjun', 'tepi air', 'seberang'],
     gunung: ['gunung', 'bukit', 'puncak', 'lereng'],
-    kota: ['kota', 'jalan raya', 'gedung', 'pasar', 'toko', 'mobil', 'lampu jalan', 'terminal', 'stasiun', 'mal '],
+    kota: ['kota', 'jalan raya', 'gedung', 'toko', 'mobil', 'lampu jalan', 'terminal', 'stasiun', 'mal '],
     hutan: ['hutan', 'rimba', 'belantara', 'semak', 'pohon'],
     desa: ['desa', 'kampung', 'sawah', 'ladang', 'petani', 'lumbung'],
-    padang: ['padang', 'rumput', 'taman', 'lapangan', 'kebun', 'bunga']
+    padang: ['padang', 'rumput', 'taman', 'kebun', 'bunga']
   };
   D.TIME_KW = {
     pagi: ['pagi', 'fajar', 'subuh', 'matahari terbit', 'sarapan'],
@@ -59,12 +72,12 @@
   D.RAIN_OFF = /\b(hujan (?:reda|berhenti)|cerah|reda)\b/i;
 
   D.EMO = {
-    senang: /\b(senang|gembira|riang|bahagia|tertawa|tawa|tersenyum|senyum|bersorak|sorak|hore|asyik|hebat|lega|bangga|girang|ceria|menari|haha|hihi|yey|yeay|terima kasih|kenyang)/i,
+    senang: /\b(senang|gembira|riang|bahagia|tertawa|tawa|tersenyum|senyum|bersorak|sorak|hore|asyik|hebat|lega|bangga|girang|ceria|menari|haha|hihi|yey|yeay|terima kasih|kenyang|bersahabat|sahabat|berteman)/i,
     sedih: /\b(sedih|menangis|tangis|terisak|murung|kecewa|sendirian|kesepian|menyesal|maaf|hiks|huhu|air mata|kasihan|rindu|kangen|lesu|putus asa)/i,
     marah: /\b(marah|kesal|geram|membentak|bentak|murka|jengkel|benci|awas|dasar|kurang ajar|menggeram|emosi|berang|pergi sana)/i,
     kaget: /\b(terkejut|kaget|tersentak|astaga|hah|ya ampun|tiba-tiba|terperanjat|memekik|pekik|wah)/i,
     takut: /\b(takut|gemetar|ngeri|menggigil|bersembunyi|cemas|khawatir|gugup|panik|tolong|seram|mengerikan)/i
   };
   D.EMO_ORDER = ['marah', 'takut', 'sedih', 'kaget', 'senang'];
-  D.ANIMAL_WORDS = ['kancil', 'rusa', 'kelinci', 'kucing', 'anjing', 'harimau', 'macan', 'singa', 'buaya'];
+  D.ANIMAL_WORDS = ['kancil', 'rusa', 'kelinci', 'kucing', 'anjing', 'harimau', 'macan', 'singa', 'buaya', 'monster', 'hantu'];
 })(typeof window !== 'undefined' ? window : globalThis);

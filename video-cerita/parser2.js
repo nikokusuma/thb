@@ -1,4 +1,4 @@
-/* Video Cerita v1.1.0 - parser2.js (bagian 2): memecah cerita menjadi adegan dan baris (narasi/dialog) lengkap dengan emosi */
+/* Video Cerita v2.0.0 - parser2.js (bagian 2): memecah cerita menjadi adegan dan baris (narasi/dialog) lengkap dengan emosi */
 (function (root) {
   'use strict';
   var D = root.CeritaData, C = root.Cerita;
@@ -6,32 +6,29 @@
   function cap(s) { return s ? s.charAt(0).toUpperCase() + s.slice(1) : s; }
   function wc(s) { return s.split(/\s+/).filter(Boolean).length; }
 
-  var kwCache = {};
-  function detect(map, text) {
-    var best = null, bs = 0, bp = -1;
-    Object.keys(map).forEach(function (k) {
-      var n = 0, last = -1;
-      map[k].forEach(function (kw) {
-        var re = kwCache[kw] || (kwCache[kw] = new RegExp('(?<![\\p{L}])' + esc(kw), 'giu')), m; re.lastIndex = 0;
-        while ((m = re.exec(text))) { n++; if (m.index > last) last = m.index; }
-      });
-      if (n && (n > bs || (n === bs && last > bp))) { best = k; bs = n; bp = last; }
+  // kata kunci yang lebih panjang dihitung lebih dulu, dan bagian teks yang sudah cocok tidak dihitung lagi
+  // (mis. "taman bermain" tidak ikut menambah "taman", "depan rumah" tidak ikut menambah "rumah")
+  var kwCache = {}, PREP = '(?:di|ke|dari|menuju|tiba di|sampai di|masuk ke|memasuki|dalam|tengah|tepi|pinggir|dekat|seberang)';
+  var PREP_END = new RegExp('(?:^|[^\\p{L}])' + PREP + '\\s+(?:(?!balik)\\p{L}+\\s+)?$', 'iu');
+  function scoreAll(map, text, usePrep) {
+    var all = [], taken = [], score = {}, last = {};
+    Object.keys(map).forEach(function (k) { map[k].forEach(function (kw) { all.push([k, kw]); }); });
+    all.sort(function (a, b) { return b[1].length - a[1].length; });
+    function free(s, e) { for (var i = 0; i < taken.length; i++) if (s < taken[i][1] && e > taken[i][0]) return false; return true; }
+    all.forEach(function (p) {
+      var re = kwCache[p[1]] || (kwCache[p[1]] = new RegExp('(?<![\\p{L}])' + esc(p[1]), 'giu')), m; re.lastIndex = 0;
+      while ((m = re.exec(text))) {
+        var s = m.index, e = s + m[0].length; if (!free(s, e)) continue; taken.push([s, e]);
+        score[p[0]] = (score[p[0]] || 0) + 1; if (last[p[0]] == null || s > last[p[0]]) last[p[0]] = s;
+        if (usePrep && PREP_END.test(text.slice(Math.max(0, s - 40), s))) score[p[0]]++;   // "di tepi sungai" bernilai dobel
+      }
     });
-    return best;
-  }
-  var PREP = '(?:di|ke|dari|menuju|tiba di|sampai di|masuk ke|memasuki|dalam|tengah|tepi|pinggir|dekat|seberang)';
-  function detectScored(map, text) { // kata kunci dengan kata depan ("di tepi sungai") bernilai dobel
     var best = null, bs = 0, bp = -1;
-    Object.keys(map).forEach(function (k) {
-      var n = 0, last = -1;
-      map[k].forEach(function (kw) {
-        var re = new RegExp('(?<![\\p{L}])' + esc(kw), 'giu'), m; while ((m = re.exec(text))) { n++; if (m.index > last) last = m.index; }
-        var rp = new RegExp('(?<![\\p{L}])' + PREP + '\\s+(?:(?!balik)\\p{L}+\\s+){0,1}' + esc(kw), 'giu'); while (rp.exec(text)) n++;
-      });
-      if (n && (n > bs || (n === bs && last > bp))) { best = k; bs = n; bp = last; }
-    });
+    Object.keys(score).forEach(function (k) { if (score[k] > bs || (score[k] === bs && last[k] > bp)) { best = k; bs = score[k]; bp = last[k]; } });
     return { key: best, score: bs };
   }
+  function detect(map, text) { return scoreAll(map, text, false).key; }
+  function detectScored(map, text) { return scoreAll(map, text, true); }
   C.detectSetting = function (t) { return detect(D.SETTING_KW, t.replace(/"[^"]*"/g, ' ')); };
   C.detectTime = function (t) { return detect(D.TIME_KW, t); };
 
@@ -202,4 +199,20 @@
       'Kancil membawa banyak mentimun. "Aku baru saja menyeberangi sungai," katanya bangga. "Ayo kita makan bersama!"\n\n' +
       'Kelinci tertawa senang. Mereka makan mentimun sampai kenyang.'
   };
+
+  C.SAMPLE_HOROR = {
+    title: 'Yang Mengetuk di Malam Hari',
+    author: '',
+    text: 'Malam itu bulan purnama bersinar terang. Di depan rumah Dimas, pohon tua bergoyang tertiup angin.\n\n***\n\n' +
+      'Setiap tengah malam, Dimas mendengar ketukan di jendela kamarnya. Tok, tok, tok! Padahal, kamar Dimas ada di lantai dua.\n\n***\n\n' +
+      'Di balik tirai kamar, tampak bayangan jari yang panjang dan kurus. Dimas gemetar di bawah selimut.\n\n' +
+      '"Aku harus berani," bisik Dimas. Ia menyalakan senter, lalu melangkah pelan. Jantungnya berdebar kencang.\n\n***\n\n' +
+      'Srek! Dimas membuka tirai. Ternyata, hanya ranting pohon yang tertiup angin. Dimas tertawa lega.\n\n***\n\n' +
+      'Dimas kembali tidur di kasurnya. Tapi tak lama kemudian, ketukan itu terdengar lagi. Tok, tok, tok! Kali ini dari dekat kasurnya!\n\n***\n\n' +
+      'Dimas mengintip ke kolong. Sepasang mata kuning berkedip di dalam gelap. Ternyata ada monster kecil yang sedang gemetar.\n\n' +
+      '"Ma... maaf," kata Monster dengan suara kecil. "Aku takut gelap. Boleh pinjam sentermu?"\n\n***\n\n' +
+      'Dimas tersenyum, lalu mengajak Monster duduk di atas kasur. "Tentu saja boleh. Ayo kita nyalakan bersama," kata Dimas.\n\n' +
+      'Sejak malam itu, Dimas dan Monster bersahabat. Kadang, yang kita takuti juga sedang ketakutan.'
+  };
+  C.SAMPLES = [C.SAMPLE, C.SAMPLE_HOROR];
 })(typeof window !== 'undefined' ? window : globalThis);

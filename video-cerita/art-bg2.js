@@ -1,4 +1,4 @@
-/* Video Cerita v1.1.0 - art-bg2.js: latar dalam ruangan, kota, penyusun latar, dan efek bergerak (hujan, kunang-kunang, obor) */
+/* Video Cerita v2.0.0 - art-bg2.js: latar dalam ruangan, kota, penyusun latar, dan efek bergerak (hujan, kunang-kunang, obor) */
 (function (root) {
   'use strict';
   var Art = root.Art, W = Art.W, H = Art.H, ell = Art.ell, rng = Art.rng, BG = Art.BG, U = Art.bgUtil;
@@ -80,7 +80,8 @@
   };
 
   /* ---------- penyusun latar: langit + pemandangan + nuansa waktu (disimpan sekali per kombinasi) ---------- */
-  var INDOOR = { rumah: 1, kelas: 1, istana: 1, gua: 1 }, cache = {};
+  var INDOOR = Art.INDOOR = Art.INDOOR || { rumah: 1, kelas: 1, istana: 1, gua: 1 }, cache = {};
+  Art.BGFX = Art.BGFX || {};   // efek bergerak tambahan per latar (diisi art-bg3.js)
   Art.bgCanvas = function (setting, time, rain) {
     var key = setting + '|' + time + '|' + (rain ? 1 : 0);
     if (cache[key]) return cache[key];
@@ -108,7 +109,7 @@
       for (i = 0; i < 90; i++) { var x = (i * 97.3 + t * 70) % (W + 60) - 30, y = (i * 53.7 + t * 1100) % (H + 60) - 30; g.moveTo(x, y); g.lineTo(x - 7, y + 30); }
       g.stroke();
     }
-    if (time === 'malam' && (setting === 'hutan' || setting === 'padang' || setting === 'desa' || setting === 'sungai')) {
+    if (time === 'malam' && /^(hutan|padang|desa|sungai|depan_rumah|taman_bermain|kemah|lapangan)$/.test(setting)) {
       for (i = 0; i < 14; i++) { var fx = (i * 131) % W + Math.sin(t * 0.8 + i) * 30, fy = 520 + (i * 67) % 420 + Math.cos(t * 0.6 + i * 2) * 24, a = 0.5 + 0.5 * Math.sin(t * 3 + i * 1.7); U.glow(g, fx, fy, 22, 'rgba(230,255,140,' + (0.55 * a).toFixed(2) + ')'); }
     }
     if (setting === 'gua') { var fl = 0.8 + Math.sin(t * 13) * 0.1 + Math.sin(t * 7.3) * 0.1; U.glow(g, 80, 570, 320 * fl, 'rgba(255,170,60,0.55)'); g.fillStyle = '#ffb347'; ell(g, 80, 566, 14, 24 * fl); g.fill(); g.fillStyle = '#fff3b0'; ell(g, 80, 572, 7, 13 * fl); g.fill(); }
@@ -117,5 +118,6 @@
       for (i = 0; i < 8; i++) { var wx = (i * 211) % W, wy = (setting === 'pantai' ? 560 : 660) + (i * 37) % 110, a2 = Math.sin(t * 2 + i * 1.3); if (a2 > 0) { g.globalAlpha = a2; g.beginPath(); g.moveTo(wx, wy); g.lineTo(wx + 26, wy); g.stroke(); } }
       g.globalAlpha = 1;
     }
+    if (Art.BGFX[setting]) Art.BGFX[setting](g, time, rain, t);
   };
 })(typeof window !== 'undefined' ? window : this);

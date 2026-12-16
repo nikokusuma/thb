@@ -1,4 +1,4 @@
-/* Video Cerita v1.1.0 - idea.js: menyusun storyboard dari ide + keterangan + skrip (aturan saja, tanpa AI). Bagian yang kosong dilengkapi pola cerita. */
+/* Video Cerita v2.0.0 - idea.js: menyusun storyboard dari ide + keterangan + skrip (aturan saja, tanpa AI). Bagian yang kosong dilengkapi pola cerita. */
 (function (root) {
   'use strict';
   var C = root.Cerita, D = root.CeritaData;
@@ -7,11 +7,14 @@
   function norm(s) { return String(s || '').toLowerCase().replace(/[^\p{L}\p{N}]+/gu, ' ').trim(); }
   var COLOR = { merah: '#e53935', biru: '#2f6fdb', hijau: '#2e9d57', kuning: '#f2c230', oranye: '#f08a1c', jingga: '#f08a1c', ungu: '#8e44ad', pink: '#f27aa8', 'merah muda': '#f27aa8', putih: '#f5f5f5', hitam: '#2b2b33', coklat: '#7a4a28', cokelat: '#7a4a28', abu: '#8a8f98', 'abu-abu': '#8a8f98' };
   var HAIR = { hitam: '#2b2430', coklat: '#6b4423', cokelat: '#6b4423', pirang: '#e0b84a', kuning: '#e0b84a', putih: '#e6e6e6', uban: '#e6e6e6', merah: '#b5392b', abu: '#9aa0a8' };
-  var SET_PHRASE = { padang: 'di padang rumput', desa: 'di sebuah desa', hutan: 'di dalam hutan', pantai: 'di tepi pantai', sungai: 'di tepi sungai', rumah: 'di dalam rumah', kelas: 'di dalam kelas', kota: 'di tengah kota', istana: 'di dalam istana', gunung: 'di kaki gunung', gua: 'di dalam gua' };
+  var SET_PHRASE = { padang: 'di padang rumput', desa: 'di sebuah desa', hutan: 'di dalam hutan', pantai: 'di tepi pantai', sungai: 'di tepi sungai', rumah: 'di dalam rumah', kelas: 'di dalam kelas', kota: 'di tengah kota', istana: 'di dalam istana', gunung: 'di kaki gunung', gua: 'di dalam gua',
+    kamar: 'di kamar tidur', depan_rumah: 'di depan rumah', kolong: 'di kolong tempat tidur', loteng: 'di loteng tua', dapur: 'di dapur', perpustakaan: 'di perpustakaan',
+    pasar: 'di pasar', taman_bermain: 'di taman bermain', lapangan: 'di lapangan sekolah', kemah: 'di perkemahan', bawah_laut: 'di bawah laut', luar_angkasa: 'di luar angkasa' };
 
   function kindFromHint(h) {
     h = h.toLowerCase(); var adult = /dewasa/.test(h);
     if (/kakek/.test(h)) return 'kakek'; if (/nenek/.test(h)) return 'nenek';
+    if (/monster|makhluk/.test(h)) return 'monster'; if (/hantu|arwah|ghost/.test(h)) return 'hantu';
     var an = ['kucing', 'anjing', 'kelinci', 'kancil', 'harimau', 'buaya']; for (var i = 0; i < an.length; i++) if (h.indexOf(an[i]) >= 0) return an[i];
     if (/macan/.test(h)) return 'harimau';
     if (/\bibu\b|bunda|mama|ibunya|wanita|bu guru|guru perempuan/.test(h) || (adult && /perempuan|wanita/.test(h))) return 'dewasa_p';

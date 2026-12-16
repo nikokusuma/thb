@@ -1,4 +1,4 @@
-/* Video Cerita v1.1.0 - art-props.js: pustaka benda (daftar, kata pemicu, penggambar) dan benda yang dipegang tokoh (bagian 1) */
+/* Video Cerita v2.0.0 - art-props.js: pustaka benda (daftar, kata pemicu, penggambar) dan benda yang dipegang tokoh (bagian 1) */
 (function (root) {
   'use strict';
   var Art = root.Art, ell = Art.ell, fillOut = Art.fillOut, rrp = Art.rrp, OUT = Art.OUT;

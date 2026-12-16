@@ -1,8 +1,8 @@
-/* Video Cerita v1.1.0 - app-board2.js: panel tambahan di storyboard (benda, efek, hiasan latar, musik) yang bisa diedit */
+/* Video Cerita v2.0.0 - app-board2.js: panel tambahan di storyboard (benda, efek, hiasan latar, musik) yang bisa diedit */
 (function (root) {
   'use strict';
   var App = root.App, Art = root.Art, C = root.Cerita, h = App.ui.h, sel = App.ui.sel;
-  var MOOD_LABEL = { auto: 'Otomatis', tenang: 'Tenang', ceria: 'Ceria', sedih: 'Sedih', tegang: 'Tegang' };
+  var MOOD_LABEL = { auto: 'Otomatis', tenang: 'Tenang', ceria: 'Ceria', sedih: 'Sedih', tegang: 'Tegang', seram: 'Seram (ramah anak)' };
 
   function chip(text, onDel, extra) {
     var kids = [h('span', {}, [text])].concat(extra || []);
@@ -32,8 +32,13 @@
     var eChips = (sc.extras || []).map(function (id, k) { return chip(Art.EXTRADEF[id] ? Art.EXTRADEF[id].label : id, function () { sc.extras.splice(k, 1); rerender(); }); });
     eChips.push(adder('+ hiasan', Art.EXTRAORDER.filter(function (id) { return (sc.extras || []).indexOf(id) < 0; }).map(function (id) { return [id, Art.EXTRADEF[id].label]; }), function (id) { (sc.extras = sc.extras || []).push(id); rerender(); }));
     rows.push(h('div', { class: 'addrow' }, [h('b', {}, ['Hiasan latar']), h('div', { class: 'chips' }, eChips)]));
-    var moods = ['auto', 'tenang', 'ceria', 'sedih', 'tegang'].map(function (m) { return [m, m === 'auto' ? 'Otomatis (' + MOOD_LABEL[C.moodOf(Object.assign({}, sc, { mood: 'auto' }))] + ')' : MOOD_LABEL[m]]; });
-    rows.push(h('div', { class: 'addrow' }, [h('b', {}, ['Musik']), sel(moods, sc.mood || 'auto', function (v) { sc.mood = v; })]));
+    var moods = ['auto', 'tenang', 'ceria', 'sedih', 'tegang', 'seram'].map(function (m) { return [m, m === 'auto' ? 'Otomatis (' + MOOD_LABEL[C.moodOf(Object.assign({}, sc, { mood: 'auto' }))] + ')' : MOOD_LABEL[m]]; });
+    rows.push(h('div', { class: 'addrow' }, [h('b', {}, ['Suasana']), sel(moods, sc.mood || 'auto', function (v) { sc.mood = v; })]));
+    if (story.opts && story.opts.gaya !== 'kartun') {
+      var autoCam = root.Cine.autoCam({ kind: 'story', beats: sc.beats, moodNow: C.moodOf(sc), mood: sc.mood }, i);
+      var cams = [['auto', 'Otomatis (' + root.Cine.CAMS[autoCam].label.toLowerCase() + ')']].concat(root.Cine.CAM_ORDER.map(function (k) { return [k, root.Cine.CAMS[k].label]; }));
+      rows.push(h('div', { class: 'addrow' }, [h('b', {}, ['Kamera']), sel(cams, sc.cam || 'auto', function (v) { sc.cam = v; })]));
+    }
     return h('div', { class: 'addons' }, rows);
   };
 
@@ -47,6 +52,10 @@
   // pengaturan tambahan otomatis (ceklis di atas storyboard)
   App.renderOpts = function (story, rerender) {
     var box = document.querySelector('#optBox'); if (!box) return; box.innerHTML = '';
+    var gs = sel([['sinematik', 'Gaya sinematik (kamera bergerak, warna film)'], ['kartun', 'Gaya kartun cerah (seperti v1)']], story.opts.gaya || 'sinematik', function (v) { story.opts.gaya = v; rerender(); });
+    box.appendChild(h('label', { class: 'chip' }, ['Gaya video: ', gs]));
+    var cs = sel([['cepat', 'Langsung MP4 (tab boleh disembunyikan)'], ['rekam', 'Rekam real-time (cara lama)']], story.opts.cara || 'cepat', function (v) { story.opts.cara = v; });
+    box.appendChild(h('label', { class: 'chip' }, ['Cara membuat: ', cs]));
     var L = [['benda', 'Benda'], ['efek', 'Efek visual dan suara'], ['hiasan', 'Hiasan latar'], ['musik', 'Musik sesuai suasana']];
     L.forEach(function (o) {
       var cb = h('input', { type: 'checkbox', checked: story.opts[o[0]] !== false, onchange: function () {

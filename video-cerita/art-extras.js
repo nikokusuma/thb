@@ -1,4 +1,4 @@
-/* Video Cerita v1.1.0 - art-extras.js: hiasan latar dan figuran (burung, kupu-kupu, ikan, kelelawar, warga, kembang api) */
+/* Video Cerita v2.0.0 - art-extras.js: hiasan latar dan figuran (burung, kupu-kupu, ikan, kelelawar, warga, kembang api) */
 (function (root) {
   'use strict';
   var Art = root.Art, W = Art.W, H = Art.H, ell = Art.ell, clamp = Art.clamp, OUT = Art.OUT;

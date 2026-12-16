@@ -1,4 +1,4 @@
-/* Video Cerita v1.1.0 - app-board.js: storyboard yang bisa diedit (tokoh, suara, adegan, baris) */
+/* Video Cerita v2.0.0 - app-board.js: storyboard yang bisa diedit (tokoh, suara, adegan, baris) */
 (function (root) {
   'use strict';
   var App = root.App, Art = root.Art, $ = function (s) { return document.querySelector(s); };
@@ -75,7 +75,7 @@
     var c = JSON.parse(JSON.stringify({ scenes: story.scenes.map(function (s) { return { beats: s.beats.filter(function (b) { return b.text && b.text.trim(); }) }; }) }));
     var sec = root.Cerita.estimate(c), n = c.scenes.length;
     var hb = $('#boardHints'); if (hb) hb.textContent = (story.hints || []).join(' ');
-    $('#estimate').textContent = n + ' adegan, ' + story.chars.length + ' tokoh. Perkiraan video ±' + fmt(sec) + '. Merekam butuh waktu sekitar itu juga.' + (sec > 360 ? ' Video cukup panjang, pertimbangkan membaginya jadi beberapa bagian.' : '');
+    $('#estimate').textContent = n + ' adegan, ' + story.chars.length + ' tokoh. Perkiraan video ±' + fmt(sec) + '. Di Chrome/Edge terbaru video langsung dibuat sebagai MP4; dengan rekam real-time, waktunya sekitar itu juga.' + (sec > 360 ? ' Video cukup panjang, pertimbangkan membaginya jadi beberapa bagian.' : '');
   };
   function render() {
     var y = window.scrollY; renderChars(); renderScenes(); App.renderOpts && App.renderOpts(story, render); App.updateEstimate(); window.scrollTo(0, y);

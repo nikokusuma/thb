@@ -1,4 +1,4 @@
-/* Video Cerita v1.1.0 - app-render.js: rencana adegan, tata waktu, dan menggambar tiap frame (gaya sama untuk semua video) */
+/* Video Cerita v2.0.0 - app-render.js: rencana adegan, tata waktu, dan menggambar tiap frame (gaya sama untuk semua video) */
 (function (root) {
   'use strict';
   var App = root.App, Art = root.Art, W = Art.W, H = Art.H, clamp = Art.clamp, rrp = Art.rrp;
@@ -15,13 +15,18 @@
     var chars = {}, opts = Object.assign({}, root.Cerita.ENRICH_DEFAULT, story.opts || {}); story.chars.forEach(function (c) { chars[c.id] = c; });
     var first = story.scenes[0] || { setting: 'padang', time: 'siang', rain: false, chars: [] }, last = story.scenes[story.scenes.length - 1] || first;
     var plan = [{ kind: 'title', setting: first.setting, time: first.time, rain: first.rain, chars: first.chars.slice(0, 3), beats: [{ who: 'narator', text: story.title, emotion: 'netral' }] }];
-    story.scenes.forEach(function (sc) {
+    story.scenes.forEach(function (sc, si) {
       var pb = { kind: 'story', setting: sc.setting, time: sc.time, rain: sc.rain, chars: sc.chars.slice(), props: opts.benda ? (sc.props || []).map(function (p) { return { id: p.id, owner: p.owner, bi: p.bi }; }) : [], extras: opts.hiasan ? (sc.extras || []).slice() : [], mood: sc.mood,
         beats: sc.beats.map(function (b) { return { who: b.who, text: b.text, emotion: b.emotion || 'netral', focus: b.focus || null, fx: opts.efek ? (b.fx || []).slice() : [] }; }) };
       pb.moodNow = opts.musik ? root.Cerita.moodOf(pb) : 'tenang'; pb.sfx = opts.efek ? root.Cerita.sfxPlan(pb, opts) : [];
+      if (opts.musik === false) pb.moodNow = root.Cerita.moodOf(Object.assign({}, pb, { mood: sc.mood }));   // warna film tetap ikut suasana
+      pb.cam = sc.cam || 'auto'; pb.camNow = pb.cam !== 'auto' && root.Cine.CAMS[pb.cam] ? pb.cam : root.Cine.autoCam(pb, si);
       plan.push(pb);
     });
     plan.push({ kind: 'tamat', setting: last.setting, time: last.time, rain: last.rain, chars: last.chars.slice(0, 3), beats: [{ who: 'narator', text: 'Tamat.', emotion: 'netral' }] });
+    var stories = plan.filter(function (p) { return p.kind === 'story'; });
+    plan[0].camNow = 'dorong'; plan[0].lookMood = stories.length ? stories[0].moodNow : 'tenang';
+    plan[plan.length - 1].camNow = 'tarik'; plan[plan.length - 1].lookMood = 'tenang';
     return { plan: plan, chars: chars, opts: opts };
   };
 
@@ -157,27 +162,40 @@
     }
     return st;
   }
+  App.cinematic = function (job) { return !job.opts || job.opts.gaya !== 'kartun'; };
   function drawSeg(ctx, sc, tt, job, noCaption) {
-    var st = stateAt(sc, tt), z = 1 + 0.04 * clamp(tt / sc.dur, 0, 1);
+    var st = stateAt(sc, tt), cine = App.cinematic(job), z = 1 + 0.04 * clamp(tt / sc.dur, 0, 1);
     var sf = Art.fxScreen(st.fx);
-    ctx.save(); ctx.translate(W / 2, H * 0.58); ctx.scale(z, z); ctx.translate(-W / 2, -H * 0.58);
+    ctx.save();
+    if (!cine) { ctx.translate(W / 2, H * 0.58); ctx.scale(z, z); ctx.translate(-W / 2, -H * 0.58); }
     if (sf.shake) ctx.translate(Math.sin(tt * 91) * sf.shake, Math.cos(tt * 77) * sf.shake * 0.8);
-    Art.drawStage(ctx, sc, job.chars, { t: tt + sc.start * 0.37, enterT: sc.kind === 'tamat' ? 99 : tt, emotions: st.emo, speaker: st.speaker, open: st.open, bt: st.bt, charScale: sc.kind === 'title' ? 0.8 : 1, props: st.props, fx: st.fx, extras: sc.extras });
+    Art.drawStage(ctx, sc, job.chars, { t: tt + sc.start * 0.37, enterT: sc.kind === 'tamat' ? 99 : tt, emotions: st.emo, speaker: st.speaker, open: st.open, bt: st.bt, charScale: sc.kind === 'title' ? 0.8 : 1, props: st.props, fx: st.fx, extras: sc.extras, cam: cine ? root.Cine.camAt(sc, tt) : null });
     ctx.restore();
     if (sf.flash) { ctx.fillStyle = 'rgba(255,255,255,' + sf.flash + ')'; ctx.fillRect(0, 0, W, H); }
+    if (cine) root.Cine.applyLook(ctx, sc, Math.round((sc.start + tt) * 30));
     drawShade(ctx);
-    if (sc.kind === 'title') drawTitleHero(ctx, job.title, job.author, tt);
-    else if (sc.kind === 'tamat') drawTamat(ctx, tt);
+    if (sc.kind === 'title') { if (cine) root.Cine.drawTitle(ctx, job.title, job.author, tt, S.font, S.accent); else drawTitleHero(ctx, job.title, job.author, tt); }
+    else if (sc.kind === 'tamat') { if (cine) root.Cine.drawTamat(ctx, tt, S.font); else drawTamat(ctx, tt); }
     else if (!noCaption && st.bi >= 0) {
       var b = sc.beats[st.bi];
       if (tt <= b.offset + b.dur + 0.25) { if (b.who !== 'narator' && job.chars[b.who]) drawSpeaker(ctx, job.chars[b.who]); drawCaption(ctx, b, tt - b.offset); }
     }
   }
   App.renderAt = function (ctx, job, t) {
-    var plan = job.plan, tl = job.timeline;
-    if (t >= tl.creditsAt) { drawCredits(ctx, t - tl.creditsAt, job.credit); drawProgress(ctx, t / tl.total); return; }
+    var plan = job.plan, tl = job.timeline, cine = App.cinematic(job);
+    if (t >= tl.creditsAt) {
+      drawCredits(ctx, t - tl.creditsAt, job.credit);
+      if (cine) { var ct = t - tl.creditsAt, ca = Math.max(1 - clamp(ct / 0.5, 0, 1), clamp((ct - (tl.total - tl.creditsAt - 0.6)) / 0.6, 0, 1)); if (ca > 0) { ctx.fillStyle = 'rgba(0,0,0,' + ca + ')'; ctx.fillRect(0, 0, W, H); } }
+      else drawProgress(ctx, t / tl.total);
+      return;
+    }
     var idx = 0; for (var i = 0; i < plan.length; i++) { if (t >= plan[i].start) idx = i; else break; }
     var sc = plan[idx], tt = t - sc.start;
+    if (cine) { // potong dengan gelap sesaat (dip to black), tanpa pil judul dan bilah kemajuan
+      drawSeg(ctx, sc, tt, job);
+      var dk = root.Cine.dipAt(sc, tt, idx === plan.length - 1); if (dk > 0.001) { ctx.fillStyle = 'rgba(0,0,0,' + dk + ')'; ctx.fillRect(0, 0, W, H); }
+      return;
+    }
     if (idx > 0 && tt < S.xfade) {
       var prev = plan[idx - 1]; drawSeg(ctx, prev, prev.dur, job, true);
       ctx.save(); ctx.globalAlpha = tt / S.xfade; drawSeg(ctx, sc, tt, job); ctx.restore();

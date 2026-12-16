@@ -1,4 +1,4 @@
-/* Video Cerita v1.1.0 - app-main.js: input cerita, alur membuat video, hasil, dan tes komponen */
+/* Video Cerita v2.0.0 - app-main.js: input cerita, alur membuat video, hasil, dan tes komponen */
 (function (root) {
   'use strict';
   var App = root.App, Art = root.Art, Cerita = root.Cerita, $ = function (s) { return document.querySelector(s); };
@@ -18,8 +18,9 @@
   try { var d = JSON.parse(localStorage.getItem(DRAFT) || 'null'); if (d) { FIELDS.forEach(function (f) { $(f).value = d[f] || (f === '#story' && d.text) || ''; }); (d.chk || []).forEach(function (v, i) { $(CHKS[i]).checked = v !== false; }); if (d.mode === 'full') setMode('full'); } } catch (e) { }
   FIELDS.forEach(function (s) { $(s).addEventListener('input', saveDraft); }); CHKS.forEach(function (s) { $(s).addEventListener('change', saveDraft); });
   $('#tabIdea').onclick = function () { setMode('idea'); }; $('#tabFull').onclick = function () { setMode('full'); };
-  function readOpts() { return { benda: $('#oBenda').checked, efek: $('#oEfek').checked, hiasan: $('#oHiasan').checked, musik: $('#oMusik').checked }; }
-  $('#sample').onclick = function () { var S = Cerita.SAMPLE; $('#title').value = S.title; $('#author').value = S.author || ''; $('#story').value = S.text; saveDraft(); };
+  function readOpts() { return { benda: $('#oBenda').checked, efek: $('#oEfek').checked, hiasan: $('#oHiasan').checked, musik: $('#oMusik').checked, gaya: $('#oGaya').value || 'sinematik' }; }
+  var sampleIdx = 0;
+  $('#sample').onclick = function () { var L = Cerita.SAMPLES || [Cerita.SAMPLE], S = L[sampleIdx++ % L.length]; $('#title').value = S.title; $('#author').value = S.author || ''; $('#story').value = S.text; saveDraft(); };
   $('#clear').onclick = function () { $('#title').value = ''; $('#author').value = ''; $('#story').value = ''; saveDraft(); };
   var IDEA = {
     title: 'Budi dan Layang-layang', idea: 'Budi takut gelap, tapi ia harus mengambil layang-layangnya di hutan saat sore. Kunang-kunang membantunya pulang.',
@@ -60,7 +61,7 @@
   window.addEventListener('beforeunload', function (e) { if (running) { e.preventDefault(); e.returnValue = ''; } });
 
   /* ---------- membuat video ---------- */
-  var STEPS = ['Storyboard', 'Suara', 'Rekam video', 'Selesai'];
+  var STEPS = ['Storyboard', 'Suara', 'Buat video', 'Selesai'];
   function setStep(n) { var ol = $('#steps'); ol.innerHTML = ''; STEPS.forEach(function (s, i) { var li = document.createElement('li'); li.textContent = (i + 1) + '. ' + s; li.className = i < n ? 'done' : i === n ? 'on' : ''; ol.appendChild(li); }); }
   function status(t) { $('#status').textContent = t; }
   function bar(p) { $('#pbar').style.width = Math.max(0, Math.min(100, p * 100)) + '%'; }
@@ -109,8 +110,15 @@
         onProgress: function (t, total) { bar(t / total); status('Merekam ' + Math.floor(t) + ' dari ' + Math.ceil(total) + ' detik. Biarkan tab ini tetap terbuka.'); },
         onWarn: function (m) { note('#msgs', 'warn', m); }
       };
-      setStep(2); bar(0); status('Mulai merekam…'); App.renderAt(c2, job, 0);
-      var blob = await App.renderVideo(job);
+      setStep(2); bar(0); status('Mulai membuat video…'); App.renderAt(c2, job, 0);
+      var recProgress = job.onProgress, blob = null, caps = bp.opts.cara === 'rekam' ? null : await App.fastCaps();
+      if (caps) { // mode cepat: frame digambar satu per satu lalu dijadikan MP4, tidak perlu menunggu real-time
+        job.onStage = status;
+        job.onProgress = function (t, total) { bar(t / total); status('Membuat video ' + Math.floor(t) + ' dari ' + Math.ceil(total) + ' detik (langsung MP4)…'); };
+        try { blob = await App.renderVideoFast(job, caps); job.fast = caps; }
+        catch (e) { console.warn('[VideoCerita] mode cepat gagal', e); note('#msgs', 'warn', 'Pembuatan MP4 langsung tidak berhasil (' + e.message + '), jadi video direkam real-time.'); job.onProgress = recProgress; }
+      }
+      if (!blob) blob = await App.renderVideo(job);
       setStep(3); bar(1); running = false;
       finish(blob, job, story);
     } catch (e) {
@@ -129,6 +137,8 @@
     var box = $('#doneMsgs'); box.innerHTML = '';
     var fps = job.frames / Math.max(1, job.recSeconds);
     var lines = [];
+    if (job.fast) lines.push(['est', 'Video ' + Math.round(job.timeline.total) + ' detik selesai dalam ' + Math.round(job.renderSeconds) + ' detik (langsung MP4, 30 fps penuh).']);
+    if (job.fast && job.fast.acodec === 'opus') lines.push(['warn', 'Browser ini menyimpan suara MP4 dalam format Opus. Bila aplikasi lain (misalnya Instagram) menolak videonya, pilih "Rekam real-time" di storyboard lalu buat ulang.']);
     if (ext === 'webm') lines.push(['warn', 'Browser ini merekam dalam format WebM. Sebagian aplikasi (misalnya Instagram) lebih suka MP4. Bila gagal diunggah, buka di Chrome terbaru atau ubah dulu ke MP4.']);
     if (fps < 22) lines.push(['warn', 'Frame rate rekaman rendah (' + fps.toFixed(0) + ' fps) karena komputer sedang berat. Tutup tab lain lalu ulangi agar gerakan lebih halus.']);
     if (job.audioClockFallback) lines.push(['warn', 'Jam audio tidak berjalan, jadi waktu memakai jam biasa. Suara dan gambar mungkin sedikit tidak pas. Periksa videonya.']);
@@ -197,6 +207,16 @@
     await t('Pustaka fonem (CDN)', function () { return headOK(App.CFG.phonemizeBases[0] + 'piper_phonemize.js'); });
     await t('ONNX Runtime (CDN)', function () { return headOK(App.CFG.ortBases[0] + 'ort.min.js'); });
     await t('Model suara Indonesia (Hugging Face)', function () { return headOK(App.CFG.hfBase + App.CFG.voiceFile + '.onnx.json'); });
+    await t('Gaya sinematik (kamera, warna film)', function () {
+      var cv = document.createElement('canvas'); cv.width = Art.W; cv.height = Art.H; var g = cv.getContext('2d');
+      var sc = { kind: 'story', setting: 'kamar', time: 'malam', rain: false, chars: [], beats: [{ text: 'Tok, tok, tok!' }], moodNow: 'seram', start: 0, dur: 4 };
+      sc.camNow = Cine.autoCam(sc, 0); Art.drawStage(g, sc, {}, { t: 1, cam: Cine.camAt(sc, 1) }); Cine.applyLook(g, sc, 3);
+      return 'kamera "' + Cine.CAMS[sc.camNow].label.toLowerCase() + '", ' + Cine.CAM_ORDER.length + ' gerak kamera';
+    });
+    await t('Pembuat MP4 langsung', async function () {
+      var c = await App.fastCaps(); if (!c) throw new Error('belum didukung browser ini; video akan direkam real-time');
+      return 'video H.264, suara ' + (c.acodec === 'aac' ? 'AAC (cocok untuk Instagram)' : 'Opus');
+    });
     await t('Perekam video', async function () { var m = App.pickMime(); if (m === null) throw new Error('MediaRecorder tidak didukung'); return /avc1/.test(m) ? 'MP4 (H.264)' : (m ? 'WebM' : 'format dipilih browser'); });
     await t('Web Worker + Web Audio', async function () { if (!window.Worker || !(window.AudioContext || window.webkitAudioContext)) throw new Error('tidak didukung'); return 'ok'; });
     await t('Penyimpanan (cache suara)', async function () { if (!window.caches) throw new Error('Cache Storage tidak tersedia, suara diunduh ulang tiap kali'); return 'ok'; });

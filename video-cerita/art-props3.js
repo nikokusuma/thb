@@ -1,4 +1,4 @@
-/* Video Cerita v1.1.0 - art-props3.js: benda di tanah dan di langit */
+/* Video Cerita v2.0.0 - art-props3.js: benda di tanah dan di langit */
 (function (root) {
   'use strict';
   var Art = root.Art, ell = Art.ell, fillOut = Art.fillOut, rrp = Art.rrp, OUT = Art.OUT, U = Art.propUtil, line = U.line, W = Art.W;

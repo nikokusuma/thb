@@ -1,4 +1,4 @@
-/* Video Cerita v1.1.0 - art-body.js: tubuh boneka, pose emosi, gerak bicara dan jalan */
+/* Video Cerita v2.0.0 - art-body.js: tubuh boneka, pose emosi, gerak bicara dan jalan */
 (function (root) {
   'use strict';
   var Art = root.Art, OUT = Art.OUT, ell = Art.ell, fillOut = Art.fillOut, RAD = Art.RAD, F = Art.face;
@@ -68,6 +68,7 @@
   // ch: {kind, look:{skin,hair,shirt,pants}}; st: {x,y,s,emotion,open,env,t,bt,walk,wt,lookx,seed,holds:[{id,side,age}]}
   Art.drawPuppet = function (g, ch, st) {
     var kind = ch.kind, K = Art.KINDS[kind] || Art.KINDS.anak_l, P = PROP[kind] || PROP.anak_l, L = ch.look || Art.defaultLook(kind, 0);
+    if (K.custom && Art.CREATURE && Art.CREATURE[kind]) { Art.CREATURE[kind](g, ch, st); return; }   // monster / hantu kecil (art-monster.js)
     var t = st.t || 0, em = st.emotion || 'netral', env = st.env || 0, seed = st.seed || 0;
     var talking = (st.open || 0) > 0.02 || env > 0.05;
     var po = poseOf(em, t, env, talking, seed, st.bt == null ? 9 : st.bt), sc = (st.s || 1) * po.sc;
