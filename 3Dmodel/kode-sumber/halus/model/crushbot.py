@@ -1,4 +1,4 @@
-"""Crush Bot v1.0 - model 3D robot tarung mini (desain asli) untuk game Crush Bot.
+"""Crush Bot v1.1 - model 3D robot tarung mini (desain asli) untuk game Crush Bot.
 Dibuat dengan halus.py v2.0: bodi = satu permukaan halus (SDF dilebur), roda dan senjata = Bagian kaku
 pada tulangnya masing-masing, semua lengkap dengan rangka tulang dan animasi.
 
@@ -19,7 +19,7 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import numpy as np
 from halus import *
 
-VERSI = '1.0'
+VERSI = '1.1'
 SOKET_Y = 0.16          # tinggi soket senjata dari tanah (sama untuk semua bodi)
 R_RODA = 0.13           # jari-jari ban
 RODA_X = 0.355          # jarak pusat roda dari sumbu tengah
@@ -28,7 +28,8 @@ LEBAR_RODA = 0.09
 def bahan_bodi():
     return {'cat': mat('#d8342c', .38, .1), 'cat2': mat('#f2c230', .4, .1), 'gelap': mat('#25272e', .6, .3),
             'logam': mat('#b9c0c8', .3, .8), 'ban': mat('#1d1d21', .85), 'velg': mat('#e8ecf0', .3, .6),
-            'lampu': mat('#7ff6ff', .25, emis='#3fd8ea'), 'kaca': mat('#18212d', .12, .2)}
+            'lampu': mat('#7ff6ff', .25, emis='#3fd8ea'), 'kaca': mat('#18212d', .12, .2),
+            'nyala': mat('#ffb340', .3, emis='#ff7a10')}
 
 def bahan_senjata():
     return {'aksen': mat('#f2c230', .4, .1), 'gelap': mat('#25272e', .6, .3), 'logam': mat('#aeb6bf', .3, .85),
@@ -231,7 +232,15 @@ RODA = ['roda_depan_kanan', 'roda_depan_kiri', 'roda_belakang_kanan', 'roda_bela
 def getar(t, D, a=.004):
     return {'badan': (a * .4 * gel(t, D, 3, .7), 0, a * .5 * gel(t, D, 2, 1.3), 0, a * gel(t, D, 4), 0)}
 
-def klip_bodi(ada_antena):
+def klip_bodi(ada_antena, ekstra=None):
+    """ekstra(nama_klip, t, D) -> kamus gabung(...) untuk tulang tambahan bodi (baling, kipas, kabin, bak, api ...)."""
+    dasar = _klip_bodi_dasar(ada_antena)
+    if not ekstra: return dasar
+    def bungkus(nm, f, D):
+        return lambda t, D=D: {**f(t, D), **ekstra(nm, t, D)}
+    return [(nm, D, bungkus(nm, f, D), lp) for nm, D, f, lp in dasar]
+
+def _klip_bodi_dasar(ada_antena):
     def ant(t, D, a=.12):
         return {'antena': (a * gel(t, D, 1, .4), 0, a * .6 * gel(t, D, 1, 1.9))} if ada_antena else {}
     def diam(t, D=2.0): return gabung(getar(t, D), ant(t, D, .08))
@@ -406,13 +415,529 @@ def senjata_bor():
 SENJATA = {'pendorong': senjata_pendorong, 'baji': senjata_baji, 'gergaji': senjata_gergaji,
            'palu': senjata_palu, 'capit': senjata_capit, 'bor': senjata_bor}
 
+
+# ================================================================ v1.1: 16 bodi baru + 4 senjata baru
+TAU = 2 * np.pi
+
+def kaku(B, res=.004, seg=2000):
+    b = Bagian(B, res=res, segitiga=seg); b.perhalus = 0; return b
+
+def bilah_radial(b, C, sumbu_putar, n, panjang, lebar, tebal, bahan, sudut0=0.0, miring=.35):
+    """Bilah baling-baling/kipas di sekitar pusat C, berputar pada sumbu 'z' (bilah di bidang XY) atau 'y' (bidang XZ)."""
+    for i in range(n):
+        a = sudut0 + TAU * i / n
+        if sumbu_putar == 'z':
+            u = np.array([np.cos(a), np.sin(a), 0.]); v = np.array([-np.sin(a), np.cos(a), 0.]); w = np.array([0, 0, 1.])
+        else:
+            u = np.array([np.cos(a), 0., np.sin(a)]); v = np.array([-np.sin(a), 0., np.cos(a)]); w = np.array([0, 1., 0])
+        R = np.stack([u, v * np.cos(miring) + w * np.sin(miring), -v * np.sin(miring) + w * np.cos(miring)], 1)
+        b.tambah(kotak(C + u * panjang / 2, (panjang, lebar, tebal), min(tebal, lebar) * .45, R), None, bahan, k=.006)
+
+def jendela(m, c, ukuran, rad=.012):
+    m.cat(kotak(c, ukuran, rad), 'kaca')
+
+def lampu_depan(m, z, y, x=.17, r=(.035, .022, .03)):
+    for sx in (-1, 1): m.cat(elips((sx * x, y, z), r), 'lampu')
+
+def lis_tapak(m, x_luar, z0, z1, langkah=.055):
+    """Alur rantai tapak di sisi luar penutup roda (cat gelap)."""
+    def fn(P):
+        return np.maximum(np.abs(np.mod(P[:, 2], langkah) - langkah / 2) - .011, x_luar - .02 - np.abs(P[:, 0]))
+    m.cat(daerah(fn, (-1, .04, z0), (1, .3, z1)), 'ban')
+
+# ---------------- seri Mobil
+def bodi_jip():
+    """Jip: kotak off-road dengan palang guling, ban cadangan di belakang, kursi terbuka."""
+    b = Bodi('Bodi Jip', .45, antena=(.22, .26, -.38)); m = b.m
+    b.sasis()
+    m.tambah(kotak((0, .17, -.02), (.6, .14, .84), .045), 'badan', 'cat', k=.02, lentur=.1)
+    m.tambah(kotak((0, .255, .22), (.54, .07, .34), .04), 'badan', 'cat', k=.03, lentur=.1)           # kap mesin
+    m.tambah(kotak((0, .33, .05), (.52, .13, .03), .012, rotx(-.25)), 'badan', 'kaca', k=.01, lentur=.05)   # kaca depan
+    for sx in (-1, 1):
+        m.tambah(tabung_jalur([(sx * .25, .24, -.06), (sx * .25, .43, -.1), (sx * .25, .25, -.36)], .02), 'badan', 'gelap', k=.012, lentur=.05)
+        m.tambah(kotak((sx * .12, .28, -.14), (.17, .1, .15), .03), 'badan', 'gelap', k=.02, lentur=.05)  # kursi
+    m.tambah(kapsul((-.25, .43, -.1), (.25, .43, -.1), .02), 'badan', 'gelap', k=.012, lentur=.05)       # palang guling
+    m.tambah(torus((0, .25, -.465), .085, .035, rotx(np.pi / 2)), 'badan', 'ban', k=.015, lentur=.05)   # ban cadangan
+    m.tambah(silinder((0, .25, -.47), (0, .25, -.44), .055, .008), 'badan', 'velg', k=.01, lentur=.05)
+    b.soket(); b.potong_bawah()
+    m.cat(kotak((0, .2, -.02), (.62, .025, .86), .01), 'cat2')
+    for x in (-.09, -.03, .03, .09): m.cat(kotak((x, .2, .44), (.025, .07, .04), .008), 'gelap')   # gril
+    lampu_depan(m, .43, .22, .2)
+    b.antena_bagian(.2); b.roda()
+    return b
+
+def bodi_formula():
+    """Formula: mobil balap roda terbuka, hidung ramping, sayap depan dan belakang, pembalap berhelm."""
+    b = Bodi('Bodi Formula', .46, z_roda=(.29, -.3)); m = b.m
+    b.sasis(lebar=.32, z0=-.4)
+    m.tambah(prisma([(-.08, .07), (.46, .07), (.46, .12), (.1, .22), (-.08, .22)], .14, .03), 'badan', 'cat', k=.02, lentur=.1)
+    m.tambah(kotak((0, .17, -.17), (.34, .17, .48), .06), 'badan', 'cat', k=.04, lentur=.1)
+    for sx in (-1, 1): m.tambah(elips((sx * .2, .15, -.13), (.085, .06, .2)), 'badan', 'cat', k=.04, lentur=.1)   # sidepod
+    m.tambah(elips((0, .3, -.07), .065), 'badan', 'cat2', k=.015, lentur=.05)                       # helm
+    m.tambah(kapsul((0, .29, -.18), (0, .25, -.38), .05, .04), 'badan', 'cat', k=.03, lentur=.05)     # kotak udara
+    m.tambah(kotak((0, .085, .44), (.54, .02, .08), .008), 'badan', 'cat2', k=.012, lentur=.05)       # sayap depan
+    for sx in (-1, 1):
+        m.tambah(kapsul((sx * .1, .24, -.36), (sx * .1, .37, -.41), .014), 'badan', 'gelap', k=.01, lentur=.05)
+    m.tambah(kotak((0, .38, -.42), (.5, .025, .1), .01), 'badan', 'cat2', k=.012, lentur=.05)         # sayap belakang
+    b.soket(); b.potong_bawah()
+    m.cat(elips((0, .3, -.03), (.07, .03, .04)), 'kaca')                                              # kaca helm
+    m.cat(daerah(lambda P: np.maximum(np.abs(P[:, 0]) - .02, .18 - P[:, 1]), (-1, .1, -.1), (1, .4, .5)), 'cat2')   # garis tengah
+    m.cat(elips((0, .23, -.07), (.1, .03, .1)), 'gelap')                                              # lubang kokpit
+    b.roda()
+    return b
+
+def bodi_pikap():
+    """Pikap: kabin depan, bak terbuka di belakang dengan peti, lampu sorot di atap."""
+    b = Bodi('Bodi Pikap', .45); m = b.m
+    b.sasis()
+    m.tambah(kotak((0, .16, -.02), (.6, .1, .86), .04), 'badan', 'cat', k=.02, lentur=.1)
+    m.tambah(kotak((0, .21, .34), (.56, .1, .2), .04), 'badan', 'cat', k=.03, lentur=.1)              # kap
+    m.tambah(kotak((0, .29, .12), (.56, .2, .28), .05), 'badan', 'cat', k=.03, lentur=.1)             # kabin
+    m.tambah(kotak((0, .24, -.25), (.58, .13, .38), .03), 'badan', 'cat', k=.02, lentur=.1)           # bak
+    m.kurang(kotak((0, .29, -.25), (.5, .14, .32), .02), k=.01)
+    m.tambah(kotak((0, .24, -.22), (.26, .08, .14), .015), 'badan', 'gelap', k=.006, lentur=.05)      # peti
+    m.tambah(kotak((0, .4, .14), (.36, .03, .05), .012), 'badan', 'gelap', k=.01, lentur=.05)         # palang lampu
+    b.soket(); b.potong_bawah()
+    jendela(m, (0, .32, .26), (.44, .085, .1), .02); jendela(m, (-.28, .32, .11), (.1, .085, .19), .02); jendela(m, (.28, .32, .11), (.1, .085, .19), .02)
+    b.segitiga = 7000
+    for x in (-.12, -.04, .04, .12): m.cat(elips((x, .41, .165), (.022, .014, .012)), 'lampu')
+    m.cat(kotak((0, .2, -.02), (.62, .02, .86), .008), 'cat2')
+    lampu_depan(m, .44, .21, .19)
+    b.roda()
+    return b
+
+def bodi_sedan():
+    """Sedan sport: kabin trapesium dengan kaca melingkar, spoiler kecil, garis balap ganda."""
+    b = Bodi('Bodi Sedan', .46); m = b.m
+    b.sasis()
+    m.tambah(kotak((0, .16, .0), (.58, .13, .88), .05), 'badan', 'cat', k=.02, lentur=.1)
+    m.tambah(prisma([(-.22, .2), (.2, .2), (.08, .35), (-.14, .35)], .25, .03, .3, .2), 'badan', 'cat', k=.03, lentur=.1)
+    for sx in (-1, 1): m.tambah(kapsul((sx * .17, .22, -.42), (sx * .17, .27, -.43), .012), 'badan', 'gelap', k=.01, lentur=.05)
+    m.tambah(kotak((0, .28, -.44), (.44, .02, .07), .008), 'badan', 'cat2', k=.01, lentur=.05)        # spoiler
+    b.soket(); b.potong_bawah()
+    m.cat(daerah(lambda P: np.maximum.reduce([.25 - P[:, 1], P[:, 1] - .335, .025 - np.abs(P[:, 2] + .02)])), 'kaca')
+    m.cat(daerah(lambda P: np.maximum(np.abs(np.abs(P[:, 0]) - .06) - .018, .2 - P[:, 1])), 'cat2')
+    lampu_depan(m, .45, .19, .19, (.05, .018, .03))
+    for sx in (-1, 1): m.cat(elips((sx * .2, .19, -.45), (.05, .016, .03)), 'lampu')
+    b.roda()
+    return b
+
+# ---------------- seri Mesin Berat
+def penutup_tapak(m, b, z0=-.4, z1=.42):
+    for sx in (-1, 1):
+        m.tambah(kotak((sx * .36, .145, (z0 + z1) / 2), (.13, .2, z1 - z0), .075), 'badan', 'gelap', k=.012, lentur=.05)
+    lis_tapak(m, .425, z0 - .05, z1 + .05)
+
+def bodi_buldoser():
+    """Buldoser: tapak rantai, kabin berpalang, cerobong knalpot, garis bahaya."""
+    b = Bodi('Bodi Buldoser', .46); m = b.m
+    m.tulang('cerobong', 'badan', (.14, .5, .2))
+    b.sasis(lebar=.5)
+    penutup_tapak(m, b)
+    m.tambah(kotak((0, .24, .14), (.44, .17, .34), .04), 'badan', 'cat', k=.03, lentur=.1)           # mesin
+    m.tambah(kotak((0, .35, -.13), (.38, .22, .3), .04), 'badan', 'cat', k=.03, lentur=.1)            # kabin
+    m.tambah(kotak((0, .47, -.13), (.44, .03, .36), .012), 'badan', 'gelap', k=.01, lentur=.05)       # atap
+    for sx in (-1, 1):
+        for sz in (-1, 1): m.tambah(kapsul((sx * .2, .25, -.13 + sz * .16), (sx * .2, .47, -.13 + sz * .16), .015), 'badan', 'gelap', k=.008, lentur=.05)
+    m.tambah(silinder((.14, .32, .2), (.14, .49, .2), .025, .006), 'badan', 'gelap', k=.01, lentur=.05)   # knalpot
+    b.soket(); b.potong_bawah()
+    jendela(m, (0, .38, .02), (.3, .1, .03)); jendela(m, (-.19, .38, -.13), (.03, .1, .22)); jendela(m, (.19, .38, -.13), (.03, .1, .22))
+    for y in (.2, .26): m.cat(kotak((0, y, .31), (.46, .028, .08), .01), 'cat2')                     # garis muka mesin
+    lampu_depan(m, .31, .3, .15)
+    b.roda()
+    return b
+
+def bodi_ekskavator():
+    """Ekskavator: tapak rantai, kabin berputar, lengan dan sekop terlipat ke belakang."""
+    b = Bodi('Bodi Ekskavator', .45); m = b.m; B = b.B
+    m.tulang('kabin', 'badan', (0, .25, -.02))
+    m.tulang('lengan_atas', 'kabin', (.13, .36, .02))
+    m.tulang('lengan_bawah', 'lengan_atas', (.13, .6, -.22))
+    b.sasis(lebar=.5)
+    penutup_tapak(m, b)
+    m.tambah(kotak((0, .2, -.02), (.5, .08, .78), .03), 'badan', 'gelap', k=.02, lentur=.1)
+    b.soket(); b.potong_bawah()
+    k = kaku(B, .004, 3500)
+    k.tambah(silinder((0, .23, -.02), (0, .27, -.02), .25, .01), None, 'gelap', k=.006)
+    k.tambah(kotak((0, .33, -.1), (.46, .13, .46), .035), None, 'cat', k=.01)                         # rumah mesin
+    k.tambah(kotak((-.12, .45, .06), (.2, .17, .2), .035), None, 'cat', k=.01)                        # kabin operator
+    k.tambah(elips((0, .32, -.33), (.22, .08, .07)), None, 'cat', k=.02)                              # pemberat
+    k.cat(kotak((-.12, .47, .16), (.16, .1, .03), .01), 'kaca'); k.cat(kotak((-.22, .47, .06), (.03, .1, .14), .01), 'kaca')
+    k.cat(kotak((0, .3, -.1), (.48, .02, .48), .005), 'cat2')
+    m.pasang(k, 'kabin')
+    la = kaku(B, .004, 2000)
+    la.tambah(tabung_jalur([(.13, .36, .02), (.13, .56, -.08), (.13, .6, -.22)], .035), None, 'cat2', k=.01)
+    la.tambah(silinder((.09, .36, .02), (.17, .36, .02), .03, .006), None, 'logam', k=.004)
+    la.tambah(kapsul((.13, .33, .06), (.13, .5, -.06), .015), None, 'logam', k=.006)                  # silinder hidrolik
+    m.pasang(la, 'lengan_atas')
+    lb = kaku(B, .004, 2000)
+    lb.tambah(kapsul((.13, .6, -.22), (.13, .45, -.42), .028), None, 'cat2', k=.01)
+    lb.tambah(silinder((.09, .6, -.22), (.17, .6, -.22), .026, .006), None, 'logam', k=.004)
+    lb.tambah(kotak((.13, .42, -.45), (.14, .08, .1), .02, rotx(.5)), None, 'gelap', k=.012)          # sekop
+    for x in (.08, .13, .18): lb.tambah(kapsul((x, .37, -.42), (x, .345, -.4), .01, .006), None, 'logam', k=.004)
+    m.pasang(lb, 'lengan_bawah')
+    b.roda()
+    def ekstra(nm, t, D):
+        if nm == 'Menang':
+            u = kunci(t, [(0, 0), (.3, 0), (.7, 1), (1.2, 1), (D, 0)])
+            return gabung({'kabin': (0, TAU * ss(t / D), 0), 'lengan_atas': (-.45 * u, 0, 0), 'lengan_bawah': (.5 * u, 0, 0)})
+        if nm == 'Kena':
+            a = kunci(t, [(0, 0), (.1, 1), (.3, -.5), (.5, .2), (D, 0)])
+            return gabung({'kabin': (0, .12 * a, 0), 'lengan_atas': (.15 * a, 0, 0), 'lengan_bawah': (-.2 * a, 0, 0)})
+        return gabung({'kabin': (0, .12 * gel(t, D, 1), 0), 'lengan_atas': (.04 * gel(t, D, 1, .8), 0, 0), 'lengan_bawah': (.06 * gel(t, D, 1, 1.4), 0, 0)})
+    b.ekstra = ekstra
+    return b
+
+def bodi_lokomotif():
+    """Lokomotif uap: ketel silinder, cerobong, kubah uap, kabin masinis, cincin emas."""
+    b = Bodi('Bodi Lokomotif', .46); m = b.m
+    m.tulang('cerobong', 'badan', (0, .56, .26))
+    b.sasis(lebar=.5)
+    m.tambah(silinder((0, .27, .37), (0, .27, -.14), .16, .025), 'badan', 'cat', k=.03, lentur=.1)     # ketel
+    m.tambah(silinder((0, .27, .37), (0, .27, .41), .15, .012), 'badan', 'gelap', k=.01, lentur=.05)
+    m.tambah(kotak((0, .32, -.28), (.48, .26, .26), .04), 'badan', 'cat', k=.03, lentur=.1)           # kabin
+    m.tambah(kotak((0, .46, -.28), (.54, .03, .32), .012), 'badan', 'gelap', k=.01, lentur=.05)       # atap
+    m.tambah(silinder((0, .4, .26), (0, .52, .26), .045, .01), 'badan', 'gelap', k=.015, lentur=.05)  # cerobong
+    m.tambah(silinder((0, .52, .26), (0, .56, .26), .065, .012), 'badan', 'gelap', k=.012, lentur=.05)
+    m.tambah(elips((0, .42, .04), .065), 'badan', 'cat2', k=.02, lentur=.05)                          # kubah uap
+    for sx in (-1, 1): m.tambah(kotak((sx * .25, .18, .1), (.07, .02, .6), .008), 'badan', 'gelap', k=.01, lentur=.05)
+    b.soket(); b.potong_bawah()
+    for zc in (.3, .15, -.02): m.cat(daerah(lambda P, zc=zc: np.maximum(np.abs(P[:, 2] - zc) - .012, .2 - P[:, 1]), (-1, .1, zc - .05), (1, .5, zc + .05)), 'cat2')
+    jendela(m, (-.24, .36, -.28), (.03, .1, .14)); jendela(m, (.24, .36, -.28), (.03, .1, .14))
+    m.cat(elips((0, .4, .41), (.04, .04, .03)), 'lampu')
+    b.roda()
+    return b
+
+def bodi_truktambang():
+    """Truk tambang: kabin di samping, bak jungkit raksasa yang terangkat saat menang."""
+    b = Bodi('Bodi Truk Tambang', .45); m = b.m; B = b.B
+    m.tulang('bak', 'badan', (0, .28, -.42))
+    b.sasis(lebar=.58)
+    m.tambah(kotak((0, .21, .0), (.58, .1, .86), .035), 'badan', 'gelap', k=.02, lentur=.1)
+    m.tambah(kotak((0, .27, .33), (.6, .06, .22), .03), 'badan', 'cat', k=.02, lentur=.1)             # dek depan
+    m.tambah(kotak((-.15, .36, .3), (.24, .16, .18), .04), 'badan', 'cat', k=.03, lentur=.1)          # kabin
+    m.tambah(kotak((.12, .31, .32), (.2, .08, .16), .03), 'badan', 'cat', k=.03, lentur=.1)           # mesin
+    b.soket(); b.potong_bawah()
+    jendela(m, (-.15, .39, .39), (.2, .08, .03)); jendela(m, (-.27, .39, .3), (.03, .08, .14))
+    m.cat(kotak((0, .27, .44), (.4, .035, .03), .01), 'gelap')
+    lampu_depan(m, .44, .27, .26, (.03, .02, .02))
+    bk = kaku(B, .005, 3000)
+    bk.tambah(kotak((0, .37, -.13), (.64, .18, .62), .04), None, 'cat2', k=.01)
+    bk.kurang(kotak((0, .43, -.15), (.54, .18, .52), .03), k=.008)
+    bk.tambah(kotak((0, .465, .21), (.64, .03, .2), .012), None, 'cat2', k=.01)                       # atap pelindung kabin
+    for z in (-.3, -.1, .1): bk.tambah(kotak((0, .37, z), (.67, .14, .025), .01), None, 'cat2', k=.006)   # rusuk
+    m.pasang(bk, 'bak')
+    b.roda()
+    def ekstra(nm, t, D):
+        if nm == 'Menang': return gabung({'bak': (-.65 * kunci(t, [(0, 0), (.3, 0), (.75, 1), (1.15, 1), (D, 0)]), 0, 0)})
+        if nm == 'Kena': return gabung({'bak': (-.08 * kunci(t, [(0, 0), (.1, 1), (.3, -.4), (D, 0)]), 0, 0)})
+        return gabung({'bak': (-.005 * (1 + gel(t, D, 2)), 0, 0)})
+    b.ekstra = ekstra
+    return b
+
+# ---------------- seri Elemen Alam
+def bodi_api():
+    """Api: tempurung dengan tiga jambul api berliku yang menyala di ujungnya, mata menyala."""
+    b = Bodi('Bodi Api', .45); m = b.m
+    jambul = {'api_tengah': ((0, .29, .08), .085, 0), 'api_kiri': ((.13, .26, .02), .062, 1), 'api_kanan': ((-.13, .26, .02), .062, -1)}
+    for n, (a, r, s) in jambul.items(): m.tulang(n, 'badan', a)
+    b.sasis()
+    m.tambah(elips((0, .18, -.02), (.29, .14, .4)), 'badan', 'cat', k=.03, lentur=.1)
+    m.tambah(elips((0, .2, .3), (.17, .1, .12)), 'badan', 'gelap', k=.04, lentur=.1)
+    ujung = {}
+    for n, (a, r, s) in jambul.items():
+        a = np.array(a); tinggi = 1.0 if s == 0 else .8
+        titik = [a + np.array([s * .02 + .03 * np.sin(k * 1.9 + s), .055 * k * tinggi, -.07 * k]) for k in range(5)]
+        for k in range(4):
+            m.tambah(kapsul(titik[k], titik[k + 1], r * (1 - k * .22), r * (1 - (k + 1) * .22) + .004), n, 'cat2', k=.03, lentur=.08)
+        lidah = a + np.array([s * .05 - .04 * (s == 0), .08 * tinggi, -.06])                       # lidah api kecil
+        m.tambah(kapsul(a + np.array([0, .02, 0]), lidah + np.array([s * .05 + .05 * (s == 0), .05, -.06]), r * .55, .006), n, 'cat2', k=.03, lentur=.08)
+        ujung[n] = titik
+    b.soket(); b.potong_bawah()
+    for n, titik in ujung.items():
+        r = jambul[n][1]
+        for k in (3, 4): m.cat(elips(titik[k], r * (1 - k * .2) + .03), 'nyala')                      # ujung api menyala
+    for x in (-.075, .075): m.cat(elips((x, .24, .4), (.035, .02, .04)), 'nyala')
+    m.cat(daerah(lambda P: np.maximum(np.abs(P[:, 1] - .15) - .01, -P[:, 2] - .3), (-1, .1, -.5), (1, .2, .5)), 'cat2')
+    b.roda()
+    def ekstra(nm, t, D):
+        f = 2.2 if nm in ('Maju', 'Mundur', 'Belok_Kiri', 'Belok_Kanan') else 1
+        k2 = 3 if nm != 'Diam' else 2
+        return gabung({'api_tengah': (.07 * f * gel(t, D, k2), 0, .06 * gel(t, D, k2, 1)),
+                       'api_kiri': (.09 * f * gel(t, D, k2, .7), 0, .1 * gel(t, D, k2, 2)),
+                       'api_kanan': (.09 * f * gel(t, D, k2, 1.6), 0, -.1 * gel(t, D, k2, 2.6))})
+    b.ekstra = ekstra
+    return b
+
+def bodi_es():
+    """Es: tempurung beku dengan kristal-kristal runcing bersudut di punggung."""
+    b = Bodi('Bodi Es', .45); m = b.m
+    b.sasis()
+    m.tambah(elips((0, .17, -.02), (.29, .13, .4)), 'badan', 'cat', k=.03, lentur=.1)
+    m.tambah(elips((0, .19, .3), (.16, .09, .12)), 'badan', 'cat', k=.04, lentur=.1)
+    kristal = [((0, .33, -.06), (.08, .26, .08), (-.45, 0, .78)), ((.14, .29, .04), (.06, .18, .06), (-.3, 0, .4)),
+               ((-.14, .29, .04), (.06, .18, .06), (-.3, 0, 1.2)), ((.11, .3, -.22), (.07, .2, .07), (-.6, 0, .3)),
+               ((-.11, .3, -.22), (.07, .2, .07), (-.6, 0, 1.3)), ((0, .29, .14), (.05, .13, .05), (-.2, 0, .78))]
+    for c, uk, (rx, ry, rz) in kristal:
+        R = rotx(rx) @ roty(ry) @ rotz(rz)
+        arah = R @ np.array([0, 1., 0]); c = np.array(c); h = uk[1]
+        m.tambah(kapsul(c - arah * h * .45, c + arah * h * .55, uk[0] * .75, .004), 'badan', 'cat2', k=.015, lentur=.05)
+    b.soket(); b.potong_bawah()
+    for x in (-.07, .07): m.cat(elips((x, .22, .41), (.04, .015, .03)), 'lampu')
+    b.roda()
+    return b
+
+def bodi_batu():
+    """Batu: gumpalan batu besar yang menyatu, retakan gelap, tambalan lumut."""
+    b = Bodi('Bodi Batu', .45); m = b.m
+    b.sasis()
+    gumpal = [((0, .2, -.02), (.27, .15, .36)), ((.12, .24, .14), (.14, .11, .15)), ((-.13, .25, -.12), (.15, .12, .16)),
+              ((.1, .27, -.2), (.12, .1, .12)), ((-.08, .28, .1), (.12, .1, .12)), ((0, .22, .3), (.17, .1, .12))]
+    for c, r in gumpal: m.tambah(elips(c, r), 'badan', 'cat', k=.06, lentur=.1)
+    b.soket(); b.potong_bawah()
+    for jalur in ([(-.05, .36, .2), (.02, .37, .05), (-.04, .37, -.1), (.04, .35, -.25)], [(.02, .37, .05), (.15, .33, .02), (.24, .25, .05)],
+                  [(-.04, .37, -.1), (-.18, .33, -.16), (-.27, .24, -.2)]):
+        m.cat(tabung_jalur(jalur, .015), 'gelap')
+    for c, r in (((.15, .32, -.12), .06), ((-.12, .33, .12), .05), ((.0, .3, -.32), .05)): m.cat(elips(c, (r, .2, r)), 'cat2')
+    m.cat(kotak((0, .25, .41), (.18, .025, .06), .01), 'gelap')
+    for x in (-.05, .05): m.cat(elips((x, .25, .41), (.025, .014, .04)), 'lampu')
+    b.roda()
+    return b
+
+def bodi_angin():
+    """Angin: tubuh tetesan air yang ramping, sirip pusaran, turbin berputar di punggung."""
+    b = Bodi('Bodi Angin', .46); m = b.m; B = b.B
+    m.tulang('turbin', 'badan', (0, .37, -.22))
+    b.sasis(lebar=.5)
+    m.tambah(elips((0, .19, -.02), (.27, .13, .43)), 'badan', 'cat', k=.03, lentur=.1)
+    for sx in (-1, 1):
+        m.tambah(tabung_jalur([(sx * .24, .16, .3), (sx * .28, .22, .05), (sx * .22, .29, -.15), (sx * .12, .33, -.24)], .018), 'badan', 'cat2', k=.02, lentur=.05)
+        m.tambah(kapsul((sx * .07, .28, -.2), (sx * .07, .34, -.22), .014), 'badan', 'gelap', k=.012, lentur=.05)
+    m.tambah(torus((0, .37, -.22), .11, .018, rotx(np.pi / 2)), 'badan', 'gelap', k=.012, lentur=.05)   # rumah turbin
+    b.soket(); b.potong_bawah()
+    m.cat(elips((0, .27, .18), (.1, .05, .14)), 'kaca')
+    lampu_depan(m, .44, .17, .12, (.04, .015, .03))
+    t = kaku(B, .003, 1500)
+    t.tambah(elips((0, .37, -.22), (.03, .03, .025)), None, 'logam', k=.004)
+    bilah_radial(t, np.array([0, .37, -.22]), 'z', 5, .085, .035, .008, 'cat2', miring=.5)
+    m.pasang(t, 'turbin')
+    b.roda()
+    def ekstra(nm, t2, D):
+        n = {'Diam': 2, 'Maju': 3, 'Mundur': 3, 'Belok_Kiri': 2, 'Belok_Kanan': 2}.get(nm, 0)
+        if nm in ('Kena', 'Menang'): return gabung({'turbin': (0, 0, TAU * 2 * ss(t2 / D))})
+        return gabung({'turbin': (0, 0, TAU * n * t2 / D)})
+    b.ekstra = ekstra
+    return b
+
+# ---------------- seri Pesawat & Kapal
+def bodi_jet():
+    """Jet: badan ramping, sayap tinggi tersapu ke belakang, sirip ekor, kanopi, nosel menyala."""
+    b = Bodi('Bodi Jet', .46); m = b.m
+    b.sasis(lebar=.34)
+    m.tambah(kapsul((0, .21, .36), (0, .23, -.34), .07, .12), 'badan', 'cat', k=.04, lentur=.1)
+    for sx in (-1, 1):
+        m.tambah(kotak((sx * .27, .3, -.1), (.34, .022, .2), .009, roty(-sx * .45)), 'badan', 'cat2', k=.02, lentur=.05)
+        m.tambah(kapsul((sx * .08, .22, -.05), (sx * .1, .29, -.1), .04), 'badan', 'cat', k=.03, lentur=.05)     # akar sayap
+        m.tambah(kotak((sx * .13, .29, -.38), (.16, .016, .08), .006, roty(-sx * .4)), 'badan', 'cat2', k=.012, lentur=.05)
+        m.tambah(elips((sx * .09, .2, .07), (.04, .045, .08)), 'badan', 'gelap', k=.02, lentur=.05)  # saluran udara
+    m.tambah(kotak((0, .38, -.33), (.022, .17, .14), .008, rotx(-.35)), 'badan', 'cat2', k=.015, lentur=.05)   # sirip tegak
+    m.tambah(silinder((0, .23, -.4), (0, .23, -.46), .075, .01), 'badan', 'gelap', k=.012, lentur=.05)
+    b.soket(); b.potong_bawah()
+    m.cat(elips((0, .3, .12), (.065, .06, .15)), 'kaca')
+    m.cat(elips((0, .23, -.465), (.055, .055, .02)), 'lampu')
+    for sx in (-1, 1): m.cat(elips((sx * .42, .3, -.17), (.03, .03, .03)), 'lampu')
+    b.roda()
+    return b
+
+def bodi_roket():
+    """Roket: tabung dengan kerucut hidung, tiga sirip, jendela bundar, nosel menyala."""
+    b = Bodi('Bodi Roket', .44); m = b.m
+    b.sasis(lebar=.4)
+    m.tambah(silinder((0, .25, .24), (0, .25, -.36), .15, .03), 'badan', 'cat', k=.03, lentur=.1)
+    m.tambah(kapsul((0, .25, .2), (0, .27, .43), .15, .025), 'badan', 'cat2', k=.03, lentur=.1)      # hidung
+    for a in (np.pi / 2, np.pi / 6, 5 * np.pi / 6):
+        u = np.array([np.cos(a), np.sin(a), 0])
+        R = np.stack([u, np.array([-np.sin(a), np.cos(a), 0]), [0, 0, 1]], 1)
+        m.tambah(kotak(np.array([0, .25, -.3]) + u * .2, (.14, .022, .18), .009, R), 'badan', 'cat2', k=.02, lentur=.05)
+    m.tambah(silinder((0, .25, -.36), (0, .25, -.44), .1, .015), 'badan', 'gelap', k=.015, lentur=.05)
+    b.soket(); b.potong_bawah()
+    for z in (.12, -.08): m.cat(daerah(lambda P, z=z: np.abs(P[:, 2] - z) - .018, (-1, 0, z - .05), (1, 1, z + .05)), 'cat2')
+    for sx in (-1, 1): m.cat(elips((sx * .15, .27, .02), (.03, .04, .04)), 'kaca')
+    m.cat(elips((0, .25, -.445), (.075, .075, .02)), 'lampu')
+    b.roda()
+    return b
+
+def bodi_kapalselam():
+    """Kapal selam: lambung lonjong, menara dengan periskop berputar, sirip selam, baling-baling."""
+    b = Bodi('Bodi Kapal Selam', .46); m = b.m; B = b.B
+    m.tulang('periskop', 'badan', (0, .44, .06))
+    m.tulang('baling', 'badan', (0, .22, -.49))
+    b.sasis(lebar=.42)
+    m.tambah(elips((0, .22, -.02), (.22, .13, .47)), 'badan', 'cat', k=.03, lentur=.1)
+    m.tambah(kotak((0, .37, .03), (.08, .15, .2), .04), 'badan', 'cat', k=.03, lentur=.1)             # menara
+    for sx in (-1, 1):
+        m.tambah(kotak((sx * .1, .39, .06), (.11, .012, .05), .005), 'badan', 'cat2', k=.01, lentur=.05)
+        m.tambah(kotak((sx * .17, .22, -.38), (.13, .012, .06), .005), 'badan', 'cat2', k=.01, lentur=.05)
+    m.tambah(kotak((0, .31, -.41), (.012, .1, .07), .005), 'badan', 'cat2', k=.01, lentur=.05)
+    m.tambah(kapsul((0, .22, -.43), (0, .22, -.48), .03), 'badan', 'logam', k=.01, lentur=.05)
+    b.soket(); b.potong_bawah()
+    for z in (.25, .12, -.01, -.14): 
+        for sx in (-1, 1): m.cat(elips((sx * .2, .25, z), (.04, .028, .028)), 'kaca')
+    m.cat(elips((0, .35, -.2), (.05, .2, .05)), 'gelap')
+    p = kaku(B, .0025, 1000)
+    p.tambah(kapsul((0, .43, .06), (0, .55, .06), .012), None, 'logam', k=.004)
+    p.tambah(kotak((0, .555, .075), (.028, .028, .05), .008), None, 'gelap', k=.004)
+    p.cat(elips((0, .555, .1), (.012, .012, .01)), 'kaca')
+    m.pasang(p, 'periskop')
+    bl = kaku(B, .003, 1200)
+    bl.tambah(elips((0, .22, -.5), (.03, .03, .025)), None, 'logam', k=.004)
+    bilah_radial(bl, np.array([0, .22, -.5]), 'z', 4, .08, .04, .008, 'logam', miring=.6)
+    m.pasang(bl, 'baling')
+    b.roda()
+    def ekstra(nm, t, D):
+        n = {'Diam': 2, 'Maju': 4, 'Mundur': -4, 'Belok_Kiri': 2, 'Belok_Kanan': 2}.get(nm, 0)
+        bal = (0, 0, TAU * n * t / D) if n else (0, 0, TAU * ss(t / D))
+        return gabung({'baling': bal, 'periskop': (0, .7 * gel(t, D, 1) if nm == 'Diam' else TAU * ss(t / D) if nm == 'Menang' else 0, 0)})
+    b.ekstra = ekstra
+    return b
+
+def bodi_hovercraft():
+    """Hovercraft: rok udara tebal menutupi roda, dek dengan kabin, kipas besar di belakang."""
+    b = Bodi('Bodi Hovercraft', .46); m = b.m; B = b.B
+    m.tulang('kipas', 'badan', (0, .37, -.3))
+    m.tambah(kotak((0, .125, -.01), (.84, .13, .92), .065), 'badan', 'gelap', k=.02, lentur=.1)       # rok udara
+    m.tambah(kotak((0, .21, -.01), (.66, .05, .82), .03), 'badan', 'cat', k=.02, lentur=.1)           # dek
+    m.tambah(elips((0, .27, .1), (.19, .1, .2)), 'badan', 'cat', k=.03, lentur=.1)                    # kabin
+    m.tambah(torus((0, .37, -.3), .14, .022, rotx(np.pi / 2)), 'badan', 'cat2', k=.012, lentur=.05)   # saluran kipas
+    for sx in (-1, 1):
+        m.tambah(kapsul((sx * .12, .23, -.28), (sx * .12, .28, -.3), .016), 'badan', 'gelap', k=.012, lentur=.05)
+        m.tambah(kotak((sx * .06, .37, -.37), (.012, .2, .06), .005), 'badan', 'gelap', k=.008, lentur=.05)   # kemudi
+    b.soket(); b.potong_bawah()
+    m.cat(daerah(lambda P: np.maximum(np.abs(P[:, 1] - .29) - .025, .18 - P[:, 2] - 1), (-1, .24, -.2), (1, .34, .4)), 'kaca')
+    m.cat(daerah(lambda P: np.abs(P[:, 1] - .14) - .01), 'cat2')
+    lampu_depan(m, .45, .2, .2, (.04, .02, .03))
+    k = kaku(B, .003, 1500)
+    k.tambah(elips((0, .37, -.3), (.035, .035, .03)), None, 'logam', k=.004)
+    bilah_radial(k, np.array([0, .37, -.3]), 'z', 6, .12, .045, .008, 'gelap', miring=.45)
+    m.pasang(k, 'kipas')
+    b.roda()
+    def ekstra(nm, t, D):
+        n = {'Diam': 3, 'Maju': 6, 'Mundur': -6, 'Belok_Kiri': 4, 'Belok_Kanan': 4}.get(nm, 0)
+        return gabung({'kipas': (0, 0, TAU * n * t / D) if n else (0, 0, TAU * 2 * ss(t / D))})
+    b.ekstra = ekstra
+    return b
+
+BODI.update({'jip': bodi_jip, 'formula': bodi_formula, 'pikap': bodi_pikap, 'sedan': bodi_sedan,
+             'buldoser': bodi_buldoser, 'ekskavator': bodi_ekskavator, 'lokomotif': bodi_lokomotif, 'truktambang': bodi_truktambang,
+             'api': bodi_api, 'es': bodi_es, 'batu': bodi_batu, 'angin': bodi_angin,
+             'jet': bodi_jet, 'roket': bodi_roket, 'kapalselam': bodi_kapalselam, 'hovercraft': bodi_hovercraft})
+
+# ---------------- senjata baru
+def senjata_tombak():
+    """Tombak: batang panjang yang menusuk jauh ke depan."""
+    B = bahan_senjata(); m = Model('Senjata Tombak', B)
+    m.tulang('akar', None, (0, 0, 0)); m.tulang('batang', 'akar', (0, -.01, .05))
+    dudukan(m)
+    m.tambah(silinder((0, -.01, .02), (0, -.01, .17), .04, .008), 'akar', 'gelap', k=.012, lentur=.05)
+    t = bag(B, .003, 2500)
+    t.tambah(silinder((0, -.01, -.02), (0, -.01, .46), .021, .004), None, 'logam', k=.004)
+    t.tambah(silinder((0, -.01, .42), (0, -.01, .45), .055, .01), None, 'aksen', k=.006)
+    t.tambah(kapsul((0, -.01, .44), (0, -.01, .63), .048, .004), None, 'tajam', k=.006)
+    for sx in (-1, 1): t.tambah(kapsul((0, -.01, .47), (sx * .06, -.01, .43), .012, .004), None, 'tajam', k=.006)   # kait
+    t.cat(daerah(lambda P: np.abs(np.mod(P[:, 2], .06) - .03) - .009, (-.1, -.1, .2), (.1, .1, .41)), 'aksen')
+    m.pasang(t, 'batang')
+    def diam(t2, D=2.0): return gabung({'batang': (0, 0, 0, 0, 0, .004 * gel(t2, D))})
+    def serang(t2, D=.5):
+        return gabung({'batang': (0, 0, kunci(t2, [(0, 0), (.06, 1), (.2, 1), (.4, 0), (D, 0)]) * 1.5, 0, 0, .15 * kunci(t2, [(0, 0), (.06, 1), (.2, 1), (.4, 0), (D, 0)]))})
+    return m, [('Diam', 2.0, diam, True), ('Serang', .5, serang, False)]
+
+def senjata_rantai():
+    """Gada rantai: lengan pendek dengan bola berduri pada rantai, diayun lebar ke kiri-kanan."""
+    B = bahan_senjata(); m = Model('Senjata Gada Rantai', B)
+    J = np.array([0, .07, .07]); C = np.array([0, .0, .36])
+    m.tulang('akar', None, (0, 0, 0)); m.tulang('lengan_gada', 'akar', tuple(J)); m.tulang('bola_gada', 'lengan_gada', (0, .07, .26))
+    dudukan(m)
+    m.tambah(kotak((0, .03, .06), (.07, .1, .06), .02), 'akar', 'gelap', k=.012, lentur=.05)
+    l = bag(B, .003, 1500)
+    l.tambah(silinder(J - (0, .03, 0), J + (0, .03, 0), .035, .008), None, 'logam', k=.004)
+    l.tambah(kapsul(J, (0, .07, .26), .022), None, 'gelap', k=.006)
+    m.pasang(l, 'lengan_gada')
+    g = bag(B, .003, 3000)
+    a = np.array([0, .07, .26])
+    for i in range(4):                                                                             # mata rantai
+        p = a + (C - a) * (i + .5) / 4.6
+        g.tambah(torus(p, .018, .006, rotz(np.pi / 2) if i % 2 else np.eye(3)), None, 'logam', k=.002)
+    g.tambah(elips(C, .065), None, 'gelap', k=.004)
+    arah = [(1, 0, 0), (-1, 0, 0), (0, 1, 0), (0, -1, 0), (0, 0, 1), (0, 0, -1), (.7, .7, 0), (-.7, .7, 0), (.7, -.7, 0), (-.7, -.7, 0), (0, .7, .7), (0, -.7, .7)]
+    for d in arah:
+        d = np.array(d, float); d /= np.linalg.norm(d)
+        g.tambah(kapsul(C + d * .05, C + d * .1, .02, .003), None, 'tajam', k=.006)
+    g.cat(daerah(lambda P: np.abs(P[:, 1] - C[1]) - .012, C - .08, C + .08), 'aksen')
+    m.pasang(g, 'bola_gada')
+    def diam(t, D=2.0): return gabung({'lengan_gada': (0, .1 * gel(t, D), 0), 'bola_gada': (0, -.12 * gel(t, D, 1, .6), .05 * gel(t, D, 2))})
+    def serang(t, D=.8):
+        a1 = kunci(t, [(0, 0), (.12, -1.1), (.32, 1.2), (.48, 1.2), (.7, 0), (D, 0)])
+        a2 = kunci(t, [(0, 0), (.15, -.5), (.36, .7), (.52, .2), (.72, -.1), (D, 0)])
+        return gabung({'lengan_gada': (0, a1, 0), 'bola_gada': (0, a2, 0)})
+    return m, [('Diam', 2.0, diam, True), ('Serang', .8, serang, False)]
+
+def senjata_pisau():
+    """Pisau samping: dua bilah lebar yang terbentang ke kiri dan kanan, melebar saat robot berputar."""
+    B = bahan_senjata(); m = Model('Senjata Pisau Samping', B)
+    m.tulang('akar', None, (0, 0, 0))
+    for sn, s in (('kanan', -1), ('kiri', 1)): m.tulang('pisau_' + sn, 'akar', (s * .13, .12, .03))
+    dudukan(m, .3)
+    m.tambah(kotak((0, .04, .04), (.32, .05, .05), .018), 'akar', 'gelap', k=.012, lentur=.05)
+    for s in (-1, 1): m.tambah(kapsul((s * .13, .04, .04), (s * .13, .12, .03), .02), 'akar', 'gelap', k=.012, lentur=.05)
+    for sn, s in (('kanan', -1), ('kiri', 1)):
+        p = bag(B, .003, 2200)
+        J = np.array([s * .13, .12, .03])
+        p.tambah(silinder(J - (0, .025, 0), J + (0, .025, 0), .03, .008), None, 'logam', k=.004)
+        u = np.array([s * .9, 0, -.44]); u /= np.linalg.norm(u)
+        R = np.stack([u, [0, 1, 0], np.cross(u, [0, 1, 0])], 1)
+        mid = J + u * .2
+        p.tambah(kotak(mid, (.34, .014, .08), .006, R), None, 'aksen', k=.006)
+        w = np.cross(u, [0, 1, 0]); w = w / np.linalg.norm(w)
+        if w[2] < 0: w = -w
+        p.cat(daerah(lambda P, mid=mid, w=w: (P - mid) @ w - .02, mid - .3, mid + .3), 'tajam')
+        p.tambah(kapsul(J, J + u * .06, .016), None, 'gelap', k=.006)
+        m.pasang(p, 'pisau_' + sn)
+    def diam(t, D=2.0):
+        a = .03 * gel(t, D)
+        return gabung({'pisau_kanan': (0, a, 0), 'pisau_kiri': (0, -a, 0)})
+    def serang(t, D=.7):
+        a = kunci(t, [(0, 0), (.08, .55), (.5, .55), (.65, 0), (D, 0)])
+        return gabung({'pisau_kanan': (0, a, 0), 'pisau_kiri': (0, -a, 0)})
+    return m, [('Diam', 2.0, diam, True), ('Serang', .7, serang, False)]
+
+def senjata_meriam():
+    """Meriam: laras pendek di atas dudukan putar, menembakkan bola baja dari jauh."""
+    B = bahan_senjata(); m = Model('Senjata Meriam', B)
+    m.tulang('akar', None, (0, 0, 0)); m.tulang('laras', 'akar', (0, .06, .07))
+    dudukan(m)
+    m.tambah(silinder((0, -.03, .06), (0, .05, .06), .08, .015), 'akar', 'gelap', k=.012, lentur=.05)
+    m.tambah(elips((0, .06, .07), (.07, .055, .07)), 'akar', 'aksen', k=.015, lentur=.05)
+    l = bag(B, .003, 2200)
+    l.tambah(silinder((0, .06, .06), (0, .06, .33), .042, .008), None, 'logam', k=.004)
+    l.tambah(silinder((0, .06, .3), (0, .06, .345), .055, .012), None, 'aksen', k=.004)
+    l.kurang(silinder((0, .06, .25), (0, .06, .4), .026, .004), k=.003)
+    for z in (.14, .2): l.cat(daerah(lambda P, z=z: np.abs(P[:, 2] - z) - .01, (-.1, -.1, z - .03), (.1, .2, z + .03)), 'gelap')
+    m.pasang(l, 'laras')
+    def diam(t, D=2.0): return gabung({'laras': (.02 * gel(t, D), 0, 0)})
+    def serang(t, D=.5):
+        mundur = kunci(t, [(0, 0), (.04, -.07), (.3, 0), (D, 0)])
+        return gabung({'laras': (-.12 * kunci(t, [(0, 0), (.04, 1), (.3, 0), (D, 0)]), 0, 0, 0, 0, mundur)})
+    return m, [('Diam', 2.0, diam, True), ('Serang', .5, serang, False)]
+
+SENJATA.update({'tombak': senjata_tombak, 'rantai': senjata_rantai, 'pisau': senjata_pisau, 'meriam': senjata_meriam})
+
 if __name__ == '__main__':
     out = sys.argv[1] if len(sys.argv) > 1 else '.'
     ids = sys.argv[2:] or (list(BODI) + list(SENJATA))
     for i in ids:
         if i in BODI:
             b = BODI[i]()
-            print(i, tulis_glb(os.path.join(out, 'bodi_%s.glb' % i), b.m, klip_bodi(b.antena is not None), res=.008, segitiga=5000, fps=30,
+            print(i, tulis_glb(os.path.join(out, 'bodi_%s.glb' % i), b.m, klip_bodi(b.antena is not None, getattr(b, 'ekstra', None)), res=.008, segitiga=getattr(b, 'segitiga', 5000), fps=30,
                                info={'nama': b.m.nama, 'versi': VERSI, 'kategori': 'kendaraan', 'game': 'Crush Bot'}), flush=True)
         elif i in SENJATA:
             m, k = SENJATA[i]()
