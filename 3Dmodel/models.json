@@ -1,5 +1,5 @@
 {
- "versi": "1.10.3",
+ "versi": "1.10.4",
  "model": [
   {
    "id": "prahara",
@@ -1482,6 +1482,17 @@
    "grup": "Model harian",
    "glb": "models/hewan/kelelawar.glb",
    "pratinjau": "models/hewan/kelelawar.jpg",
+   "versi": "2.0",
+   "tanggal": "2026-12-17",
+   "catatan": "v2.0 halus"
+  },
+  {
+   "id": "masinis",
+   "nama": "Masinis",
+   "kategori": "profesi",
+   "grup": "Model harian",
+   "glb": "models/profesi/masinis.glb",
+   "pratinjau": "models/profesi/masinis.jpg",
    "versi": "2.0",
    "tanggal": "2026-12-17",
    "catatan": "v2.0 halus"
