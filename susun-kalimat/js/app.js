@@ -1,9 +1,9 @@
-/* Susun Kalimat Mandarin v1.0.0 — Ruang Aplikasi THB
+/* Susun Kalimat Mandarin v1.0.1 — Ruang Aplikasi THB
    Guru: tulis kalimat → potongan & pinyin otomatis → simpan (kode 5 huruf + PIN guru).
    Murid: ketik kode → susun potongan yang diacak → bila benar muncul pinyin dan arti. */
 (function () {
   'use strict';
-  const VERSI = '1.0.0';
+  const VERSI = '1.0.1';
   const O = window.SKOlah;
   const CFG = window.SK_CONFIG || {};
   const $ = s => document.querySelector(s);

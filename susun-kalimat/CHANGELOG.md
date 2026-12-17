@@ -1,5 +1,8 @@
 # Catatan perubahan · Susun Kalimat Mandarin
 
+## v1.0.1 (17 Desember 2026)
+- Perbaikan tampilan di layar sempit (HP/tablet): kartu "Saya murid" dan "Saya guru" tidak lagi melebar keluar layar.
+
 ## v1.0.0 (17 Desember 2026)
 - Aplikasi baru "Susun Kalimat Mandarin · 连词成句".
 - Guru menulis kalimat hanzi; potongan per kata dibuat otomatis (segmentasi peramban + kamus HSK ±9.900 kata + nama tempat Indonesia), bisa diubah per kata / per huruf / spasi sendiri.
