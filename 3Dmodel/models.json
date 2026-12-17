@@ -1,5 +1,5 @@
 {
- "versi": "1.10.9",
+ "versi": "1.10.10",
  "model": [
   {
    "id": "prahara",
@@ -1548,6 +1548,17 @@
    "grup": "Model harian",
    "glb": "models/profesi/atlet_bulu_tangkis.glb",
    "pratinjau": "models/profesi/atlet_bulu_tangkis.jpg",
+   "versi": "2.0",
+   "tanggal": "2026-12-18",
+   "catatan": "v2.0 halus"
+  },
+  {
+   "id": "pedagang_sayur",
+   "nama": "Pedagang Sayur",
+   "kategori": "profesi",
+   "grup": "Model harian",
+   "glb": "models/profesi/pedagang_sayur.glb",
+   "pratinjau": "models/profesi/pedagang_sayur.jpg",
    "versi": "2.0",
    "tanggal": "2026-12-18",
    "catatan": "v2.0 halus"
