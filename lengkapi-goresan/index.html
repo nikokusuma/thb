@@ -1,0 +1,391 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Lengkapi Goresan Hanzi · 补笔画</title>
+<meta name="app-version" content="1.0.0">
+<meta name="description" content="Guru menulis hanzi, 1–2 goresan dihilangkan (acak atau dipilih guru), lalu siswa melengkapi goresan yang hilang.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 64 64%22%3E%3Crect width=%2264%22 height=%2264%22 rx=%2216%22 fill=%22%23ffc928%22/%3E%3Ctext x=%2232%22 y=%2246%22 font-size=%2240%22 text-anchor=%22middle%22 fill=%22%2314213d%22%3E%E8%A1%A5%3C/text%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;800&family=Plus+Jakarta+Sans:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --red:#e63946; --red-d:#b8212e; --blue:#1d4ed8; --blue-d:#13307f; --yellow:#ffc928; --yellow-d:#e0a800;
+  --ink:#14213d; --ink-2:#4a5578; --paper:#fffaf0; --card:#fff; --line:#e7e1d3; --green:#2f9e44;
+  --font:"Plus Jakarta Sans",system-ui,"Segoe UI",Roboto,Arial,sans-serif;
+  --display:"Baloo 2",var(--font);
+  --zh:"Noto Sans SC","PingFang SC","Microsoft YaHei","Hiragino Sans GB","Source Han Sans SC",sans-serif;
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;font-family:var(--font);color:var(--ink);background:var(--paper);min-height:100vh}
+button{font:inherit;color:inherit}
+[hidden]{display:none!important}
+
+/* ---------- kepala ---------- */
+.top{position:relative;overflow:hidden;background:var(--blue);color:#fff;padding:16px 18px 44px}
+.top::before{content:"";position:absolute;width:240px;height:240px;border-radius:50%;background:var(--red);right:-70px;top:-130px}
+.top::after{content:"";position:absolute;width:120px;height:120px;background:var(--yellow);left:-40px;bottom:-80px;transform:rotate(30deg);border-radius:22px}
+.top .in{max-width:1180px;margin:0 auto;position:relative;z-index:1;display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+.back{display:inline-flex;align-items:center;gap:6px;color:#fff;text-decoration:none;font-weight:700;font-size:14px;border:2px solid #fff;border-radius:999px;padding:5px 12px 5px 8px}
+.back:hover{background:rgba(255,255,255,.15)}
+.title{display:flex;align-items:center;gap:12px;flex:1 1 auto;min-width:240px}
+.logo{width:50px;height:50px;flex:0 0 50px;border-radius:14px;background:var(--yellow);display:grid;place-items:center;box-shadow:4px 4px 0 var(--red);color:var(--ink);font-family:var(--zh);font-weight:700;font-size:30px}
+h1{font-family:var(--display);font-size:clamp(24px,4.4vw,38px);line-height:1;margin:0}
+h1 span{color:var(--yellow);font-family:var(--zh);font-weight:700;font-size:.8em;margin-left:4px}
+.top p{margin:4px 0 0;color:#dbe4ff;font-size:14px}
+.ver{font-size:12px;font-weight:800;background:var(--yellow);color:var(--ink);border:2px solid var(--ink);border-radius:999px;padding:3px 10px}
+
+/* ---------- umum ---------- */
+.wrap{max-width:1180px;margin:0 auto;padding:0 16px}
+.card{background:var(--card);border:3px solid var(--ink);border-radius:20px;box-shadow:6px 6px 0 var(--c,var(--blue));padding:16px}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:7px;border:3px solid var(--ink);background:#fff;border-radius:14px;padding:10px 16px;font-weight:700;font-size:15px;cursor:pointer;box-shadow:3px 3px 0 var(--ink);transition:transform .08s,box-shadow .08s;white-space:nowrap;text-decoration:none}
+.btn:hover{transform:translate(-1px,-1px);box-shadow:4px 4px 0 var(--ink)}
+.btn:active{transform:translate(2px,2px);box-shadow:1px 1px 0 var(--ink)}
+.btn:disabled{opacity:.45;cursor:not-allowed;transform:none;box-shadow:3px 3px 0 var(--ink)}
+.btn.red{background:var(--red);color:#fff}
+.btn.blue{background:var(--blue);color:#fff}
+.btn.yellow{background:var(--yellow)}
+.btn.small{padding:7px 12px;font-size:14px;border-radius:12px}
+.btn svg{width:20px;height:20px;flex:0 0 20px}
+.btn.pulse{animation:pulse 1.2s ease-in-out infinite}
+@keyframes pulse{50%{transform:translate(-2px,-2px);box-shadow:6px 6px 0 var(--yellow-d)}}
+:focus-visible{outline:3px solid var(--yellow);outline-offset:2px}
+
+/* ---------- input ---------- */
+.inputbar{margin-top:-28px;position:relative;z-index:2;--c:var(--yellow)}
+.inputbar form{display:flex;gap:10px;flex-wrap:wrap}
+.inputbar input{flex:1 1 260px;min-width:0;border:3px solid var(--ink);border-radius:14px;padding:10px 14px;font-size:clamp(22px,3.4vw,30px);font-family:var(--zh);color:var(--ink);background:#fff;outline:0}
+.inputbar input:focus{border-color:var(--blue)}
+.inputbar input::placeholder{font-family:var(--font);font-size:16px;color:#8a90a8}
+.hints{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:12px;font-size:13px;color:var(--ink-2)}
+.hints b{font-weight:700;margin-right:2px}
+.chip{border:2px solid var(--ink);background:var(--paper);border-radius:999px;padding:4px 12px;font-family:var(--zh);font-size:16px;cursor:pointer}
+.chip:hover{background:var(--yellow)}
+.chip.recent{background:#fff}
+.msg{margin:10px 0 0;font-size:14px;font-weight:600;color:var(--red-d)}
+
+/* ---------- deret hanzi ---------- */
+.row2{display:flex;gap:14px;align-items:center;flex-wrap:wrap;margin:22px 0 14px}
+.row2 h2{font-family:var(--display);font-size:20px;margin:0;line-height:1}
+.chars{display:flex;gap:10px;overflow-x:auto;padding:4px 4px 10px;flex:1 1 300px;scrollbar-width:thin}
+.tile{position:relative;flex:0 0 auto;display:flex;flex-direction:column;align-items:center;gap:2px;width:78px;border:3px solid var(--ink);border-radius:14px;background:#fff;padding:5px 4px 6px;cursor:pointer;box-shadow:3px 3px 0 var(--ink)}
+.tile .p{font-size:13px;font-weight:700;color:var(--ink-2);min-height:17px;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.tile svg,.tile .z{width:54px;height:54px}
+.tile .z{display:grid;place-items:center;font-family:var(--zh);font-size:38px;line-height:1}
+.tile[aria-current="true"]{background:var(--yellow);box-shadow:3px 3px 0 var(--red)}
+.tile.miss{border-style:dashed;opacity:.7}
+.tile.miss .z{color:var(--red)}
+.tile.warn{border-color:var(--red)}
+.tile .bdg{position:absolute;top:-9px;right:-7px;min-width:24px;height:24px;border-radius:12px;border:2px solid var(--ink);background:var(--red);color:#fff;font-size:12px;font-weight:800;display:grid;place-items:center;padding:0 5px}
+.tile .bdg.ok{background:var(--green)}
+.tile .bdg.show{background:#8a90a8}
+.tile .bdg.zero{background:#fff;color:var(--red-d);border-color:var(--red)}
+
+/* ---------- panggung ---------- */
+.layout{display:grid;gap:22px;align-items:start}
+@media(min-width:920px){.layout{grid-template-columns:minmax(0,600px) minmax(0,1fr)}}
+.stage{--c:var(--red);display:flex;flex-direction:column;align-items:center;gap:12px}
+.shead{display:flex;align-items:center;justify-content:space-between;gap:10px;width:100%}
+.nav{display:flex;align-items:center;gap:6px;font-size:13px;font-weight:700;color:var(--ink-2)}
+.nav button{width:36px;height:36px;border:2px solid var(--ink);border-radius:10px;background:#fff;cursor:pointer;display:grid;place-items:center;padding:0}
+.nav button:disabled{opacity:.35;cursor:default}
+.nav svg{width:18px;height:18px}
+.py{font-family:var(--font);font-weight:700;font-size:clamp(26px,4vw,40px);line-height:1.1;text-align:center;border:0;background:none;padding:2px 8px;border-radius:10px;min-width:60px}
+button.py{cursor:pointer}
+button.py:hover{background:var(--paper)}
+.count{font-weight:800;font-size:15px;background:var(--ink);color:#fff;border-radius:999px;padding:6px 12px;white-space:nowrap}
+.count b{color:var(--yellow)}
+.box{position:relative;width:100%;max-width:520px;aspect-ratio:1;background:#fff;border-radius:6px}
+.box>svg{display:block;width:100%;height:100%}
+#tBoard{touch-action:manipulation}
+#tBoard .stk{transition:fill .15s}
+#tBoard .stk.hid{stroke:var(--red);stroke-width:7;stroke-dasharray:22 14}
+#tBoard .hov{fill:#ffb3b9!important}
+#sBoard{touch-action:none;cursor:crosshair}
+.ink{fill:none;stroke-linecap:round;stroke-linejoin:round;pointer-events:none}
+.ink.bad{transition:opacity .7s ease .25s;opacity:0}
+.ink.gone{transition:opacity .25s;opacity:0}
+.num circle{fill:var(--red);stroke:#fff;stroke-width:6}
+.num text{font:800 40px var(--font);fill:#fff;text-anchor:middle;dominant-baseline:central}
+.empty{position:absolute;inset:0;display:grid;place-items:center;text-align:center;padding:30px;font-weight:600;color:var(--ink-2);background:rgba(255,255,255,.85)}
+.help{margin:0;font-size:13.5px;color:var(--ink-2);text-align:center;max-width:520px}
+.strokes{display:flex;flex-wrap:wrap;gap:7px;justify-content:center;max-width:540px}
+.sb{display:flex;flex-direction:column;align-items:center;gap:1px;border:2px solid var(--ink);border-radius:10px;background:#fff;padding:3px;cursor:pointer;min-width:52px}
+.sb svg{width:44px;height:44px;display:block}
+.sb span{font-size:12px;font-weight:800;color:var(--ink-2)}
+.sb[aria-pressed="true"]{background:#ffe1e3;border-color:var(--red);box-shadow:2px 2px 0 var(--red)}
+.sb[aria-pressed="true"] span{color:var(--red-d)}
+.ctrl{display:flex;gap:10px;flex-wrap:wrap;justify-content:center}
+.ctrl .btn{padding:10px 14px}
+.qmsg{min-height:46px;width:100%;text-align:center;font-weight:700;font-size:17px;padding:10px 12px;border-radius:12px;background:var(--paper);border:2px dashed var(--line)}
+.qmsg.ok{background:#e7f8ec;border-color:var(--green);color:#1b6b30}
+.qmsg.bad{background:#ffe9ea;border-color:var(--red);color:var(--red-d)}
+.qmsg.done{background:var(--yellow);border:2px solid var(--ink);font-size:20px}
+.qmsg.info{background:#e8eeff;border-color:var(--blue);color:var(--blue-d)}
+
+/* ---------- pengaturan ---------- */
+.side{--c:var(--yellow);display:flex;flex-direction:column;gap:16px}
+.side h2{font-family:var(--display);font-size:22px;margin:0;line-height:1.1}
+.side h3{font-size:13px;text-transform:uppercase;letter-spacing:.06em;color:var(--ink-2);margin:4px 0 -6px}
+.set label.t,.set .t{display:flex;justify-content:space-between;font-weight:700;font-size:14px;margin-bottom:6px}
+.seg{display:flex;flex-wrap:wrap;gap:6px}
+.seg button{border:2px solid var(--ink);background:#fff;border-radius:10px;padding:6px 11px;font-weight:700;font-size:14px;cursor:pointer}
+.seg button[aria-pressed="true"]{background:var(--blue);color:#fff}
+.seg .zh{font-family:var(--zh);font-size:16px}
+.checks{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:8px}
+.ck{display:flex;align-items:center;gap:9px;font-size:14px;font-weight:600;border:2px solid var(--line);border-radius:12px;padding:8px 10px;cursor:pointer;background:#fff}
+.ck input{width:20px;height:20px;accent-color:var(--red);margin:0;flex:0 0 20px}
+.ck:has(input:checked){border-color:var(--ink);background:var(--paper)}
+.ck small{display:block;font-weight:500;color:var(--ink-2);font-size:12px}
+.legend{display:flex;gap:12px;flex-wrap:wrap;font-size:13px;color:var(--ink-2)}
+.legend i{display:inline-block;width:14px;height:14px;border-radius:4px;vertical-align:-2px;margin-right:5px;border:1.5px solid var(--ink)}
+.acts{display:flex;gap:10px;flex-wrap:wrap}
+.acts .btn.go{flex:1 1 100%;font-size:17px;padding:12px 16px}
+hr.sep{border:0;border-top:2px dashed var(--line);margin:2px 0}
+
+/* ---------- siswa ---------- */
+.sbar{margin-top:-28px;position:relative;z-index:2;--c:var(--yellow);display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.sbar .info{flex:1 1 240px;font-weight:700;font-size:15px;line-height:1.35}
+.sbar .info small{display:block;font-weight:500;color:var(--ink-2);font-size:13px}
+.score{font-family:var(--display);font-size:24px;font-weight:800;background:var(--ink);color:var(--yellow);border-radius:14px;padding:4px 14px;white-space:nowrap}
+.iconbtn{width:44px;height:44px;border:3px solid var(--ink);border-radius:12px;background:#fff;display:grid;place-items:center;cursor:pointer;box-shadow:3px 3px 0 var(--ink);padding:0}
+.iconbtn svg{width:22px;height:22px}
+.iconbtn[aria-pressed="false"]{opacity:.55}
+.sstage{max-width:640px;margin:0 auto}
+.sstage .box{max-width:min(520px,max(300px,calc(100vh - 300px)))}
+.sstage .qmsg{max-width:520px}
+
+/* ---------- dialog ---------- */
+dialog{border:3px solid var(--ink);border-radius:20px;box-shadow:8px 8px 0 var(--blue);padding:20px;max-width:min(520px,92vw);color:var(--ink);background:#fff}
+dialog::backdrop{background:rgba(20,33,61,.55)}
+dialog h2{font-family:var(--display);font-size:26px;margin:0 0 6px;line-height:1.1}
+dialog p{margin:6px 0;color:var(--ink-2)}
+.qr{display:block;width:min(320px,70vw);margin:10px auto;border:3px solid var(--ink);border-radius:12px;padding:6px;background:#fff}
+.qr svg{display:block;width:100%;height:auto}
+.link{font-size:12px;word-break:break-all;background:var(--paper);border:2px dashed var(--line);border-radius:10px;padding:8px;color:var(--ink-2);max-height:90px;overflow:auto}
+.dacts{display:flex;gap:10px;flex-wrap:wrap;justify-content:flex-end;margin-top:14px}
+.sumlist{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0;justify-content:center}
+.sumlist div{display:flex;flex-direction:column;align-items:center;border:2px solid var(--ink);border-radius:12px;padding:4px 6px 6px;min-width:64px}
+.sumlist svg{width:48px;height:48px}
+.sumlist b{font-size:13px;color:var(--yellow-d);letter-spacing:1px}
+.bigstar{font-size:44px;text-align:center;color:var(--yellow-d);letter-spacing:4px;margin:4px 0}
+
+footer{text-align:center;padding:22px 16px 28px;color:var(--ink-2);font-size:12.5px;border-top:4px solid var(--yellow);margin-top:24px;line-height:1.6}
+footer a{color:var(--blue)}
+.toast{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);background:var(--ink);color:#fff;padding:10px 16px;border-radius:12px;font-weight:700;font-size:14px;z-index:99;box-shadow:4px 4px 0 var(--yellow);max-width:90vw;text-align:center}
+
+/* ---------- layar besar (proyektor / papan pintar) ---------- */
+body.big{overflow:hidden}
+body.big #sStage{position:fixed;inset:0;z-index:50;border:0;border-radius:0;box-shadow:none;justify-content:center;padding:12px;background:var(--paper);max-width:none}
+body.big #sStage .box{width:min(94vw,calc(100vh - 230px));max-width:none}
+body.big #sStage .shead,body.big #sStage .qmsg{max-width:min(94vw,calc(100vh - 230px))}
+#bigOff{display:none}
+body.big #bigOff{display:inline-flex}
+body.big #bigOn{display:none}
+
+/* ---------- cetak ---------- */
+#print{display:none}
+@media print{
+  @page{size:A4;margin:12mm}
+  body{background:#fff}
+  body>*:not(#print){display:none!important}
+  #print{display:block;color:#000;font-family:var(--font);-webkit-print-color-adjust:exact;print-color-adjust:exact}
+  #print h1{font-size:19pt;margin:0 0 2mm;color:#000}
+  #print h1 span{color:#000;font-size:1em}
+  #print .who{font-size:11pt;margin:0 0 2mm}
+  #print .ins{font-size:10.5pt;margin:0 0 5mm}
+  #print .pg{break-after:page;page-break-after:always}
+  #print .pg:last-child{break-after:auto;page-break-after:auto}
+  #print .cells{display:grid;grid-template-columns:repeat(4,1fr);gap:5mm 6mm}
+  #print .cell{break-inside:avoid;page-break-inside:avoid;text-align:center}
+  #print .cell .pp{font-size:12pt;font-weight:700;min-height:5mm}
+  #print .cell svg{width:100%;height:auto;display:block}
+  #print .cell .nn{font-size:9pt;margin-top:1mm}
+}
+@media (prefers-reduced-motion:reduce){.btn{transition:none}.btn.pulse{animation:none}}
+@media (max-width:560px){
+  .top{padding:12px 14px 40px}
+  .wrap{padding:0 12px}
+  .card{padding:13px;border-radius:16px;box-shadow:4px 4px 0 var(--c,var(--blue))}
+  #sStage .ctrl .btn span{display:none}
+  .ctrl .btn{padding:10px 12px}
+  .sb svg{width:38px;height:38px}
+  .sb{min-width:44px}
+}
+</style>
+</head>
+<body>
+<header class="top">
+  <div class="in">
+    <a class="back" href="../" aria-label="Kembali ke Ruang Aplikasi THB"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M15 18l-6-6 6-6"/></svg>Ruang Aplikasi</a>
+    <div class="title">
+      <div class="logo" aria-hidden="true">补</div>
+      <div><h1>Lengkapi Goresan Hanzi <span>补笔画</span></h1>
+      <p id="tagline">Guru menulis hanzi, beberapa goresan dihilangkan, siswa melengkapinya.</p></div>
+    </div>
+    <span class="ver" id="ver">v1.0.0</span>
+  </div>
+</header>
+
+<!-- ================= MODE GURU ================= -->
+<div class="wrap" id="guru">
+  <section class="card inputbar" aria-label="Tulis hanzi">
+    <form id="form" autocomplete="off">
+      <input id="teks" lang="zh" placeholder="Tulis hanzi soal di sini, contoh: 你好" aria-label="Hanzi untuk soal" enterkeyhint="go">
+      <button class="btn red" type="submit"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 013 3L7 19l-4 1 1-4z"/></svg>Buat soal</button>
+    </form>
+    <div class="hints" id="examples"><b>Contoh:</b></div>
+    <div class="hints" id="recentRow" hidden><b>Soal terakhir:</b></div>
+    <p class="msg" id="msg" hidden></p>
+  </section>
+
+  <div class="row2">
+    <h2>Soal</h2>
+    <div class="chars" id="tChars" aria-label="Daftar hanzi soal"></div>
+  </div>
+
+  <div class="layout">
+    <section class="card stage" aria-label="Atur goresan yang hilang">
+      <div class="shead">
+        <div class="nav">
+          <button id="tPrev" type="button" aria-label="Hanzi sebelumnya"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"><path d="M15 18l-6-6 6-6"/></svg></button>
+          <span id="tPos">1/1</span>
+          <button id="tNext" type="button" aria-label="Hanzi berikutnya"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18l6-6-6-6"/></svg></button>
+        </div>
+        <button class="py" id="tPy" type="button" title="Ketuk untuk mengubah pinyin" aria-label="Pinyin, ketuk untuk mengubah"></button>
+        <div class="count" id="tCount">Hilang <b>0</b> / 0</div>
+      </div>
+      <div class="box">
+        <svg id="tBoard" viewBox="0 0 1024 1024" role="img" aria-label="Hanzi; ketuk goresan untuk menghilangkan atau memunculkannya"></svg>
+        <div class="empty" id="tEmpty" hidden></div>
+      </div>
+      <p class="help">Ketuk goresan di kotak atau nomor di bawah untuk <b>menghilangkan</b> / <b>memunculkan</b> goresan. Goresan merah putus-putus = yang harus dilengkapi siswa.</p>
+      <div class="strokes" id="tStrokes" aria-label="Nomor goresan"></div>
+      <div class="ctrl">
+        <button class="btn yellow" id="tRoll" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="4"/><circle cx="8.5" cy="8.5" r="1.3" fill="currentColor"/><circle cx="15.5" cy="15.5" r="1.3" fill="currentColor"/><circle cx="12" cy="12" r="1.3" fill="currentColor"/></svg><span>Acak hanzi ini</span></button>
+        <button class="btn" id="tClear" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12a8 8 0 108-8"/><path d="M4 4v5h5"/></svg><span>Munculkan semua</span></button>
+      </div>
+    </section>
+
+    <aside class="card side" aria-label="Pengaturan soal">
+      <h2>Pengaturan soal</h2>
+      <div class="set">
+        <span class="t">Goresan yang hilang dipilih</span>
+        <div class="seg" id="caraSeg"></div>
+      </div>
+      <div class="set" id="jumlahSet">
+        <span class="t">Jumlah goresan hilang per hanzi</span>
+        <div class="seg" id="jumlahSeg"></div>
+      </div>
+      <div class="acts" id="acakAct">
+        <button class="btn small yellow" id="rollAll" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7h3l9 10h6M3 17h3l3-3.4M14 9.4L15 7h6"/><path d="M18 4l3 3-3 3M18 14l3 3-3 3"/></svg>Acak ulang semua</button>
+      </div>
+      <label class="ck" id="perSiswaCk"><input type="checkbox" id="optPerSiswa"><span>Acak berbeda tiap siswa<small>Setiap siswa yang membuka tautan mendapat goresan hilang yang berbeda</small></span></label>
+      <hr class="sep">
+      <h3>Saat siswa mengerjakan</h3>
+      <div class="checks">
+        <label class="ck"><input type="checkbox" id="optUrut"><span>Urutan harus benar<small>Goresan hilang ditulis sesuai urutan</small></span></label>
+        <label class="ck"><input type="checkbox" id="optPinyin"><span>Tampilkan pinyin<small>Pinyin di atas kotak</small></span></label>
+        <label class="ck"><input type="checkbox" id="optBayang"><span>Bayangan petunjuk<small>Bagian yang hilang tampak samar</small></span></label>
+      </div>
+      <div class="set">
+        <span class="t">Petunjuk muncul setelah salah</span>
+        <div class="seg" id="hintSeg"></div>
+      </div>
+      <div class="set">
+        <span class="t">Ketelitian pemeriksaan</span>
+        <div class="seg" id="lenSeg"></div>
+      </div>
+      <div class="set">
+        <span class="t">Kotak tulis</span>
+        <div class="seg" id="gridSeg"></div>
+      </div>
+      <div class="legend"><span><i style="background:var(--ink)"></i>Tampil ke siswa</span><span><i style="background:#ffd6d9;border-color:var(--red);border-style:dashed"></i>Hilang (dilengkapi siswa)</span></div>
+      <hr class="sep">
+      <div class="acts">
+        <button class="btn red go" id="startStu" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M7 4.5v15l12.5-7.5z"/></svg>Mulai mode siswa</button>
+        <button class="btn small" id="copyLink" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M10 14a5 5 0 007 0l3-3a5 5 0 00-7-7l-1 1"/><path d="M14 10a5 5 0 00-7 0l-3 3a5 5 0 007 7l1-1"/></svg>Salin tautan siswa</button>
+        <button class="btn small" id="qrBtn" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/><path d="M14 14h3v3h-3zM20 14v.01M14 20h.01M17 17h4v4"/></svg>Kode QR</button>
+        <button class="btn small" id="printBtn" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9V3h12v6"/><rect x="3" y="9" width="18" height="8" rx="2"/><path d="M7 14h10v7H7z"/></svg>Cetak lembar kerja</button>
+      </div>
+      <label class="ck"><input type="checkbox" id="optKunci"><span>Sertakan kunci jawaban<small>Halaman terpisah saat dicetak</small></span></label>
+    </aside>
+  </div>
+</div>
+
+<!-- ================= MODE SISWA ================= -->
+<div class="wrap" id="siswa" hidden>
+  <section class="card sbar" aria-label="Info soal">
+    <div class="info" id="sInfo">Lengkapi goresan yang hilang<small>Tulis langsung di kotak dengan jari, pena, atau tetikus.</small></div>
+    <div class="score" id="sScore" title="Bintang terkumpul">★ 0</div>
+    <button class="iconbtn" id="soundBtn" type="button" aria-pressed="true" aria-label="Suara" title="Suara"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9v6h4l5 4V5L8 9z"/><path d="M16.5 8.5a5 5 0 010 7M19 6a8.5 8.5 0 010 12"/></svg></button>
+    <button class="btn small" id="toGuru" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 013 3L7 19l-4 1 1-4z"/></svg>Mode guru</button>
+  </section>
+
+  <div class="row2">
+    <div class="chars" id="sChars" aria-label="Daftar hanzi"></div>
+  </div>
+
+  <section class="card stage sstage" id="sStage" aria-label="Papan menulis">
+    <div class="shead">
+      <div class="nav">
+        <button id="sPrev" type="button" aria-label="Hanzi sebelumnya"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"><path d="M15 18l-6-6 6-6"/></svg></button>
+        <span id="sPos">1/1</span>
+        <button id="sNextNav" type="button" aria-label="Hanzi berikutnya"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18l6-6-6-6"/></svg></button>
+      </div>
+      <div class="py" id="sPy"></div>
+      <div class="count" id="sCount">Lengkapi <b>0</b> / 0</div>
+    </div>
+    <div class="qmsg" id="sMsg" role="status" aria-live="polite"></div>
+    <div class="box">
+      <svg id="sBoard" viewBox="0 0 1024 1024" role="img" aria-label="Kotak menulis: lengkapi goresan yang hilang"></svg>
+      <div class="empty" id="sEmpty" hidden></div>
+    </div>
+    <div class="ctrl">
+      <button class="btn" id="sAgain" type="button" aria-label="Ulangi"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12a8 8 0 108-8"/><path d="M4 4v5h5"/></svg><span>Ulangi</span></button>
+      <button class="btn yellow" id="sShow" type="button" aria-label="Lihat jawaban"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg><span>Lihat jawaban</span></button>
+      <button class="btn yellow" id="bigOn" type="button" aria-label="Layar penuh" title="Layar penuh untuk proyektor"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg><span>Layar penuh</span></button>
+      <button class="btn yellow" id="bigOff" type="button" aria-label="Keluar layar penuh" title="Keluar layar penuh"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M9 4v5H4M15 4v5h5M9 20v-5H4M15 20v-5h5"/></svg><span>Keluar</span></button>
+      <button class="btn blue" id="sNext" type="button" aria-label="Berikutnya"><span>Berikutnya</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18l6-6-6-6"/></svg></button>
+    </div>
+  </section>
+</div>
+
+<footer>
+  Lengkapi Goresan Hanzi <span id="verFoot">v1.0.0</span> · Ruang Aplikasi THB<br>
+  Data goresan: <a href="https://github.com/skishore/makemeahanzi" target="_blank" rel="noopener">Make Me a Hanzi</a> lewat <a href="https://hanziwriter.org" target="_blank" rel="noopener">Hanzi Writer</a> (Arphic Public License) · Pemeriksa goresan mengikuti cara Hanzi Writer (MIT) · Pinyin: pinyin-pro (MIT) · QR: qrcode-generator (MIT)
+</footer>
+
+<dialog id="qrDlg" aria-labelledby="qrTitle">
+  <h2 id="qrTitle">Pindai untuk mengerjakan</h2>
+  <p>Siswa memindai kode ini dengan kamera HP/tablet, atau buka tautan di bawah.</p>
+  <div class="qr" id="qrBox"></div>
+  <div class="link" id="qrLink"></div>
+  <div class="dacts">
+    <button class="btn small" id="qrCopy" type="button">Salin tautan</button>
+    <button class="btn small blue" id="qrClose" type="button">Tutup</button>
+  </div>
+</dialog>
+
+<dialog id="sumDlg" aria-labelledby="sumTitle">
+  <h2 id="sumTitle">Selesai! 🎉</h2>
+  <div class="bigstar" id="sumStars"></div>
+  <p id="sumText"></p>
+  <div class="sumlist" id="sumList"></div>
+  <div class="dacts">
+    <button class="btn small" id="sumClose" type="button">Tutup</button>
+    <button class="btn small yellow" id="sumNew" type="button">Soal acak baru</button>
+    <button class="btn small red" id="sumAgain" type="button">Ulangi semua</button>
+  </div>
+</dialog>
+
+<div id="print"></div>
+
+<script src="lib/pinyin-pro.min.js"></script>
+<script src="lib/qrcode.min.js"></script>
+<script src="app.js?v=1.0.0"></script>
+</body>
+</html>
