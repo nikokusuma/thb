@@ -1,4 +1,4 @@
-/* Susun Kalimat Mandarin v1.0.0 — pengolah kalimat:
+/* Susun Kalimat Mandarin v1.0.1 — pengolah kalimat:
    memotong kalimat per kata, membuat pinyin tiap potongan, mengacak, dan memeriksa jawaban.
    Butuh: lib/pinyin-pro.min.js (window.pinyinPro) dan lib/kamus-hsk.js (window.SK_KAMUS). */
 (function (root) {
