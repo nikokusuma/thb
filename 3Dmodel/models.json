@@ -1,5 +1,5 @@
 {
- "versi": "1.10.6",
+ "versi": "1.10.7",
  "model": [
   {
    "id": "prahara",
@@ -1515,6 +1515,17 @@
    "grup": "Model harian",
    "glb": "models/benda/becak.glb",
    "pratinjau": "models/benda/becak.jpg",
+   "versi": "2.0",
+   "tanggal": "2026-12-18",
+   "catatan": "v2.0 halus"
+  },
+  {
+   "id": "orangutan",
+   "nama": "Orangutan",
+   "kategori": "hewan",
+   "grup": "Model harian",
+   "glb": "models/hewan/orangutan.glb",
+   "pratinjau": "models/hewan/orangutan.jpg",
    "versi": "2.0",
    "tanggal": "2026-12-18",
    "catatan": "v2.0 halus"
