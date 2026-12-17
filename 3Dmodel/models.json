@@ -1,5 +1,5 @@
 {
- "versi": "1.10.8",
+ "versi": "1.10.9",
  "model": [
   {
    "id": "prahara",
@@ -1537,6 +1537,17 @@
    "grup": "Model harian",
    "glb": "models/hewan/paus.glb",
    "pratinjau": "models/hewan/paus.jpg",
+   "versi": "2.0",
+   "tanggal": "2026-12-18",
+   "catatan": "v2.0 halus"
+  },
+  {
+   "id": "atlet_bulu_tangkis",
+   "nama": "Atlet Bulu Tangkis",
+   "kategori": "profesi",
+   "grup": "Model harian",
+   "glb": "models/profesi/atlet_bulu_tangkis.glb",
+   "pratinjau": "models/profesi/atlet_bulu_tangkis.jpg",
    "versi": "2.0",
    "tanggal": "2026-12-18",
    "catatan": "v2.0 halus"
