@@ -1,5 +1,5 @@
 {
- "versi": "1.10.13",
+ "versi": "1.10.14",
  "model": [
   {
    "id": "prahara",
@@ -1592,6 +1592,17 @@
    "grup": "Model harian",
    "glb": "models/hewan/laba_laba.glb",
    "pratinjau": "models/hewan/laba_laba.jpg",
+   "versi": "2.0",
+   "tanggal": "2026-12-19",
+   "catatan": "v2.0 halus"
+  },
+  {
+   "id": "kapten_kapal",
+   "nama": "Kapten Kapal",
+   "kategori": "profesi",
+   "grup": "Model harian",
+   "glb": "models/profesi/kapten_kapal.glb",
+   "pratinjau": "models/profesi/kapten_kapal.jpg",
    "versi": "2.0",
    "tanggal": "2026-12-19",
    "catatan": "v2.0 halus"
