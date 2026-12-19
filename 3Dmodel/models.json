@@ -1,5 +1,5 @@
 {
- "versi": "1.10.16",
+ "versi": "1.10.17",
  "model": [
   {
    "id": "prahara",
@@ -1625,6 +1625,17 @@
    "grup": "Model harian",
    "glb": "models/benda/teleskop.glb",
    "pratinjau": "models/benda/teleskop.jpg",
+   "versi": "2.0",
+   "tanggal": "2026-12-20",
+   "catatan": "v2.0 halus"
+  },
+  {
+   "id": "ubur_ubur",
+   "nama": "Ubur-ubur",
+   "kategori": "hewan",
+   "grup": "Model harian",
+   "glb": "models/hewan/ubur_ubur.glb",
+   "pratinjau": "models/hewan/ubur_ubur.jpg",
    "versi": "2.0",
    "tanggal": "2026-12-20",
    "catatan": "v2.0 halus"
