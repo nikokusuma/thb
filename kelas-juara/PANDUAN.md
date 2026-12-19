@@ -10,7 +10,7 @@ Kelas Juara tidak punya bank soal sendiri. Semua soal dibaca langsung dari aplik
 
 - Soal pilihan ganda dan isian dinilai otomatis. Soal uraian hanya dipakai di PR dan dinilai guru.
 - Soal baru atau soal yang diperbaiki di Bank Soal langsung berlaku di Kelas Juara.
-- Topik (materi) mengikuti kolom *materi* di Bank Soal: 13 mapel × 6 kelas × 5 topik.
+- Topik (materi) mengikuti kolom *materi* di Bank Soal: 12 mapel × 6 kelas, 363 topik.
 - Notasi Bank Soal ikut tampil: pecahan `{3/4}`, pangkat `x^2`, akar `√{16}`, hanzi dengan pinyin `[汉字|hàn zì]`, dan aksara Jawa (font Hanacaraka, cadangan Noto Sans Javanese).
 
 ## Untuk siswa
@@ -44,7 +44,7 @@ Level: naik dari level L ke L+1 butuh 100 × L XP (Pemula, Penjelajah, Pelajar T
 | 👥 Siswa | Tambah satu per satu atau **impor dari Excel** (salin kolom Nama, Kelas, Rombel lalu tempel; username dan PIN dibuat otomatis). **Cetak kartu masuk**, buat PIN baru massal, ubah kelas/rombel, setujui pendaftar, unduh CSV, dan **naik kelas** akhir tahun (kelas 6 menjadi lulus). Klik nama siswa untuk rapor lengkapnya (bisa dicetak untuk orang tua). |
 | 📝 PR | Buat PR: pilih kelas, rombel, mapel, topik, lalu **acak otomatis** atau **pilih soal sendiri** (lihat kunci). Atur waktu mulai, tenggat, jumlah kesempatan, kapan kunci ditampilkan, dan acak urutan. Hasil PR: nilai per siswa, status terlambat, **analisis butir soal**, **menilai uraian** (0–100%), izinkan mengerjakan ulang, unduh CSV. |
 | 🔍 Analisis | Penguasaan setiap topik per kelas/rombel (diurutkan dari yang terlemah), soal paling sulit, dan siswa yang perlu bantuan. Tombol **PR** langsung membuat PR dari topik lemah. |
-| 📖 Materi | Tulis ringkasan materi per topik dengan pratinjau langsung (judul, tebal, sorot, daftar, kotak "ingat", tabel, pecahan, pangkat, hanzi+pinyin) dan video YouTube. **Matematika, IPAS, Bahasa Indonesia, Bahasa Inggris, dan Bahasa Mandarin kelas 1–6 sudah punya materi bawaan** (150 topik) yang bisa diubah. |
+| 📖 Materi | Tulis ringkasan materi per topik dengan pratinjau langsung (judul, tebal, sorot, daftar, kotak "ingat", tabel, pecahan, pangkat, hanzi+pinyin) dan video YouTube. **Semua 363 topik (12 mapel, kelas 1–6) sudah punya materi bawaan** yang bisa diubah. |
 | 📢 Pengumuman | Untuk semua siswa, satu kelas, atau satu rombel. Tampil di beranda siswa selama 30 hari. |
 | 🚩 Laporan Soal | Siswa bisa melaporkan soal yang kuncinya keliru. Perbaiki di Bank Soal, lalu tandai selesai. |
 | ⚙️ Pengaturan | Nama sekolah, mapel yang dipakai, jumlah soal dan jam misi, akhir pekan, peringkat, toko, pendaftaran mandiri, dan akun guru (admin). |
@@ -61,5 +61,5 @@ Level: naik dari level L ke L+1 butuh 100 × L XP (Pemula, Penjelajah, Pelajar T
 - `index.html` — tampilan dan gaya · `config.js` — alamat Supabase (kunci publishable)
 - `js/inti.js` — sambungan database, teks soal (pecahan, hanzi, aksara Jawa), suara, avatar Komo
 - `js/siswa.js` — aplikasi siswa · `js/guru.js` — panel guru
-- `data/materi.json` — materi bawaan 5 mapel (150 topik) · `assets/aksara-jawa.woff2` — font cadangan aksara Jawa (Noto Sans Javanese, OFL)
+- `data/materi.json` — materi bawaan 12 mapel (363 topik) · `assets/aksara-jawa.woff2` — font cadangan aksara Jawa (Noto Sans Javanese, OFL)
 - `supabase.sql` — seluruh skrip database (sudah terpasang; aman dijalankan ulang)

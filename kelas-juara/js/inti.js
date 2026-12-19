@@ -1,6 +1,6 @@
 /* Kelas Juara — inti bersama: sambungan database, tampilan teks soal, suara, avatar Komo. */
 'use strict';
-const VERSI = '1.1.0';
+const VERSI = '1.2.0';
 const $ = (s, el = document) => el.querySelector(s);
 const $$ = (s, el = document) => Array.from(el.querySelectorAll(s));
 const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -152,7 +152,7 @@ function md(teks) {
   return h;
 }
 
-/* ---------- materi bawaan (Matematika & IPAS kelas 1–6); dipakai bila guru belum menulis sendiri ---------- */
+/* ---------- materi bawaan (12 mapel, kelas 1–6, 363 topik); dipakai bila guru belum menulis sendiri ---------- */
 let _materiBawaan = null;
 async function materiBawaan(kelas, mapel, materi) {
   if (!_materiBawaan) { try { const r = await fetch('data/materi.json', { cache: 'no-cache' }); _materiBawaan = r.ok ? await r.json() : {}; } catch (e) { _materiBawaan = {}; } }
