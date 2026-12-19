@@ -1,6 +1,6 @@
 /* Kelas Juara — inti bersama: sambungan database, tampilan teks soal, suara, avatar Komo. */
 'use strict';
-const VERSI = '1.2.0';
+const VERSI = '1.3.0';
 const $ = (s, el = document) => el.querySelector(s);
 const $$ = (s, el = document) => Array.from(el.querySelectorAll(s));
 const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -10,10 +10,14 @@ const tunda = ms => new Promise(r => setTimeout(r, ms));
 /* ---------- penyimpanan lokal (aman bila diblokir) ---------- */
 function bacaLokal(k, awal) { try { const v = localStorage.getItem('kj:' + k); return v == null ? awal : JSON.parse(v); } catch (e) { return awal; } }
 function tulisLokal(k, v) { try { if (v == null) localStorage.removeItem('kj:' + k); else localStorage.setItem('kj:' + k, JSON.stringify(v)); } catch (e) { } }
+/* data sesi (token, draf PR) hanya di tab ini: hilang saat tab/peramban ditutup, aman di komputer bersama */
+function bacaSesi(k, awal) { try { const v = sessionStorage.getItem('kj:' + k); return v == null ? awal : JSON.parse(v); } catch (e) { return awal; } }
+function tulisSesi(k, v) { try { if (v == null) sessionStorage.removeItem('kj:' + k); else sessionStorage.setItem('kj:' + k, JSON.stringify(v)); } catch (e) { } }
+function bersihSesi() { try { Object.keys(sessionStorage).filter(k => k.startsWith('kj:')).forEach(k => sessionStorage.removeItem(k)); } catch (e) { } }
 
 /* ---------- Supabase RPC ---------- */
 const KJ = { onSesiHabis: null };
-async function rpc(fn, args) {
+async function rpc(fn, args, opsi = {}) {
   const c = window.KJ_CONFIG || {};
   if (!c.url || !c.key) throw new Error('Database belum diatur (config.js).');
   const h = { apikey: c.key, 'Content-Type': 'application/json' };
@@ -22,7 +26,7 @@ async function rpc(fn, args) {
   const tm = setTimeout(() => ctl.abort(), 25000);
   let r;
   try {
-    r = await fetch(c.url.replace(/\/$/, '') + '/rest/v1/rpc/' + fn, { method: 'POST', headers: h, body: JSON.stringify(args || {}), signal: ctl.signal });
+    r = await fetch(c.url.replace(/\/$/, '') + '/rest/v1/rpc/' + fn, { method: 'POST', headers: h, body: JSON.stringify(args || {}), signal: ctl.signal, keepalive: !!opsi.keepalive, credentials: 'omit', referrerPolicy: 'no-referrer' });
   } catch (e) { throw new Error('Tidak tersambung ke internet. Periksa koneksi lalu coba lagi.'); }
   finally { clearTimeout(tm); }
   if (!r.ok) {
@@ -30,7 +34,7 @@ async function rpc(fn, args) {
     throw new Error(r.status === 404 || /PGRST202/.test(t) ? 'Database Kelas Juara belum disiapkan.' : 'Server sedang sibuk (' + r.status + '). Coba lagi sebentar.');
   }
   const j = await r.json();
-  if (j && j.sesi && KJ.onSesiHabis) { KJ.onSesiHabis(j.pesan); const e = new Error(j.pesan); e.sesi = true; throw e; }
+  if (j && j.ok === false && j.sesi === true && KJ.onSesiHabis) { KJ.onSesiHabis(j.pesan); const e = new Error(j.pesan); e.sesi = true; throw e; }
   return j;
 }
 
@@ -181,11 +185,28 @@ function level(xp) {
 const MAPEL = {
   'Matematika': ['🔢', '#2563eb'], 'Bahasa Indonesia': ['📖', '#dc2626'], 'Bahasa Inggris': ['🔤', '#7c3aed'],
   'Bahasa Mandarin': ['中', '#b91c1c'], 'IPAS': ['🌏', '#0d9488'], 'IPA': ['🔬', '#059669'], 'IPS': ['🗺️', '#b45309'],
-  'Pendidikan Pancasila': ['🦅', '#9f1239'], 'Pendidikan Agama Islam': ['🕌', '#15803d'], 'PJOK': ['⚽', '#ea580c'],
+  'Pendidikan Pancasila': ['🦅', '#9f1239'], 'Pendidikan Agama Islam': ['🕌', '#15803d'], 'Pendidikan Agama Kristen': ['✝️', '#1d4ed8'],
+  'Pendidikan Agama Katolik': ['⛪', '#6d28d9'], 'Pendidikan Agama Hindu': ['🕉️', '#c2410c'], 'Pendidikan Agama Buddha': ['☸️', '#a16207'],
+  'Pendidikan Agama Konghucu': ['🔔', '#b91c1c'], 'PJOK': ['⚽', '#ea580c'],
   'Seni dan Budaya': ['🎨', '#db2777'], 'Muatan Lokal / Bahasa Daerah': ['ꦗ', '#92400e']
 };
 const ikonMapel = m => (MAPEL[m] || ['📘'])[0];
 const warnaMapel = m => (MAPEL[m] || [0, '#475569'])[1];
+const AGAMA = ['Islam', 'Kristen', 'Katolik', 'Hindu', 'Buddha', 'Khonghucu'];
+const MAPEL_AGAMA = { Islam: 'Pendidikan Agama Islam', Kristen: 'Pendidikan Agama Kristen', Katolik: 'Pendidikan Agama Katolik', Hindu: 'Pendidikan Agama Hindu', Buddha: 'Pendidikan Agama Buddha', Khonghucu: 'Pendidikan Agama Konghucu' };
+function agamaNorm(s) {
+  const k = String(s || '').toLowerCase().replace(/[^a-z]/g, '');
+  return { islam: 'Islam', kristen: 'Kristen', protestan: 'Kristen', kristenprotestan: 'Kristen', nasrani: 'Kristen', katolik: 'Katolik', katholik: 'Katolik', kristenkatolik: 'Katolik',
+    hindu: 'Hindu', buddha: 'Buddha', budha: 'Buddha', budhis: 'Buddha', khonghucu: 'Khonghucu', konghucu: 'Khonghucu', konghuchu: 'Khonghucu', khonghuchu: 'Khonghucu' }[k] || null;
+}
+const agamaMapel = m => (Object.entries(MAPEL_AGAMA).find(([, v]) => v === m) || [null])[0];
+function durasi(detik) { const m = Math.floor((detik || 0) / 60); if (m < 1) return detik > 0 ? '< 1 menit' : '0 menit'; const j = Math.floor(m / 60); return j ? `${j} jam ${m % 60} menit` : `${m} menit`; }
+/* PIN mudah ditebak: sama dengan aturan di database */
+function pinLemah(p) {
+  return /^(\d)\1+$/.test(p) || '0123456789012345'.includes(p) || '9876543210987654'.includes(p) || /^(\d\d)\1+$/.test(p) || /^(\d\d\d)\1$/.test(p)
+    || /^(\d)\1(\d)\2((\d)\4)?$/.test(p) || (p.length === 4 && /^(19[5-9]\d|20[0-3]\d)$/.test(p)) || ['2580', '0852', '1004', '6969', '1313', '1379', '0007'].includes(p);
+}
+function pinAcak(n = 4) { const a = new Uint32Array(1); let p; do { crypto.getRandomValues(a); p = String(a[0] % 10 ** n).padStart(n, '0'); } while (pinLemah(p)); return p; }
 const MEDALI = { emas: ['🥇', 'Emas'], perak: ['🥈', 'Perak'], perunggu: ['🥉', 'Perunggu'], mulai: ['🌱', 'Mulai'], '': ['○', 'Belum'] };
 
 /* ---------- notifikasi & jendela ---------- */
@@ -216,6 +237,15 @@ function tanya(judul, pesan, tombol = 'Ya', bahaya) {
   });
 }
 
+function mintaSandi(judul, pesanHTML, tombol = 'Lanjutkan') {
+  return new Promise(res => {
+    const j = jendela(judul, `${pesanHTML ? `<p>${pesanHTML}</p>` : ''}<form id="f-konf" autocomplete="off"><label for="konf-s">Untuk keamanan, ketik kata sandi Anda</label>
+      <input id="konf-s" type="password" required autocomplete="current-password"><div class="baris-tombol"><button type="button" class="tombol abu" id="konf-batal">Batal</button><button class="tombol merah">${esc(tombol)}</button></div></form>`, { saatTutup: () => res(null) });
+    $('#konf-batal', j.el).onclick = () => j.tutup();
+    $('#f-konf', j.el).onsubmit = e => { e.preventDefault(); const v = $('#konf-s', j.el).value; j.el.remove(); res(v); };
+  });
+}
+
 /* ---------- suara (Web Audio, tanpa berkas) ---------- */
 const Suara = {
   ctx: null, hidup: bacaLokal('suara', true),
@@ -235,22 +265,188 @@ const Suara = {
   klik() { this.nada(500, 0, 0.05, 'sine', 0.05); }
 };
 
-/* ---------- membacakan soal (Text-to-Speech) ---------- */
+/* ---------- membacakan teks dengan suara sesuai bahasanya (Text-to-Speech) ----------
+   Mapel bahasa memakai suara bahasanya: Inggris → en-US, Mandarin → zh-CN (hanzi), Jawa → jv-ID bila ada.
+   Bagian berbahasa Indonesia tetap dibaca suara Indonesia; aksara Jawa tidak dibaca (transliterasinya dibaca). */
+const BAHASA_MAPEL = { 'Bahasa Inggris': 'en', 'Bahasa Mandarin': 'zh', 'Muatan Lokal / Bahasa Daerah': 'jv' };
+const LOKAL_SUARA = { id: 'id-ID', en: 'en-US', zh: 'zh-CN', jv: 'jv-ID', ar: 'ar-SA' };
+const NAMA_BAHASA = { id: 'Indonesia', en: 'Inggris', zh: 'Mandarin', jv: 'Jawa', ar: 'Arab' };
 const Bacakan = {
-  ada: 'speechSynthesis' in window,
-  bicara(teks, mapel) {
-    if (!this.ada) return;
-    try {
-      speechSynthesis.cancel();
-      const u = new SpeechSynthesisUtterance(String(teks).replace(/\.{3,}|…/g, ' titik-titik ').replace(/_{2,}/g, ' titik-titik '));
-      u.lang = mapel === 'Bahasa Inggris' ? 'en-US' : 'id-ID'; u.rate = 0.92;
-      const v = speechSynthesis.getVoices().find(x => x.lang && x.lang.replace('_', '-').toLowerCase().startsWith(u.lang.toLowerCase()));
-      if (v) u.voice = v;
-      speechSynthesis.speak(u);
-    } catch (e) { }
+  ada: 'speechSynthesis' in window, _kata: null, _suara: null, _diberi: {}, _gen: 0,
+  async kamus() {
+    if (!this._kata) {
+      try { const j = await (await fetch('data/kata.json')).json(); this._kata = { en: new Set(j.en), id: new Set(j.id), jv: new Set(j.jv) }; }
+      catch (e) { this._kata = { en: new Set(), id: new Set(), jv: new Set() }; }
+    }
+    return this._kata;
   },
-  diam() { try { this.ada && speechSynthesis.cancel(); } catch (e) { } }
+  async daftarSuara() {
+    let v = speechSynthesis.getVoices();
+    if (!v.length) v = await new Promise(res => { let t; const h = () => { clearTimeout(t); res(speechSynthesis.getVoices()); }; speechSynthesis.addEventListener('voiceschanged', h, { once: true }); t = setTimeout(h, 1500); });
+    return (this._suara = v);
+  },
+  pilihSuara(kode) {
+    const target = LOKAL_SUARA[kode].toLowerCase(); let best = null, nilai = -99;
+    for (const v of this._suara || []) {
+      const l = (v.lang || '').replace('_', '-').toLowerCase().replace(/^in-/, 'id-');
+      if (l.split('-')[0] !== kode) continue;
+      let n = l === target ? 10 : 5;
+      if (kode === 'zh' && /hk|yue|mo|cantonese/.test(l + v.name.toLowerCase())) n -= 12;   // hindari Kanton
+      if (kode === 'zh' && /tw/.test(l)) n -= 2;
+      if (/natural|online|neural/i.test(v.name)) n += 3;
+      if (/google/i.test(v.name)) n += 2;
+      if (n > nilai) { nilai = n; best = v; }
+    }
+    return nilai > 0 ? best : null;
+  },
+  tebak(f, utama, kata) {
+    const w = f.toLowerCase().match(/[a-zà-ɏ]+(?:'[a-z]+)?/g) || [];
+    if (utama === 'en') {
+      let e = 0, i = 0;
+      for (const x of w) {
+        if (kata.en.has(x)) e++; else if (kata.id.has(x)) i++;
+        else if (/^(me|ber|ter|di|pe|se|ke)[a-z]{3,}(kan|an|nya|lah)$/.test(x) || /nya$/.test(x)) i += .7;
+        else if (/(th|sh|ph|wh|ck|tion|ght|oo|ee|ea)/.test(x) || x.includes("'")) e += .6;
+      }
+      return e > i ? 'en' : i > e ? 'id' : (w.length && w.length <= 3 ? 'en' : 'id');
+    }
+    if (utama === 'jv') { let j = 0, i = 0; for (const x of w) { if (kata.jv.has(x)) j++; else if (kata.id.has(x)) i++; else if (/dh|th|[éèê]/.test(x)) j += .6; } return j > i ? 'jv' : 'id'; }
+    return 'id';
+  },
+  bagi(teks, mapel, kata) {
+    const utama = BAHASA_MAPEL[mapel] || 'id';
+    const s = String(teks || '').replace(/\[([^\[\]|\n]+)\|[^\[\]\n]+\]/g, '$1').replace(/(\.{3,}|…|_{2,})/g, ' ⁂ ')
+      .replace(/(\d)\s*\/\s*(\d)/g, '$1 ⁄ $2').replace(/\p{Extended_Pictographic}/gu, ' ');
+    const jenis = ch => /[\u3400-\u9FFF\uF900-\uFAFF\u3002\uFF0C\uFF01\uFF1F\uFF1A\uFF1B\u3001]/.test(ch) ? 'zh'
+      : /[\u0600-\u06FF\u0750-\u077F\u08A0-\u08FF\uFB50-\uFDFF\uFE70-\uFEFF]/.test(ch) ? 'ar'
+      : /[\uA980-\uA9DF]/.test(ch) ? 'jv' : /[\u0900-\u097F]/.test(ch) ? 'hi' : /[A-Za-zÀ-ɏ]/.test(ch) ? 'lat' : '';
+    const runs = [];
+    for (const ch of s) {
+      const j = jenis(ch), akhir = runs[runs.length - 1];
+      if (!j) { if (akhir) akhir.t += ch; else runs.push({ k: '', t: ch }); continue; }
+      if (akhir && (akhir.k === j || akhir.k === '')) { akhir.k = j; akhir.t += ch; } else runs.push({ k: j, t: ch });
+    }
+    const bagian = [];
+    const tambah = (lang, t) => { t = t.replace(/\s+/g, ' ').trim(); if (!/[\p{L}\p{N}]/u.test(t)) return; const a = bagian[bagian.length - 1]; if (a && a.lang === lang) a.t += ' ' + t; else bagian.push({ lang, t }); };
+    for (const r of runs) {
+      if (r.k === 'zh' || r.k === 'ar') { tambah(r.k, r.t); continue; }
+      if (r.k === 'jv' || r.k === 'hi') continue;          // aksara Jawa / Dewanagari tidak dibacakan
+      if (utama === 'zh') r.t = r.t.replace(/\S*[āáǎàēéěèīíǐìōóǒòūúǔùǖǘǚǜ]\S*/gi, ' ');   // pinyin dilewati; hanzinya sudah dibaca
+      const fr = r.t.split(/([.,!?;:()→—–\n"“”]+|\s\/\s)/);
+      for (let i = 0; i < fr.length; i += 2) {
+        const f = fr[i], tanda = fr[i + 1] || '';
+        if (f && f.trim()) tambah(this.tebak(f, utama, kata), f + (/[.!?\n]/.test(tanda) ? '.' : /[,;:]/.test(tanda) ? ',' : ''));
+      }
+    }
+    return bagian;
+  },
+  rapikan(t, lang) {
+    const en = lang === 'en';
+    return t.replace(/⁂/g, en ? ' blank ' : lang === 'zh' ? '，' : ' titik-titik ').replace(/⁄/g, en ? ' over ' : ' per ')
+      .replace(/×/g, en ? ' times ' : ' kali ').replace(/÷|:(?=\s*\d)/g, en ? ' divided by ' : ' bagi ').replace(/\s=\s/g, en ? ' equals ' : ' sama dengan ')
+      .replace(/(\d)\s*\+\s*(\d)/g, en ? '$1 plus $2' : '$1 tambah $2').replace(/(\d)\s*[−-]\s*(\d)/g, en ? '$1 minus $2' : '$1 kurang $2')
+      .replace(/(\d)\s*%/g, en ? '$1 percent' : '$1 persen').replace(/\s+/g, ' ').trim();
+  },
+  async bicara(teks, mapel) {
+    if (!this.ada) return;
+    this.diam(); const gen = ++this._gen;
+    const utama = BAHASA_MAPEL[mapel] || 'id';
+    const [kata] = await Promise.all([utama === 'en' || utama === 'jv' ? this.kamus() : null, this.daftarSuara()]);
+    if (gen !== this._gen) return;
+    const hilang = new Set(); let n = 0;
+    for (const b of this.bagi(teks, mapel, kata || { en: new Set(), id: new Set(), jv: new Set() })) {
+      if (b.lang === 'x') continue;
+      let lang = b.lang, v = this.pilihSuara(lang);
+      if (!v && lang === 'jv') { lang = 'id'; v = this.pilihSuara('id'); }
+      if (!v && lang !== 'id') { hilang.add(lang); continue; }        // bahasa asing tidak dibaca dengan suara Indonesia
+      for (const potong of this.rapikan(b.t, lang).match(/.{1,170}(\s|$)|\S+/gs) || []) {   // potongan pendek agar tidak terpotong di Chrome
+        const u = new SpeechSynthesisUtterance(potong.trim());
+        u.lang = v ? v.lang : LOKAL_SUARA[lang]; if (v) u.voice = v;
+        u.rate = { en: .9, zh: .8, ar: .85 }[lang] || .95;
+        speechSynthesis.speak(u); n++;
+      }
+    }
+    hilang.forEach(l => { if (!this._diberi[l]) { this._diberi[l] = 1; toast(`Suara bahasa ${NAMA_BAHASA[l]} belum ada di perangkat ini, jadi bagian itu dilewati. Coba Chrome atau Edge terbaru.`); } });
+    return n;
+  },
+  berbicara() { try { return this.ada && (speechSynthesis.speaking || speechSynthesis.pending); } catch (e) { return false; } },
+  diam() { this._gen++; try { this.ada && speechSynthesis.cancel(); } catch (e) { } }
 };
+/* materi (format Markdown sederhana) → teks yang enak dibacakan */
+function teksBacaan(isi) {
+  return String(isi || '').split('\n').map(b => {
+    b = b.trim(); if (!b || /^\|[\s:|-]+\|?$/.test(b)) return '';
+    if (/^\|/.test(b)) b = b.replace(/^\||\|\s*$/g, '').split(/\|(?![^\[]*\])/).map(x => x.trim()).filter(Boolean).join(', ');
+    b = polos(b.replace(/^#{1,3}\s+/, '').replace(/^>\s?/, '').replace(/^\s*[-*•]\s+/, '').replace(/^\s*\d+[.)]\s+/, '').replace(/\*\*|==/g, '')).replace(/→/g, '. ');
+    return /[.!?。！？:]$/.test(b) ? b : b + '.';
+  }).filter(Boolean).join('\n');
+}
+function tombolBaca(btn, ambilTeks, mapel) {
+  const label = btn.innerHTML;
+  btn.onclick = async () => {
+    if (Bacakan.berbicara()) { Bacakan.diam(); btn.innerHTML = label; return; }
+    btn.innerHTML = '⏹ Berhenti';
+    const n = await Bacakan.bicara(ambilTeks(), mapel);
+    if (!n) { btn.innerHTML = label; return; }
+    const t = setInterval(() => { if (!btn.isConnected || !Bacakan.berbicara()) { clearInterval(t); btn.innerHTML = label; } }, 500);
+  };
+}
+
+/* ---------- penjaga keaktifan: waktu belajar dan keluar otomatis ---------- */
+const Penjaga = {
+  aktif: Date.now(), cfg: null, berjalan: false, _t: null, _n: 0, _dipasang: false, _jendela: null,
+  pasang() {
+    if (this._dipasang) return; this._dipasang = true;
+    const t = () => { this.aktif = Date.now(); }; let akhir = 0;
+    ['pointerdown', 'keydown', 'wheel', 'touchstart', 'input', 'scroll'].forEach(ev => addEventListener(ev, t, { passive: true, capture: true }));
+    addEventListener('pointermove', () => { const n = Date.now(); if (n - akhir > 4000) { akhir = n; t(); } }, { passive: true });
+    document.addEventListener('visibilitychange', () => { if (!this.cfg) return; if (document.hidden) this.jeda(); else { t(); this.periksa(true); } });
+    addEventListener('pagehide', () => this.jeda(true));
+  },
+  diam() {   // ms tanpa aktivitas; menonton video / mendengarkan bacaan dihitung aktif
+    const a = document.activeElement;
+    if ((a && a.tagName === 'IFRAME') || Bacakan.berbicara()) this.aktif = Date.now();
+    return Date.now() - this.aktif;
+  },
+  mulai(cfg) {   // cfg: { menit, detak?: async fn, jeda?: fn(keepalive), keluar: fn }
+    this.henti(); this.pasang(); this.cfg = cfg; this.aktif = Date.now(); this._n = 0;
+    this._t = setInterval(() => this.periksa(false), 15000);
+    if (cfg.detak) this.periksa(true);
+  },
+  async periksa(segera) {
+    const c = this.cfg; if (!c) return;
+    const d = this.diam(), batas = c.menit * 60000;
+    if (d >= batas) { this.tutupPeringatan(); const k = c.keluar; this.henti(); k(); return; }
+    if (d >= batas - 60000) this.peringatan(Math.ceil((batas - d) / 1000)); else this.tutupPeringatan();
+    if (!c.detak || (!segera && ++this._n % 2)) return;          // detak tiap 30 detik
+    if (!document.hidden && d < 180000) { this.berjalan = true; try { await c.detak(); } catch (e) { } }
+    else this.jeda();
+  },
+  jeda(keepalive) { if (this.berjalan && this.cfg && this.cfg.jeda) { this.berjalan = false; try { this.cfg.jeda(!!keepalive); } catch (e) { } } },
+  henti() { clearInterval(this._t); this._t = null; this.tutupPeringatan(); this.cfg = null; this.berjalan = false; },
+  peringatan(detik) {
+    if (this._jendela && this._jendela.el.isConnected) { const x = $('#idle-dtk', this._jendela.el); if (x) x.textContent = detik; return; }
+    this._jendela = jendela('Masih di sini?', `<p>Tidak ada kegiatan beberapa saat. Demi keamanan, akun akan <b>keluar otomatis</b> dalam <b id="idle-dtk">${detik}</b> detik.</p>
+      <div class="baris-tombol"><button class="tombol" id="idle-ok">Ya, saya masih di sini</button></div>`, { tetap: true });
+    $('#idle-ok', this._jendela.el).onclick = () => { this.aktif = Date.now(); this.tutupPeringatan(); };
+  },
+  tutupPeringatan() { if (this._jendela) { const j = this._jendela; this._jendela = null; if (j.el.isConnected) j.tutup(); } }
+};
+
+/* ---------- tombol tanpa skrip sebaris (sesuai Content-Security-Policy) ---------- */
+const AKSI = {
+  'layar-masuk': () => Aplikasi.layarMasuk(), 'siswa-ulang': () => Siswa.mulai(Siswa.t), 'guru-ulang': () => Guru.mulai(Guru.t),
+  cetak: () => window.print(), 'rute-ulang': (el, e) => { setTimeout(() => Siswa.rute(), 0); }
+};
+document.addEventListener('click', e => {
+  const el = e.target.closest('[data-ke],[data-aksi]'); if (!el) return;
+  if (el.dataset.aksi) { const f = AKSI[el.dataset.aksi]; if (f) f(el, e); return; }
+  e.preventDefault();
+  if (el.dataset.filterKelas != null) Guru.filter.kelas = el.dataset.filterKelas;
+  if (el.dataset.filterStatus != null) Guru.filter.status = el.dataset.filterStatus;
+  if (el.dataset.filterAgama != null) Guru.filter.agama = el.dataset.filterAgama;
+  ke(...el.dataset.ke.split('|'));
+});
 
 /* ---------- konfeti (dimatikan bila pengguna memilih gerak dikurangi) ---------- */
 function konfeti() {

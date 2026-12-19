@@ -1,5 +1,29 @@
 # Catatan perubahan · Kelas Juara
 
+## v1.3.0 (19 Desember 2026)
+**Keamanan masuk**
+- PIN siswa 4–6 angka (panjang minimal diatur admin); PIN mudah ditebak (1234, 1111, 1212, dll.) ditolak. Siswa dengan PIN lama yang lemah diminta menggantinya.
+- Kata sandi guru minimal 8 karakter, huruf + angka, tidak memuat nama pengguna, bukan sandi umum. Sandi lama yang lemah, akun guru baru, dan sandi yang direset admin **wajib diganti** saat masuk.
+- Penguncian bertahap: siswa salah 5× → 5, 15, lalu 60 menit; guru salah 5× → 15, 60, lalu 240 menit. Pesan yang sama untuk username yang tidak ada (tidak bisa dipakai menebak username). Pembatasan per alamat IP dan antrean pendaftaran.
+- Sesi: token disimpan sebagai hash, siswa 12 jam / guru 8 jam, **keluar otomatis bila tidak aktif** (dengan peringatan 1 menit), paling banyak 3 perangkat, sesi hanya di tab itu (menutup browser = keluar), tombol **Keluar dari semua perangkat**. Ganti PIN menutup sesi di perangkat lain.
+- Konfirmasi kata sandi untuk tindakan penting: hapus siswa, naik kelas, kelola akun guru, keluarkan semua siswa.
+- Guru bisa dibatasi pada kelas tertentu; hanya admin yang mengubah pengaturan dan akun guru. Buat akun admin pertama kini butuh kode penyiapan.
+- Menu baru **🛡️ Keamanan**: akun terkunci (buka kunci), perangkat aktif, catatan aktivitas 180 hari. Banner "terakhir masuk" dan jumlah percobaan gagal di ringkasan guru.
+- Halaman dilindungi Content-Security-Policy (hanya skrip sendiri, hanya terhubung ke Supabase sekolah), tidak bisa disematkan di situs lain, tanpa referrer; batas 30 jawaban per menit.
+
+**Agama siswa**
+- Data agama siswa (Islam, Kristen, Katolik, Hindu, Buddha, Khonghucu) di form siswa, impor Excel, pendaftaran, dan akun siswa.
+- Misi harian, topik belajar, latihan, ulangi soal salah, dan PR mapel agama hanya untuk siswa seagama (dicek di server). Siswa yang agamanya belum diisi tidak mendapat mapel agama; guru diberi pengingat.
+- Materi baru **Pendidikan Agama Kristen, Katolik, Hindu, Buddha, dan Khonghucu** kelas 1–6: 150 topik dan 1.200 soal (masuk Bank Soal). Total materi bawaan kini 513 topik di 17 mapel.
+
+**Waktu belajar**
+- Dihitung hanya saat siswa masuk **dan** aplikasi sedang dipakai (tab terlihat, ada aktivitas dalam 3 menit, atau video/suara sedang diputar). Berhenti saat tab disembunyikan, keluar, atau sesi habis.
+- Tampil di beranda siswa, rapor (grafik 14 hari), dan panel guru (hari ini dan 7 hari).
+
+**Suara**
+- Materi bahasa dibacakan dengan suara bahasanya: Inggris, Mandarin (pinyin tidak dibaca), Jawa (bila suara tersedia); penjelasan berbahasa Indonesia tetap dengan suara Indonesia. Mapel lain dibacakan berbahasa Indonesia.
+- Pecahan, titik-titik, dan simbol matematika dibaca dengan benar ("1 per 4", "sama dengan"); suara yang lebih alami dipilih bila tersedia; tombol **🔊 Bacakan materi**.
+
 ## v1.2.0 (19 Desember 2026)
 - Materi bawaan untuk 7 mapel lagi: **IPA, IPS, Pendidikan Pancasila, Pendidikan Agama Islam, PJOK, Seni dan Budaya, dan Bahasa Jawa** (213 topik).
 - Kini **semua 363 topik** di Bank Soal (12 mapel, kelas 1–6) punya ringkasan materi.

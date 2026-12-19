@@ -42,15 +42,20 @@ function idYoutube(u) { const m = /(?:v=|youtu\.be\/|embed\/|shorts\/)([A-Za-z0-
 const Aplikasi = {
   info: null,
   async mulai() {
-    KJ.onSesiHabis = p => { tulisLokal('sesi', null); toast(p || 'Sesi berakhir. Silakan masuk lagi.', 'galat'); Aplikasi.layarMasuk(); };
+    if (window.top !== window.self) {   // tolak dibingkai situs lain (clickjacking)
+      let asing = true; try { asing = window.top.location.origin !== location.origin; } catch (e) { }
+      if (asing) { document.body.innerHTML = '<p style="padding:2rem;font-family:sans-serif">Kelas Juara harus dibuka langsung, bukan di dalam halaman lain. <a href="' + esc(location.href) + '" target="_top">Buka Kelas Juara</a></p>'; return; }
+    }
+    tulisLokal('sesi', null);           // sesi versi lama (localStorage) tidak dipakai lagi
+    KJ.onSesiHabis = p => { Penjaga.henti(); Bacakan.diam(); bersihSesi(); Siswa.t = null; Guru.t = null; toast(p || 'Sesi berakhir. Silakan masuk lagi.', 'galat'); Aplikasi.layarMasuk(); };
     window.addEventListener('hashchange', () => Aplikasi.rute());
-    const s = bacaLokal('sesi', null);
+    const s = bacaSesi('sesi', null);
     if (s && s.peran === 'guru') return Guru.mulai(s.token);
     if (s && s.peran === 'siswa') return Siswa.mulai(s.token);
     this.layarMasuk();
   },
   rute() {
-    const s = bacaLokal('sesi', null);
+    const s = bacaSesi('sesi', null);
     if (!s) return;
     if (s.peran === 'guru') Guru.rute(); else Siswa.rute();
   },
@@ -68,15 +73,16 @@ const Aplikasi = {
       <footer class="kaki">Kelas Juara v${VERSI} · misi harian, materi, dan PR</footer></div></div>`;
     $$('.tab-masuk button').forEach(b => b.onclick = () => { tulisLokal('tab_masuk', b.dataset.tab); this.layarMasuk(b.dataset.tab); });
     try { this.info = await rpc('kj_info', {}); $('#nama-sekolah').textContent = this.info.sekolah || ''; }
-    catch (e) { $('#isi-masuk').innerHTML = `<div class="galat">${esc(e.message)}</div><button class="tombol penuh" onclick="Aplikasi.layarMasuk()">Coba lagi</button>`; return; }
+    catch (e) { $('#isi-masuk').innerHTML = `<div class="galat">${esc(e.message)}</div><button class="tombol penuh" data-aksi="layar-masuk">Coba lagi</button>`; return; }
     if (tab === 'guru') return Guru.formMasuk($('#isi-masuk'), this.info);
     this.formSiswa();
   },
   formSiswa() {
-    const w = $('#isi-masuk');
+    const w = $('#isi-masuk'), ingat = bacaLokal('ingat_siswa', '');
     w.innerHTML = `<form id="f-masuk" autocomplete="off">
-      <label for="m-u">Username</label><input id="m-u" name="u" autocapitalize="none" spellcheck="false" required placeholder="contoh: budi.s">
-      <label for="m-p">PIN (4 angka)</label><input id="m-p" name="p" class="pin-input" type="password" inputmode="numeric" maxlength="4" pattern="\\d{4}" required>
+      <label for="m-u">Username</label><input id="m-u" name="u" autocapitalize="none" spellcheck="false" required placeholder="contoh: budi.s" value="${esc(ingat)}">
+      <label for="m-p">PIN</label><input id="m-p" name="p" class="pin-input" type="password" inputmode="numeric" maxlength="6" pattern="\\d{4,6}" required autocomplete="off">
+      <label class="cek kecil"><input type="checkbox" id="m-ingat" ${bacaLokal('ingat_siswa_mati', false) ? '' : 'checked'}> Ingat username di perangkat ini</label>
       <div id="m-galat"></div>
       <button class="tombol besar penuh" style="margin-top:1rem">Masuk ➜</button></form>
       ${this.info.pendaftaran ? '<p class="kecil" style="text-align:center">Belum punya akun? <a href="#" id="ke-daftar">Daftar di sini</a></p>' : '<p class="kecil abu-teks" style="text-align:center">Belum punya akun? Minta kepada gurumu.</p>'}`;
@@ -84,9 +90,12 @@ const Aplikasi = {
       e.preventDefault();
       const b = $('button', e.target); b.disabled = true; $('#m-galat').innerHTML = '';
       try {
-        const r = await rpc('kj_masuk', { p_username: $('#m-u').value, p_pin: $('#m-p').value });
-        if (!r.ok) { $('#m-galat').innerHTML = `<div class="galat">${esc(r.pesan)}</div>`; b.disabled = false; return; }
-        tulisLokal('sesi', { peran: 'siswa', token: r.token });
+        const u = $('#m-u').value.trim().toLowerCase(), pin = $('#m-p').value;
+        const r = await rpc('kj_masuk', { p_username: u, p_pin: pin });
+        if (!r.ok) { $('#m-galat').innerHTML = `<div class="galat">${esc(r.pesan)}</div>`; $('#m-p').value = ''; b.disabled = false; return; }
+        tulisLokal('ingat_siswa', $('#m-ingat').checked ? u : null); tulisLokal('ingat_siswa_mati', $('#m-ingat').checked ? null : true);
+        tulisSesi('sesi', { peran: 'siswa', token: r.token });
+        Siswa.pinLama = r.pin_lemah ? pin : null;
         location.hash = '#/beranda'; Siswa.mulai(r.token);
       } catch (er) { $('#m-galat').innerHTML = `<div class="galat">${esc(er.message)}</div>`; b.disabled = false; }
     };
@@ -98,15 +107,19 @@ const Aplikasi = {
       <label for="d-n">Nama lengkap</label><input id="d-n" required maxlength="60">
       <div class="baris"><div><label for="d-k">Kelas</label><select id="d-k">${[1, 2, 3, 4, 5, 6].map(k => `<option>${k}</option>`).join('')}</select></div>
       <div><label for="d-r">Rombel (boleh kosong)</label><input id="d-r" maxlength="10" placeholder="A"></div></div>
+      <label for="d-a">Agama</label><select id="d-a"><option value="">— Pilih agama —</option>${AGAMA.map(a => `<option>${a}</option>`).join('')}</select>
       <label for="d-u">Buat username</label><input id="d-u" required autocapitalize="none" spellcheck="false" placeholder="huruf kecil/angka, tanpa spasi">
-      <label for="d-p">Buat PIN (4 angka)</label><input id="d-p" class="pin-input" type="password" inputmode="numeric" maxlength="4" required>
+      <label for="d-p">Buat PIN (${this.info.pin_panjang || 4}–6 angka)</label><input id="d-p" class="pin-input" type="password" inputmode="numeric" maxlength="6" required autocomplete="new-password">
+      <p class="kecil abu-teks">Jangan pakai PIN yang mudah ditebak seperti 1234, 1111, atau tahun lahir.</p>
       <div id="d-galat"></div><button class="tombol besar penuh" style="margin-top:1rem">Kirim Pendaftaran</button>
       <p class="kecil" style="text-align:center"><a href="#" id="ke-masuk">← Kembali ke Masuk</a></p></form>`;
     $('#ke-masuk').onclick = e => { e.preventDefault(); this.formSiswa(); };
     $('#f-daftar').onsubmit = async e => {
       e.preventDefault();
       try {
-        const r = await rpc('kj_daftar', { p_nama: $('#d-n').value, p_kelas: +$('#d-k').value, p_rombel: $('#d-r').value, p_username: $('#d-u').value, p_pin: $('#d-p').value });
+        const pin = $('#d-p').value;
+        if (pinLemah(pin)) { $('#d-galat').innerHTML = '<div class="galat">PIN terlalu mudah ditebak. Pilih angka lain.</div>'; return; }
+        const r = await rpc('kj_daftar', { p_nama: $('#d-n').value, p_kelas: +$('#d-k').value, p_rombel: $('#d-r').value, p_username: $('#d-u').value, p_pin: pin, p_agama: $('#d-a').value });
         if (!r.ok) { $('#d-galat').innerHTML = `<div class="galat">${esc(r.pesan)}</div>`; return; }
         w.innerHTML = `<div class="info">${esc(r.pesan)}</div><button class="tombol penuh" id="ok">Kembali ke Masuk</button>`;
         $('#ok').onclick = () => this.formSiswa();
@@ -117,18 +130,48 @@ const Aplikasi = {
 
 /* =============================== SISWA =============================== */
 const Siswa = {
-  t: null, d: null, topik: null, mulaiSesi: Date.now(), istirahat: 0,
+  t: null, d: null, topik: null, istirahat: 0, pinLama: null, _detikAwal: null,
   get s() { return this.d && this.d.siswa; },
   async mulai(t) {
     this.t = t;
     $('#app').innerHTML = '<div class="memuat">Memuat…</div>';
-    try { await this.muat(); } catch (e) { if (!e.sesi) $('#app').innerHTML = `<div class="kartu" style="margin:2rem auto;max-width:480px"><div class="galat">${esc(e.message)}</div><button class="tombol" onclick="Siswa.mulai(Siswa.t)">Coba lagi</button></div>`; return; }
+    try { await this.muat(); } catch (e) { if (!e.sesi) $('#app').innerHTML = `<div class="kartu" style="margin:2rem auto;max-width:480px"><div class="galat">${esc(e.message)}</div><button class="tombol" data-aksi="siswa-ulang">Coba lagi</button></div>`; return; }
     if (!location.hash || location.hash === '#/') location.hash = '#/beranda'; else this.rute();
-    clearInterval(this._jam);
-    this._jam = setInterval(() => {   // pengingat istirahat setiap 30 menit
-      const m = Math.floor((Date.now() - this.mulaiSesi) / 60000);
-      if (m >= 30 * (this.istirahat + 1)) { this.istirahat++; toast('Sudah ' + m + ' menit belajar. Istirahatkan mata sebentar, ya 👀'); }
-    }, 60000);
+    this.istirahat = 0; this._detikAwal = this.d.waktu_hari || 0;
+    // waktu belajar hanya dihitung selama login, halaman terlihat, dan siswa sedang aktif
+    Penjaga.mulai({ menit: 30,
+      detak: async () => { const r = await rpc('kj_detak', { p_t: this.t }); if (r.ok) this.catatWaktu(r.detik); },
+      jeda: keep => { rpc('kj_jeda', { p_t: this.t }, { keepalive: keep }).then(r => r.ok && this.catatWaktu(r.detik)).catch(() => { }); },
+      keluar: () => this.keluar('Kamu keluar otomatis karena tidak ada kegiatan selama 30 menit.') });
+    if (this.pinLama) this.sarankanGantiPin();
+  },
+  catatWaktu(detik) {
+    if (this.d) this.d.waktu_hari = detik;
+    if (detik < this._detikAwal) this._detikAwal = 0;              // hari berganti
+    $$('.waktu-hari').forEach(el => el.textContent = durasi(detik));
+    const sesi = detik - this._detikAwal;
+    if (sesi >= 1800 * (this.istirahat + 1)) { this.istirahat++; toast('Sudah ' + Math.round(sesi / 60) + ' menit belajar. Istirahatkan mata sebentar, ya 👀'); }
+  },
+  async keluar(pesan, semua) {
+    Penjaga.henti(); Bacakan.diam();
+    const t = this.t; this.t = null; this.d = null; this.topik = null;
+    try { await rpc('kj_keluar', { p_t: t, p_semua: !!semua }); } catch (e) { }
+    bersihSesi(); Aplikasi.layarMasuk('siswa'); if (pesan) toast(pesan);
+  },
+  sarankanGantiPin() {
+    const lama = this.pinLama; this.pinLama = null;
+    const j = jendela('Ganti PIN-mu, yuk', `<p>PIN-mu mudah ditebak orang lain (misalnya angka berurutan atau kembar). Ganti dengan PIN baru supaya akunmu aman.</p>
+      <form id="f-pin-b"><label for="pb-1">PIN baru (4–6 angka)</label><input id="pb-1" class="pin-input" type="password" inputmode="numeric" maxlength="6" required autocomplete="new-password">
+      <label for="pb-2">Ulangi PIN baru</label><input id="pb-2" class="pin-input" type="password" inputmode="numeric" maxlength="6" required autocomplete="new-password">
+      <div id="pb-galat"></div><div class="baris-tombol"><button type="button" class="tombol abu" id="pb-nanti">Nanti saja</button><button class="tombol">Simpan PIN</button></div></form>`);
+    $('#pb-nanti', j.el).onclick = () => j.tutup();
+    $('#f-pin-b', j.el).onsubmit = async e => {
+      e.preventDefault();
+      const a = $('#pb-1', j.el).value, b = $('#pb-2', j.el).value, g = $('#pb-galat', j.el);
+      if (a !== b) { g.innerHTML = '<div class="galat">PIN tidak sama.</div>'; return; }
+      if (pinLemah(a)) { g.innerHTML = '<div class="galat">PIN ini juga mudah ditebak. Coba angka lain.</div>'; return; }
+      try { const r = await rpc('kj_ganti_pin', { p_t: this.t, p_lama: lama, p_baru: a }); if (r.ok) { toast('PIN baru tersimpan. Ingat baik-baik, ya!', 'ok'); j.tutup(); } else g.innerHTML = `<div class="galat">${esc(r.pesan)}</div>`; } catch (er) { g.innerHTML = `<div class="galat">${esc(er.message)}</div>`; }
+    };
   },
   async muat() { const r = await rpc('kj_saya', { p_t: this.t }); if (r.ok) this.d = r; return r; },
   bacaOtomatis() { return bacaLokal('baca_otomatis', this.s && this.s.kelas <= 2); },
@@ -156,7 +199,7 @@ const Siswa = {
       <main class="utama" id="utama"><div class="atas"><h1>${judul}</h1><div class="baris" style="flex:0 0 auto;flex-wrap:nowrap">
         <span class="cip kuning" title="Koin">🪙 <span id="cip-koin">${angka(s.koin)}</span></span>
         <span class="cip merah" title="Runtun hari berturut-turut">🔥 ${angka(s.runtun)}</span>
-        <button class="tombol-avatar" onclick="ke('akun')" aria-label="Akun saya">${komo(s.avatar, 42)}</button></div></div>
+        <button class="tombol-avatar" data-ke="akun" aria-label="Akun saya">${komo(s.avatar, 42)}</button></div></div>
         <div id="isi">${isi}</div></main></div>`;
     return $('#isi');
   },
@@ -171,13 +214,14 @@ const Siswa = {
     const m = d.misi;
     let misiHTML;
     if (!at.buka && !(m && m.selesai)) misiHTML = `<div class="gede">🌙</div><h2>Misi sedang tutup</h2><p>Misi harian bisa dikerjakan pukul <b>${esc(at.misi_buka)}–${esc(at.misi_tutup)}</b>. Sampai jumpa nanti!</p>`;
-    else if (!m) misiHTML = `<div class="pisah" style="align-items:flex-start"><div><div class="gede">🎯</div><h2>Misi Harian</h2><p><b>${at.misi_jumlah || 10} soal</b> campuran dari pelajaran kelasmu, disesuaikan dengan topik yang perlu kamu latih. Selesaikan untuk <b>+20 koin</b> dan menjaga runtun 🔥</p></div></div><button class="tombol besar merah penuh" onclick="ke('misi')">Mulai Misi Hari Ini ➜</button>`;
-    else if (m.selesai) misiHTML = `<div class="pisah"><div><div class="gede">${m.sempurna ? '🌟' : '✅'}</div><h2>Misi hari ini selesai!</h2><p><b>${m.benar} dari ${m.jumlah}</b> benar${m.sempurna ? ' — sempurna!' : ''}. Besok ada misi baru.</p></div><div class="cincin" style="--p:100"><b>${m.benar}/${m.jumlah}</b></div></div><button class="tombol garis penuh" onclick="ke('misi')">Lihat Hasil Misi</button>`;
-    else misiHTML = `<div class="pisah"><div><div class="gede">🎯</div><h2>Lanjutkan misimu</h2><p>Sudah ${m.dijawab} dari ${m.jumlah} soal. Ayo selesaikan!</p></div><div class="cincin" style="--p:${Math.round(100 * m.dijawab / m.jumlah)}"><b>${m.dijawab}/${m.jumlah}</b></div></div><button class="tombol besar merah penuh" onclick="ke('misi')">Lanjutkan Misi ➜</button>`;
+    else if (!m) misiHTML = `<div class="pisah" style="align-items:flex-start"><div><div class="gede">🎯</div><h2>Misi Harian</h2><p><b>${at.misi_jumlah || 10} soal</b> campuran dari pelajaran kelasmu, disesuaikan dengan topik yang perlu kamu latih. Selesaikan untuk <b>+20 koin</b> dan menjaga runtun 🔥</p></div></div><button class="tombol besar merah penuh" data-ke="misi">Mulai Misi Hari Ini ➜</button>`;
+    else if (m.selesai) misiHTML = `<div class="pisah"><div><div class="gede">${m.sempurna ? '🌟' : '✅'}</div><h2>Misi hari ini selesai!</h2><p><b>${m.benar} dari ${m.jumlah}</b> benar${m.sempurna ? ' — sempurna!' : ''}. Besok ada misi baru.</p></div><div class="cincin" style="--p:100"><b>${m.benar}/${m.jumlah}</b></div></div><button class="tombol garis penuh" data-ke="misi">Lihat Hasil Misi</button>`;
+    else misiHTML = `<div class="pisah"><div><div class="gede">🎯</div><h2>Lanjutkan misimu</h2><p>Sudah ${m.dijawab} dari ${m.jumlah} soal. Ayo selesaikan!</p></div><div class="cincin" style="--p:${Math.round(100 * m.dijawab / m.jumlah)}"><b>${m.dijawab}/${m.jumlah}</b></div></div><button class="tombol besar merah penuh" data-ke="misi">Lanjutkan Misi ➜</button>`;
     const dapat = LENCANA.filter(l => l.cek(st));
     const isi = `
       <section class="hero">${komo(s.avatar, 108)}<div style="flex:1;min-width:0">
         <h1>Halo, ${depan}! 👋</h1><div>Kelas ${s.kelas}${esc(s.rombel)} · ${esc(at.sekolah || '')}</div>
+        <div class="cip putih" title="Dihitung hanya saat kamu login dan aktif belajar">⏱️ Belajar hari ini: <b class="waktu-hari">${durasi(d.waktu_hari)}</b></div>
         <div class="pisah" style="margin:.5rem 0 .3rem"><b>Level ${lv.L} · ${lv.gelar}</b><span class="kecil">${angka(s.xp)} / ${angka(lv.akhir)} XP</span></div>
         <div class="bar" role="progressbar" aria-valuenow="${lv.persen}" aria-valuemin="0" aria-valuemax="100" aria-label="Kemajuan level"><i style="width:${lv.persen}%"></i></div></div></section>
       <div class="grid dua" style="margin-top:1rem">
@@ -194,8 +238,8 @@ const Siswa = {
           ${d.pr.length ? `<ul class="daftar">${d.pr.map(p => `<li class="pisah"><span><b>${esc(p.judul)}</b><br><span class="kecil abu-teks">${ikonMapel(p.mapel)} ${esc(p.mapel || 'Campuran')} · ${p.jumlah} soal · tenggat ${relatif(p.tenggat)}</span></span><a class="tombol kecil" href="#/kerjakan/${p.id}">Kerjakan</a></li>`).join('')}</ul>` : '<p class="kosong">Tidak ada PR yang menunggu. Hebat! 🎉</p>'}
         </section>
         <section class="kartu"><h2>📚 Belajar</h2>
-          ${d.ulang ? `<div class="info">🔁 Ada <b>${d.ulang} soal</b> yang pernah salah. Perbaiki untuk +6 XP tiap soal!</div><button class="tombol hijau penuh" onclick="ke('ulang')">Ulangi Soal yang Salah</button>` : '<p class="abu-teks">Baca materi dan latihan per topik sesuai kelasmu.</p>'}
-          <button class="tombol garis penuh" style="margin-top:.6rem" onclick="ke('belajar')">Buka Materi & Latihan</button>
+          ${d.ulang ? `<div class="info">🔁 Ada <b>${d.ulang} soal</b> yang pernah salah. Perbaiki untuk +6 XP tiap soal!</div><button class="tombol hijau penuh" data-ke="ulang">Ulangi Soal yang Salah</button>` : '<p class="abu-teks">Baca materi dan latihan per topik sesuai kelasmu.</p>'}
+          <button class="tombol garis penuh" style="margin-top:.6rem" data-ke="belajar">Buka Materi & Latihan</button>
         </section>
       </div>
       ${d.pengumuman.length ? `<section class="kartu"><h2>📢 Pengumuman</h2><ul class="daftar">${d.pengumuman.map(a => `<li><b>${esc(a.judul)}</b> <span class="kecil abu-teks">— ${esc(a.guru)}, ${tglPendek(a.dibuat)}</span><div>${esc(a.isi).replace(/\n/g, '<br>')}</div></li>`).join('')}</ul></section>` : ''}
@@ -226,7 +270,8 @@ const Siswa = {
     const mapel = Object.keys(per);
     $('#isi').innerHTML = `
       <p class="abu-teks">Materi dan latihan untuk <b>Kelas ${this.topik.kelas}</b>. Pilih mata pelajaran.</p>
-      ${this.topik.ulang ? `<div class="kartu pisah" style="background:var(--hijau-muda)"><span>🔁 <b>${this.topik.ulang} soal</b> pernah salah dan menunggu diperbaiki.</span><button class="tombol hijau" onclick="ke('ulang')">Ulangi Sekarang</button></div>` : ''}
+      ${this.s && !this.s.agama ? '<div class="info">🙏 Data agamamu belum diisi, jadi materi Pendidikan Agama belum muncul. Minta gurumu mengisinya, ya.</div>' : ''}
+      ${this.topik.ulang ? `<div class="kartu pisah" style="background:var(--hijau-muda)"><span>🔁 <b>${this.topik.ulang} soal</b> pernah salah dan menunggu diperbaiki.</span><button class="tombol hijau" data-ke="ulang">Ulangi Sekarang</button></div>` : ''}
       <div class="grid" style="margin-top:1rem">${mapel.map(m => {
         const ts = per[m], rata = Math.round(ts.reduce((a, t) => a + t.skor, 0) / ts.length), emas = ts.filter(t => t.medali === 'emas').length;
         return `<a class="ubin" href="#/mapel/${encodeURIComponent(m)}"><div class="pisah"><span class="ikon-mapel" style="background:${warnaMapel(m)}" aria-hidden="true">${ikonMapel(m)}</span><span class="medali emas" title="Topik emas">🥇 ${emas}/${ts.length}</span></div>
@@ -264,7 +309,7 @@ const Siswa = {
           ${c.jenis === 'pg' ? `<ol type="A" style="margin:.3rem 0">${c.opsi.map(o => `<li>${kaya(o)}</li>`).join('')}</ol>` : ''}
           <details><summary class="tebal" style="cursor:pointer">Lihat jawaban</summary><div class="umpan benar" style="margin-top:.5rem">✔ ${kaya(c.kunci_teks)}</div></details></div>`).join('')}</div>` : ''}
       <div class="kartu pisah"><span>Siap berlatih? Ada <b>${r.n} soal</b> untuk topik ini.</span>${r.n ? `<a class="tombol besar" href="#/latihan/${encodeURIComponent(m)}/${encodeURIComponent(mt)}">✏️ Mulai Latihan</a>` : ''}</div>`;
-    const bm = $('#baca-materi'); if (bm) bm.onclick = () => Bacakan.bicara(polos(r.isi.replace(/[#*>=|-]/g, ' ')), m);
+    const bm = $('#baca-materi'); if (bm) tombolBaca(bm, () => polos(mt) + '.\n' + teksBacaan(r.isi), m);
   },
 
   /* ---------------- MISI / LATIHAN / ULANG ---------------- */
@@ -324,7 +369,7 @@ const Siswa = {
       if (q.gambar) gambarKe(q.gambar, $('#gbr'));
       const dengar = $('#dengar');
       const kalimat = () => polos(q.soal) + (q.jenis === 'pg' ? '. ' + q.opsi.map((o, i) => 'ABCDE'[i] + '. ' + polos(o)).join('. ') : '');
-      if (dengar) dengar.onclick = () => Bacakan.bicara(kalimat(), q.mapel);
+      if (dengar) tombolBaca(dengar, kalimat, q.mapel);
       if (this.bacaOtomatis()) setTimeout(() => Bacakan.bicara(kalimat(), q.mapel), 300);
       $$('.opsi button', w).forEach(b => b.onclick = () => {
         if (b.disabled) return;
@@ -412,7 +457,7 @@ const Siswa = {
       <div class="grid" style="grid-template-columns:repeat(3,1fr);gap:.6rem;margin:1rem 0">
         <div class="stat"><b>${benar}/${n}</b><span>benar</span></div><div class="stat"><b>+${P.koin + (P.bonus ? P.bonus.koin : 0)}</b><span>koin</span></div><div class="stat"><b>+${P.xp + (P.bonus ? P.bonus.xp : 0)}</b><span>XP</span></div></div>
       <div class="baris-tombol" style="justify-content:center">
-        ${P.mode === 'latihan' ? `<a class="tombol" href="#/latihan/${encodeURIComponent(P.mapel)}/${encodeURIComponent(P.materi)}" onclick="setTimeout(()=>Siswa.rute(),0)">✏️ Latihan Lagi</a><a class="tombol garis" href="#/materi/${encodeURIComponent(P.mapel)}/${encodeURIComponent(P.materi)}">📖 Baca Materi</a>` : ''}
+        ${P.mode === 'latihan' ? `<a class="tombol" href="#/latihan/${encodeURIComponent(P.mapel)}/${encodeURIComponent(P.materi)}" data-aksi="rute-ulang">✏️ Latihan Lagi</a><a class="tombol garis" href="#/materi/${encodeURIComponent(P.mapel)}/${encodeURIComponent(P.materi)}">📖 Baca Materi</a>` : ''}
         ${salah.length && P.mode !== 'ulang' ? `<a class="tombol hijau" href="#/ulang">🔁 Ulangi yang Salah</a>` : ''}
         <a class="tombol ${P.mode === 'latihan' ? 'abu' : ''}" href="#/beranda">🏠 Beranda</a></div></div>
       <div class="kartu"><h2>Tinjau jawaban</h2>${P.soal.map((q, i) => { const h = P.hasil[q.id] || {}; return `<div class="kartu-soal"><div class="pisah"><b>${i + 1}. ${h.b ? '✅' : '❌'}</b><span class="kecil abu-teks">${esc(q.mapel)} · ${esc(q.materi)}</span></div>
@@ -438,13 +483,13 @@ const Siswa = {
     const w = this.fokus('<div class="memuat">Membuka PR…</div>');
     let r; try { r = await rpc('kj_pr_buka', { p_t: this.t, p_id: id }); if (!w.isConnected) return; } catch (e) { w.innerHTML = `<div class="galat">${esc(e.message)}</div>`; return; }
     if (!r.ok) { w.innerHTML = `<div class="kartu"><div class="galat">${esc(r.pesan)}</div><a class="tombol" href="#/pr">Kembali</a></div>`; return; }
-    if (r.kerja && (!r.boleh || bacaLokal('pr_lihat_' + id, false))) { tulisLokal('pr_lihat_' + id, null); return this.hasilPR(r); }
+    if (r.kerja && (!r.boleh || bacaSesi('pr_lihat_' + id, false))) { tulisSesi('pr_lihat_' + id, null); return this.hasilPR(r); }
     const kunciDraf = 'draf_pr_' + this.s.username + '_' + id;
-    const draf = bacaLokal(kunciDraf, null) || { j: {}, urut: null };
+    const draf = bacaSesi(kunciDraf, null) || { j: {}, urut: null };
     if (!draf.urut || draf.urut.length !== r.soal.length) { draf.urut = r.soal.map(q => q.id); if (r.pr.acak) draf.urut.sort(() => Math.random() - 0.5); }
     const peta = Object.fromEntries(r.soal.map(q => [q.id, q])), urut = draf.urut.filter(x => peta[x]);
     let idx = 0;
-    const simpan = () => tulisLokal(kunciDraf, draf);
+    const simpan = () => tulisSesi(kunciDraf, draf);
     const terisi = qid => { const v = draf.j[qid]; return v != null && String(v).replace(/;/g, '').trim() !== ''; };
     const tampil = () => {
       const q = peta[urut[idx]], bc = q.bacaan && r.bacaan[q.bacaan], v = draf.j[q.id] || '';
@@ -461,7 +506,7 @@ const Siswa = {
           <div class="soal-teks">${kaya(q.soal)}</div>${jw}
           <div class="baris-tombol" style="justify-content:space-between"><button class="tombol abu" id="sblm" ${idx === 0 ? 'disabled' : ''}>← Sebelumnya</button>
             ${idx < urut.length - 1 ? '<button class="tombol" id="brkt">Berikutnya →</button>' : ''}</div></div>
-        <div class="kartu pisah"><span>${urut.filter(terisi).length} dari ${urut.length} soal terisi. Jawaban tersimpan otomatis di perangkat ini.</span><button class="tombol hijau besar" id="kumpul">📤 Kumpulkan</button></div></div>`;
+        <div class="kartu pisah"><span>${urut.filter(terisi).length} dari ${urut.length} soal terisi. Jawaban tersimpan otomatis selama tab ini terbuka.</span><button class="tombol hijau besar" id="kumpul">📤 Kumpulkan</button></div></div>`;
       $$('.opsi button', w).forEach(b => b.onclick = () => { draf.j[q.id] = b.dataset.h; simpan(); Suara.klik(); tampil(); });
       const ur = $('#uraian', w); if (ur) ur.oninput = () => { draf.j[q.id] = ur.value; simpan(); };
       $$('.isi-jawab', w).forEach(inp => inp.oninput = () => { draf.j[q.id] = $$('.isi-jawab', w).map(x => x.value.trim()).join(';'); simpan(); });
@@ -469,7 +514,7 @@ const Siswa = {
       $('#sblm', w).onclick = () => { if (idx > 0) { idx--; tampil(); } };
       const br = $('#brkt', w); if (br) br.onclick = () => { idx++; tampil(); };
       const lh = $('#lihat-hasil', w); if (lh) lh.onclick = e => { e.preventDefault(); this.hasilPR(r); };
-      const dg = $('#dengar', w); if (dg) dg.onclick = () => Bacakan.bicara(polos(q.soal) + (q.jenis === 'pg' ? '. ' + q.opsi.map((o, i) => 'ABCDE'[i] + '. ' + polos(o)).join('. ') : ''), q.mapel);
+      const dg = $('#dengar', w); if (dg) tombolBaca(dg, () => polos(q.soal) + (q.jenis === 'pg' ? '. ' + q.opsi.map((o, i) => 'ABCDE'[i] + '. ' + polos(o)).join('. ') : ''), q.mapel);
       $('#kumpul', w).onclick = async () => {
         const kosong = urut.filter(x => !terisi(x)).length;
         if (!await tanya('Kumpulkan PR?', kosong ? `Masih ada <b>${kosong} soal kosong</b>. Yakin mau dikumpulkan sekarang?` : 'Semua soal sudah terisi. Kumpulkan sekarang?', 'Kumpulkan')) return;
@@ -477,10 +522,10 @@ const Siswa = {
         try {
           const k = await rpc('kj_pr_kumpul', { p_t: this.t, p_id: id, p_jawaban: draf.j });
           if (!k.ok) { toast(k.pesan, 'galat'); $('#kumpul', w).disabled = false; return; }
-          tulisLokal(kunciDraf, null);
+          tulisSesi(kunciDraf, null);
           if (k.nilai >= 80) { Suara.hore(); konfeti(); } else Suara.benar();
           toast(`PR terkumpul! Nilai ${k.nilai}${k.koin ? ` · +${k.koin} koin` : ''}`, 'ok');
-          tulisLokal('pr_lihat_' + id, true); this.kerjakanPR(id);
+          tulisSesi('pr_lihat_' + id, true); this.kerjakanPR(id);
         } catch (e) { toast(e.message, 'galat'); $('#kumpul', w).disabled = false; }
       };
     };
@@ -497,7 +542,7 @@ const Siswa = {
       ${r.tampil ? `<div class="kartu"><h2>Pembahasan</h2>${r.soal.map((q, i) => { const jw = (k.jawaban || {})[q.id]; const ok = q.hasil; return `<div class="kartu-soal"><div class="pisah"><b>${i + 1}. ${q.jenis === 'uraian' ? (q.nilai_uraian != null ? '📝 ' + Math.round(q.nilai_uraian * 100) + '%' : '⏳') : ok ? '✅' : '❌'}</b><span class="kecil abu-teks">${esc(q.materi)}</span></div>
         <div>${kaya(q.soal)}</div><div class="kecil" style="margin-top:.3rem">Jawabanmu: <b>${q.jenis === 'pg' && jw ? jw.toUpperCase() + '. ' + kaya(q.opsi['abcde'.indexOf(jw)] || '') : kaya(jw || '—')}</b></div>
         <div class="kecil">${q.jenis === 'uraian' ? 'Contoh jawaban' : 'Kunci'}: <b>${kaya(q.kunci_teks || '')}</b></div></div>`; }).join('')}</div>` : ''}</div>`);
-    const u = $('#ulangi'); if (u) u.onclick = () => { tulisLokal('pr_lihat_' + r.pr.id, null); this.kerjakanPR(r.pr.id); };
+    const u = $('#ulangi'); if (u) u.onclick = () => { tulisSesi('pr_lihat_' + r.pr.id, null); this.kerjakanPR(r.pr.id); };
   },
 
   /* ---------------- TOKO ---------------- */
@@ -522,7 +567,7 @@ const Siswa = {
     $('#isi').innerHTML = `<div class="grid dua"><div class="kartu" style="text-align:center">${komo(av, 190, { label: 'Komo milikmu' })}
       <h2 style="margin:.4rem 0 0">Komo milik ${esc(s.nama.split(' ')[0])}</h2><p class="abu-teks kecil">Kumpulkan koin dari misi harian, latihan, dan PR. Semua barang dibeli dengan koin, tanpa uang sungguhan.</p>
       <span class="cip kuning" style="font-size:1.2rem">🪙 ${angka(s.koin)} koin</span></div>
-      <div class="kartu"><div class="tab" role="tablist">${tabs.map(t => `<button role="tab" class="${tab === t[0] ? 'aktif' : ''}" onclick="ke('toko','${t[0]}')">${t[1]}</button>`).join('')}</div>${isiTab()}</div></div>`;
+      <div class="kartu"><div class="tab" role="tablist">${tabs.map(t => `<button role="tab" class="${tab === t[0] ? 'aktif' : ''}" data-ke="toko|${t[0]}">${t[1]}</button>`).join('')}</div>${isiTab()}</div></div>`;
     $$('[data-beli]').forEach(b => b.onclick = async () => {
       const it = KATALOG.find(x => x.id === b.dataset.beli) || { nama: 'Pembeku Runtun', harga: 50 };
       if (!await tanya('Beli ' + it.nama + '?', `Harga <b>🪙 ${it.harga}</b>. Koinmu sekarang ${angka(s.koin)}.`, 'Beli')) return;
@@ -542,7 +587,7 @@ const Siswa = {
     if (!w0.isConnected) return;
     if (!r.ok) { $('#isi').innerHTML = `<div class="kartu kosong">${esc(r.pesan)}</div>`; return; }
     const s = this.s;
-    $('#isi').innerHTML = `<div class="tab" role="tablist"><button role="tab" class="${lingkup === 'rombel' ? 'aktif' : ''}" onclick="ke('peringkat','rombel')">Kelas ${s.kelas}${esc(s.rombel)}</button><button role="tab" class="${lingkup === 'kelas' ? 'aktif' : ''}" onclick="ke('peringkat','kelas')">Semua kelas ${s.kelas}</button></div>
+    $('#isi').innerHTML = `<div class="tab" role="tablist"><button role="tab" class="${lingkup === 'rombel' ? 'aktif' : ''}" data-ke="peringkat|rombel">Kelas ${s.kelas}${esc(s.rombel)}</button><button role="tab" class="${lingkup === 'kelas' ? 'aktif' : ''}" data-ke="peringkat|kelas">Semua kelas ${s.kelas}</button></div>
       <div class="kartu"><p class="abu-teks kecil">XP yang dikumpulkan <b>minggu ini</b> (mulai Senin). Peringkat diulang setiap minggu, jadi semua punya kesempatan!</p>
       ${r.daftar.length ? r.daftar.map(x => `<div class="baris-peringkat ${x.saya ? 'saya' : ''}"><span class="no">${x.nomor === 1 ? '🥇' : x.nomor === 2 ? '🥈' : x.nomor === 3 ? '🥉' : x.nomor}</span>${komo(x.avatar, 44)}<b>${esc(x.nama)}${x.saya ? ' (kamu)' : ''}</b><span class="xp">${angka(x.xp)} XP</span></div>`).join('')
         : '<p class="kosong">Belum ada yang mengumpulkan XP minggu ini. Jadilah yang pertama!</p>'}
@@ -561,21 +606,27 @@ const Siswa = {
   halAkun() {
     const s = this.s;
     this.shell('', 'Akun Saya', `<div class="grid dua"><div class="kartu" style="text-align:center">${komo(s.avatar, 140)}<h2>${esc(s.nama)}</h2>
-      <p>Kelas ${s.kelas}${esc(s.rombel)} · username <b>${esc(s.username)}</b></p><a class="tombol garis" href="#/toko">🛍️ Ganti gaya Komo</a></div>
+      <p>Kelas ${s.kelas}${esc(s.rombel)} · username <b>${esc(s.username)}</b></p>
+      <p class="kecil">Agama: <b>${s.agama ? esc(s.agama) : 'belum diisi'}</b>${s.agama ? '' : ' — minta gurumu mengisinya'}</p>
+      <p class="kecil">⏱️ Belajar hari ini: <b class="waktu-hari">${durasi(this.d.waktu_hari)}</b> <span class="abu-teks">(dihitung hanya saat login dan aktif)</span></p>
+      <a class="tombol garis" href="#/toko">🛍️ Ganti gaya Komo</a></div>
       <div class="kartu"><h2>Pengaturan</h2>
         <label class="cek"><input type="checkbox" id="st-suara" ${Suara.hidup ? 'checked' : ''}> Efek suara</label>
         ${Bacakan.ada ? `<label class="cek"><input type="checkbox" id="st-baca" ${this.bacaOtomatis() ? 'checked' : ''}> Bacakan soal otomatis</label>` : ''}
-        <h3 style="margin-top:1rem">Ganti PIN</h3><form id="f-pin" class="baris"><input type="password" inputmode="numeric" maxlength="4" id="pin-l" placeholder="PIN lama" aria-label="PIN lama" required>
-        <input type="password" inputmode="numeric" maxlength="4" id="pin-b" placeholder="PIN baru" aria-label="PIN baru" required><button class="tombol" style="flex:0 0 auto">Simpan</button></form>
-        <div class="baris-tombol"><button class="tombol merah" id="keluar">Keluar</button></div>
+        <h3 style="margin-top:1rem">Ganti PIN</h3><form id="f-pin" class="baris"><input type="password" inputmode="numeric" maxlength="6" id="pin-l" placeholder="PIN lama" aria-label="PIN lama" required autocomplete="off">
+        <input type="password" inputmode="numeric" maxlength="6" id="pin-b" placeholder="PIN baru (4–6 angka)" aria-label="PIN baru" required autocomplete="new-password"><button class="tombol" style="flex:0 0 auto">Simpan</button></form>
+        <p class="kecil abu-teks">Jangan beri tahu PIN-mu kepada teman. Setelah PIN diganti, akunmu otomatis keluar dari perangkat lain.</p>
+        <div class="baris-tombol"><button class="tombol garis" id="keluar-semua">Keluar dari semua perangkat</button><button class="tombol merah" id="keluar">Keluar</button></div>
         <p class="kecil abu-teks">Kelas Juara v${VERSI}</p></div></div>`);
     $('#st-suara').onchange = e => { Suara.hidup = e.target.checked; tulisLokal('suara', Suara.hidup); };
     const sb = $('#st-baca'); if (sb) sb.onchange = e => tulisLokal('baca_otomatis', e.target.checked);
     $('#f-pin').onsubmit = async e => {
       e.preventDefault();
-      try { const r = await rpc('kj_ganti_pin', { p_t: this.t, p_lama: $('#pin-l').value, p_baru: $('#pin-b').value }); toast(r.ok ? 'PIN berhasil diganti.' : r.pesan, r.ok ? 'ok' : 'galat'); if (r.ok) e.target.reset(); } catch (er) { toast(er.message, 'galat'); }
+      if (pinLemah($('#pin-b').value)) return toast('PIN baru terlalu mudah ditebak. Pilih angka lain.', 'galat');
+      try { const r = await rpc('kj_ganti_pin', { p_t: this.t, p_lama: $('#pin-l').value, p_baru: $('#pin-b').value }); toast(r.ok ? 'PIN berhasil diganti.' : r.pesan, r.ok ? 'ok' : 'galat'); e.target.reset(); } catch (er) { if (!er.sesi) toast(er.message, 'galat'); }
     };
-    $('#keluar').onclick = async () => { try { await rpc('kj_keluar', { p_t: this.t }); } catch (e) { } this.t = null; tulisLokal('sesi', null); clearInterval(this._jam); Aplikasi.layarMasuk('siswa'); };
+    $('#keluar').onclick = () => this.keluar();
+    $('#keluar-semua').onclick = async () => { if (await tanya('Keluar dari semua perangkat?', 'Akunmu akan keluar di komputer, laptop, dan HP mana pun yang sedang dipakai.', 'Keluar semua')) this.keluar('Akunmu sudah keluar dari semua perangkat.', true); };
   }
 };
 
@@ -591,6 +642,10 @@ function raporHTML(r, s) {
       <section class="kartu"><h2>Kegiatan 14 hari terakhir</h2><p class="kecil abu-teks">Jumlah soal yang dijawab per hari (hijau = misi harian selesai).</p>
         <div class="grafik" role="img" aria-label="Grafik jumlah soal per hari">${r.harian.map(h => `<div class="kolom" title="${tglPendek(h.tgl)}: ${h.total} soal, ${h.benar} benar"><span class="nilai">${h.total || ''}</span>
           <div class="batang ${h.misi ? 'misi' : ''}" style="height:${Math.round(100 * h.total / maxH)}%"></div><span class="lbl">${new Date(h.tgl).getDate()}</span></div>`).join('')}</div></section>
+      ${r.waktu ? (() => { const maxW = Math.max(60, ...r.waktu.map(w => w.detik)), minggu = r.waktu.slice(-7).reduce((a, w) => a + w.detik, 0);
+        return `<section class="kartu"><h2>⏱️ Waktu belajar 14 hari</h2><p class="kecil abu-teks">Dihitung hanya saat login dan aktif belajar. 7 hari terakhir: <b>${durasi(minggu)}</b>.</p>
+        <div class="grafik" role="img" aria-label="Grafik menit belajar per hari">${r.waktu.map(w => `<div class="kolom" title="${tglPendek(w.tgl)}: ${durasi(w.detik)}"><span class="nilai">${w.detik >= 60 ? Math.round(w.detik / 60) : ''}</span>
+          <div class="batang" style="height:${Math.round(100 * w.detik / maxW)}%"></div><span class="lbl">${new Date(w.tgl).getDate()}</span></div>`).join('')}</div><p class="kecil abu-teks">Angka di atas batang = menit.</p></section>`; })() : ''}
       <section class="kartu"><h2>Ketepatan per pelajaran (30 hari)</h2>${r.akurasi.length ? r.akurasi.map(a => { const p = Math.round(100 * a.benar / a.total); return `<div class="hbar"><span>${ikonMapel(a.mapel)} ${esc(a.mapel)}</span><div class="bar ${p >= 70 ? 'hijau' : 'biru'}" title="${a.benar} dari ${a.total} benar"><i style="width:${p}%"></i></div><b>${p}%</b></div>`; }).join('') : '<p class="kosong">Belum ada jawaban.</p>'}</section></div>
     <section class="kartu"><h2>Penguasaan topik</h2>${Object.keys(per).map(m => { const ts = per[m]; const e = ts.filter(t => t.medali === 'emas').length;
       return `<details style="margin:.4rem 0"><summary class="pisah" style="cursor:pointer;padding:.4rem 0"><b>${ikonMapel(m)} ${esc(m)}</b><span><span class="medali emas">🥇 ${e}/${ts.length}</span> <span class="kecil abu-teks">lihat topik ▾</span></span></summary>
