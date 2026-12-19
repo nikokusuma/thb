@@ -1,5 +1,5 @@
 {
- "versi": "1.10.17",
+ "versi": "1.10.18",
  "model": [
   {
    "id": "prahara",
@@ -1636,6 +1636,17 @@
    "grup": "Model harian",
    "glb": "models/hewan/ubur_ubur.glb",
    "pratinjau": "models/hewan/ubur_ubur.jpg",
+   "versi": "2.0",
+   "tanggal": "2026-12-20",
+   "catatan": "v2.0 halus"
+  },
+  {
+   "id": "beruang_madu",
+   "nama": "Beruang Madu",
+   "kategori": "hewan",
+   "grup": "Model harian",
+   "glb": "models/hewan/beruang_madu.glb",
+   "pratinjau": "models/hewan/beruang_madu.jpg",
    "versi": "2.0",
    "tanggal": "2026-12-20",
    "catatan": "v2.0 halus"
