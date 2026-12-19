@@ -129,7 +129,7 @@ const Guru = {
             <td><div class="baris" style="flex-wrap:nowrap"><div class="bar hijau" style="flex:1"><i style="width:${Math.round(100 * k.misi / k.siswa)}%"></i></div><span class="kecil tebal">${k.misi}/${k.siswa}</span></div></td>
             <td class="angka">${k.total7 ? Math.round(100 * k.benar7 / k.total7) + '%' : '–'}</td></tr>`).join('')}</tbody></table></div>` : '<p class="kosong">Belum ada siswa.</p>'}</section>
         <section class="kartu"><h2>Soal dijawab 7 hari terakhir</h2><div class="grafik" role="img" aria-label="Grafik jumlah soal dijawab per hari">${r.aktivitas.map(a => `<div class="kolom" title="${tglPendek(a.tgl)}: ${a.jawab} soal oleh ${a.siswa} siswa"><span class="nilai">${a.jawab || ''}</span><div class="batang" style="height:${Math.round(100 * a.jawab / maxA)}%"></div><span class="lbl">${hari[new Date(a.tgl).getDay()]}</span></div>`).join('')}</div>
-          <p class="kecil abu-teks">Bank Soal: ${Object.values(r.soal || {}).reduce((a, b) => a + b, 0).toLocaleString('id-ID')} soal otomatis · materi ditulis guru ${r.materi} dari ${r.topik} topik (Matematika & IPAS sudah punya materi bawaan).</p></section></div>`;
+          <p class="kecil abu-teks">Bank Soal: ${Object.values(r.soal || {}).reduce((a, b) => a + b, 0).toLocaleString('id-ID')} soal otomatis · materi ditulis guru ${r.materi} dari ${r.topik} topik (Matematika, IPAS, Bahasa Indonesia, Inggris, dan Mandarin sudah punya materi bawaan).</p></section></div>`;
   },
 
   /* ---------------- SISWA ---------------- */
@@ -438,7 +438,7 @@ const Guru = {
     const bawaan = {}; for (const t of r.topik) if (await materiBawaan(kelas, t.mapel, t.materi)) bawaan[t.mapel + '|' + t.materi] = 1;
     if (!$('#isi')) return;
     const ada = r.topik.filter(t => t.ada_materi || bawaan[t.mapel + '|' + t.materi]).length;
-    $('#isi').innerHTML = `<div class="kartu pisah"><select id="mt-k" aria-label="Kelas" style="max-width:220px">${this.pilihanKelas(kelas, false)}</select><span class="tebal">${ada} dari ${r.topik.length} topik sudah punya ringkasan materi</span></div><div class="info kecil">Topik berlabel <b>bawaan</b> memakai ringkasan siap pakai dari Kelas Juara (Matematika &amp; IPAS). Buka lalu simpan bila ingin mengubahnya.</div>
+    $('#isi').innerHTML = `<div class="kartu pisah"><select id="mt-k" aria-label="Kelas" style="max-width:220px">${this.pilihanKelas(kelas, false)}</select><span class="tebal">${ada} dari ${r.topik.length} topik sudah punya ringkasan materi</span></div><div class="info kecil">Topik berlabel <b>bawaan</b> memakai ringkasan siap pakai dari Kelas Juara (Matematika, IPAS, Bahasa Indonesia, Bahasa Inggris, Bahasa Mandarin). Buka lalu simpan bila ingin mengubahnya.</div>
       <p class="kecil abu-teks">Topik diambil dari Bank Soal. Klik topik untuk menulis atau mengubah ringkasan materi yang dibaca siswa sebelum latihan.</p>
       <div class="grid dua">${Object.keys(per).map(m => `<div class="kartu"><h3>${ikonMapel(m)} ${esc(m)}</h3><ul class="daftar">${per[m].map(t => `<li class="pisah"><a href="#/materi-edit/${kelas}/${encodeURIComponent(m)}/${encodeURIComponent(t.materi)}">${esc(t.materi)}</a>${t.ada_materi ? '<span class="pita hijau">✓ ditulis guru</span>' : bawaan[t.mapel + '|' + t.materi] ? '<span class="pita biru">bawaan</span>' : '<span class="pita">belum</span>'}</li>`).join('')}</ul></div>`).join('')}</div>`;
     $('#mt-k').onchange = e => ke('materi', e.target.value);

@@ -1,5 +1,10 @@
 # Catatan perubahan · Kelas Juara
 
+## v1.1.0 (19 Desember 2026)
+- Materi bawaan baru untuk **Bahasa Indonesia**, **Bahasa Inggris**, dan **Bahasa Mandarin** kelas 1–6 (90 topik). Total materi bawaan kini 150 topik di 5 mapel.
+- Materi Mandarin memakai hanzi dengan pinyin di atasnya, termasuk di dalam tabel.
+- Perbaikan: tabel materi kini benar bila sel berisi hanzi + pinyin (`[汉字|pinyin]`).
+
 ## v1.0.0 (19 Desember 2026)
 - Aplikasi baru **Kelas Juara**, terinspirasi KooBits, untuk siswa SD kelas 1–6, dengan maskot orisinal Komo si komodo.
 - Soal dibaca langsung dari Bank Soal SD (12.016 soal, 13 mapel); pemeriksa jawaban isian menerima pecahan, desimal koma/titik, pemisah ribuan, satuan, daftar, alternatif, dan beberapa kotak isian.
