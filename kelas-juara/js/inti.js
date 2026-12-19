@@ -1,6 +1,6 @@
 /* Kelas Juara — inti bersama: sambungan database, tampilan teks soal, suara, avatar Komo. */
 'use strict';
-const VERSI = '1.3.0';
+const VERSI = '1.3.1';
 const $ = (s, el = document) => el.querySelector(s);
 const $$ = (s, el = document) => Array.from(el.querySelectorAll(s));
 const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
