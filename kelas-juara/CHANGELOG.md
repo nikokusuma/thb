@@ -1,5 +1,11 @@
 # Catatan perubahan · Kelas Juara
 
+## v1.3.1 (20 Desember 2026)
+- **Misi harian seimbang per mapel:** setiap mapel kini punya peluang yang sama untuk masuk misi, berapa pun banyak soalnya di Bank Soal. Sebelumnya mapel agama Kristen, Katolik, Hindu, Buddha, dan Khonghucu (40 soal per kelas) lebih jarang muncul dibanding mapel lain (100 soal per kelas). Soal dari topik yang masih lemah tetap lebih sering muncul.
+- **Sesi:** saat masuk dari perangkat keempat, sesi yang baru dibuat selalu dipertahankan; yang ditutup adalah sesi terlama.
+- **Uji database** 60 langkah lulus semua (masuk, penguncian, sesi, waktu belajar, agama, PR, wewenang guru, log keamanan). Uji dijalankan dalam transaksi yang selalu dibatalkan, sehingga tidak ada data yang berubah.
+- `supabase.sql` diperbarui dengan semua fungsi v1.3 langsung dari database, termasuk cara membuat kode penyiapan admin untuk pemasangan baru.
+
 ## v1.3.0 (19 Desember 2026)
 **Keamanan masuk**
 - PIN siswa 4–6 angka (panjang minimal diatur admin); PIN mudah ditebak (1234, 1111, 1212, dll.) ditolak. Siswa dengan PIN lama yang lemah diminta menggantinya.
