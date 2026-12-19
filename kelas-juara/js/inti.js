@@ -1,6 +1,6 @@
 /* Kelas Juara — inti bersama: sambungan database, tampilan teks soal, suara, avatar Komo. */
 'use strict';
-const VERSI = '1.0.0';
+const VERSI = '1.1.0';
 const $ = (s, el = document) => el.querySelector(s);
 const $$ = (s, el = document) => Array.from(el.querySelectorAll(s));
 const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -141,7 +141,7 @@ function md(teks) {
     if (/^>\s?/.test(b)) { let q = []; while (i < L.length && /^>\s?/.test(L[i])) { q.push(L[i].replace(/^>\s?/, '')); i++; } h += '<div class="ingat">' + q.map(mdBaris).join('<br>') + '</div>'; continue; }
     if (/^\|/.test(b)) {
       const rows = []; while (i < L.length && /^\|/.test(L[i])) { rows.push(L[i]); i++; }
-      const sel = r => r.replace(/^\||\|\s*$/g, '').split('|').map(x => x.trim());
+      const sel = r => r.replace(/^\||\|\s*$/g, '').split(/\|(?![^\[]*\])/).map(x => x.trim());   // | di dalam [汉字|pinyin] bukan pemisah kolom
       const isi = rows.filter(r => !/^\|[\s:|-]+\|?\s*$/.test(r));
       h += '<div class="tabel-geser"><table class="tabel-materi">' + isi.map((r, k) => '<tr>' + sel(r).map(c => k === 0 ? `<th>${mdBaris(c)}</th>` : `<td>${mdBaris(c)}</td>`).join('') + '</tr>').join('') + '</table></div>';
       continue;
