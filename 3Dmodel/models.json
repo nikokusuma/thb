@@ -1,5 +1,5 @@
 {
- "versi": "1.10.19",
+ "versi": "1.10.20",
  "model": [
   {
    "id": "prahara",
@@ -1658,6 +1658,17 @@
    "grup": "Model harian",
    "glb": "models/profesi/tukang_kayu.glb",
    "pratinjau": "models/profesi/tukang_kayu.jpg",
+   "versi": "2.0",
+   "tanggal": "2026-12-20",
+   "catatan": "v2.0 halus"
+  },
+  {
+   "id": "dokter_hewan",
+   "nama": "Dokter Hewan",
+   "kategori": "profesi",
+   "grup": "Model harian",
+   "glb": "models/profesi/dokter_hewan.glb",
+   "pratinjau": "models/profesi/dokter_hewan.jpg",
    "versi": "2.0",
    "tanggal": "2026-12-20",
    "catatan": "v2.0 halus"
