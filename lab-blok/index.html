@@ -1,0 +1,381 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Lab Blok · Belajar Pemrograman Visual</title>
+<meta name="description" content="Belajar pemrograman visual blok ala Scratch: paket Dasar, Menengah, Akhir, Detektif Bug, misi uji, dan catatan progres tiap siswa.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect x='6' y='8' width='52' height='48' rx='14' fill='%231E63D6'/%3E%3Crect x='20' y='18' width='30' height='20' rx='8' fill='%230F172A'/%3E%3Ccircle cx='30' cy='28' r='4' fill='%237CF0FF'/%3E%3Ccircle cx='42' cy='28' r='4' fill='%237CF0FF'/%3E%3Ccircle cx='24' cy='46' r='5' fill='%23FFC83D'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@500;700;800;900&display=swap" rel="stylesheet">
+<style>
+:root{--merah:#E63946;--biru:#1E63D6;--kuning:#FFC83D;--hijau:#16A34A;--ungu:#8B5CF6;--tinta:#1F2A44;--abu:#6B7590;--garis:#E3E8F2;--latar:#F3F6FC;--kartu:#fff;--r:16px;--bayang:0 2px 0 rgba(31,42,68,.06),0 8px 24px rgba(31,42,68,.08)}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%}
+body{font-family:Nunito,"Segoe UI",system-ui,sans-serif;color:var(--tinta);background:var(--latar);font-size:16px;line-height:1.5}
+button{font-family:inherit;cursor:pointer}
+button:disabled{cursor:not-allowed;opacity:.5}
+h1,h2,h3,h4{margin:.2em 0 .4em;line-height:1.2}
+.kecil{font-size:13px}.abu-teks{color:var(--abu)}
+[hidden]{display:none!important}
+/* tombol */
+.tb{border:0;border-radius:12px;padding:9px 16px;font-weight:800;font-size:15px;color:#fff;background:var(--biru);box-shadow:0 3px 0 rgba(0,0,0,.18);transition:transform .08s,filter .15s;display:inline-flex;align-items:center;gap:6px;justify-content:center}
+.tb:hover:not(:disabled){filter:brightness(1.06)}.tb:active:not(:disabled){transform:translateY(2px);box-shadow:0 1px 0 rgba(0,0,0,.18)}
+.tb.besar{padding:12px 22px;font-size:17px;border-radius:14px}.tb.kecil{padding:5px 10px;font-size:13px;border-radius:9px}
+.tb.lebar{width:100%}
+.tb.biru{background:var(--biru)}.tb.merah{background:var(--merah)}.tb.hijau{background:var(--hijau)}.tb.kuning{background:var(--kuning);color:#3b2a00}.tb.abu{background:#E9EDF5;color:var(--tinta)}
+.tb.garis{background:#fff;color:var(--tinta);border:2px solid var(--garis);box-shadow:none}
+.tombol-baris{display:flex;gap:10px;justify-content:flex-end;flex-wrap:wrap;margin-top:16px}
+.isian{width:100%;padding:11px 13px;border:2px solid var(--garis);border-radius:12px;font:inherit;font-size:16px;background:#fff;color:var(--tinta)}
+.isian:focus{outline:none;border-color:var(--biru)}
+.form-kolom{display:flex;flex-direction:column;gap:12px}.form-kolom label{display:flex;flex-direction:column;gap:5px;font-weight:800;font-size:14px}
+.pesan{min-height:1.3em;font-size:14px;font-weight:700}.pesan.galat{color:var(--merah)}.pesan.info{color:var(--biru)}
+/* bilah atas */
+.atas{position:sticky;top:0;z-index:30;display:flex;align-items:center;gap:12px;padding:8px 16px;background:#fff;border-bottom:3px solid var(--kuning);box-shadow:0 2px 10px rgba(31,42,68,.06)}
+.logo{display:flex;align-items:center;gap:8px;font-weight:900;font-size:20px;color:var(--biru);text-decoration:none;white-space:nowrap}
+.logo .kotak{display:inline-flex;gap:3px}.logo .kotak i{width:10px;height:18px;border-radius:4px;display:block}
+.logo small{font-weight:700;color:var(--abu);font-size:12px}
+.atas-kanan{margin-left:auto;display:flex;align-items:center;gap:8px;flex-wrap:wrap;justify-content:flex-end}
+.chip{display:flex;flex-direction:column;line-height:1.15;padding:3px 10px;border-radius:10px;background:var(--latar)}
+.chip b{font-size:14px}.chip small{font-size:11px;color:var(--abu)}
+.bintang-chip{font-weight:900;background:#FFF5D6;color:#8a5a00;padding:6px 10px;border-radius:10px}
+.atas .tb{padding:7px 11px;font-size:14px}
+#tanda-sinkron{font-size:12px;color:#8a5a00;background:#FFF5D6;padding:4px 8px;border-radius:8px}
+/* layar */
+.layar{display:none}.layar.aktif{display:block}
+.wadah{max-width:1100px;margin:0 auto;padding:22px 16px 60px}
+/* masuk */
+.masuk-wadah{min-height:calc(100vh - 60px);display:grid;grid-template-columns:1.1fr 1fr;gap:28px;align-items:center;max-width:1050px;margin:0 auto;padding:24px 16px}
+.sambutan h1{font-size:clamp(30px,4.2vw,48px);font-weight:900;color:var(--tinta)}
+.sambutan h1 span{color:var(--biru)}
+.sambutan p{font-size:18px;color:#46506b}
+.fitur{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:18px}
+.fitur div{background:#fff;border-radius:14px;padding:10px 12px;box-shadow:var(--bayang);font-weight:700;font-size:14px}
+.fitur div b{display:block;font-size:20px}
+.kartu{background:var(--kartu);border-radius:22px;box-shadow:var(--bayang);padding:22px}
+.kartu-masuk{border-top:8px solid var(--biru)}
+.tab-masuk{display:flex;gap:6px;background:var(--latar);padding:5px;border-radius:14px;margin-bottom:16px}
+.tab-masuk button{flex:1;border:0;border-radius:10px;padding:9px;font-weight:800;background:transparent;color:var(--abu);font-size:15px}
+.tab-masuk button.aktif{background:#fff;color:var(--biru);box-shadow:0 2px 6px rgba(0,0,0,.08)}
+.dua-kolom{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.pemisah{display:flex;align-items:center;gap:10px;color:var(--abu);font-size:13px;margin:16px 0 10px}.pemisah:before,.pemisah:after{content:"";flex:1;height:2px;background:var(--garis)}
+.maskot-wadah{display:flex;align-items:center;gap:14px}
+#info-db{background:#FFF5D6;color:#6b4b00;border-radius:12px;padding:10px 12px;font-size:14px;margin-top:12px}
+/* peta */
+.peta-kepala{display:flex;align-items:center;gap:16px;flex-wrap:wrap;margin-bottom:18px}
+.peta-kepala h1{font-weight:900;margin:0}
+.peta-kepala .maskot{flex:none}
+#peta-lanjut{margin-left:auto}
+.kisi-paket{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,440px),1fr));gap:16px}
+.kartu-paket{display:flex;gap:14px;text-align:left;border:0;background:#fff;border-radius:20px;padding:18px;box-shadow:var(--bayang);border-left:10px solid var(--c);transition:transform .12s}
+.kartu-paket:hover{transform:translateY(-3px)}
+.kartu-paket.terkunci{filter:grayscale(.85);opacity:.75}
+.kp-ikon{font-size:40px;width:64px;height:64px;border-radius:18px;display:flex;align-items:center;justify-content:center;background:var(--cl);flex:none}
+.kp-isi{flex:1;min-width:0}.kp-nama{font-size:20px;font-weight:900;color:var(--tinta)}.kp-desk{font-size:14px;color:#55607a;margin:2px 0 10px}
+.kp-info{font-size:13px;color:var(--abu);font-weight:700;margin-top:6px}.kp-kunci{font-size:13px;color:var(--merah);font-weight:800;margin-top:4px}
+.batang{height:10px;background:#EDF1F8;border-radius:99px;overflow:hidden}.batang span{display:block;height:100%;background:var(--c);border-radius:99px}
+.lencana{font-size:12px;background:#FFF5D6;color:#8a5a00;padding:2px 8px;border-radius:99px;vertical-align:middle}
+.warna-biru{--c:var(--biru);--cl:#E3EDFF}.warna-kuning{--c:#F2A900;--cl:#FFF3CF}.warna-merah{--c:var(--merah);--cl:#FFE3E5}.warna-hijau{--c:var(--hijau);--cl:#DDF7E6}.warna-ungu{--c:var(--ungu);--cl:#EEE7FF}
+.warna-teks-biru{color:var(--biru)}.warna-teks-kuning{color:#B37D00}.warna-teks-merah{color:var(--merah)}.warna-teks-hijau{color:var(--hijau)}
+.peta-alat{display:flex;gap:12px;flex-wrap:wrap;margin-top:20px}
+.kartu-alat{flex:1;min-width:240px;display:flex;gap:12px;align-items:center;text-align:left;background:#fff;border:0;border-radius:18px;padding:14px 16px;box-shadow:var(--bayang)}
+.kartu-alat .ikon{font-size:30px}.kartu-alat b{display:block;font-size:16px}.kartu-alat small{color:var(--abu)}
+#peta-coba{background:#EEE7FF;color:#4c2f9e;border-radius:12px;padding:10px 14px;margin-top:16px;font-size:14px}
+/* paket */
+.paket-kepala{display:flex;gap:16px;align-items:center;background:#fff;border-radius:20px;padding:18px;box-shadow:var(--bayang);border-top:8px solid var(--c);margin:12px 0 18px}
+.pk-ikon{font-size:46px;width:76px;height:76px;border-radius:20px;background:var(--cl);display:flex;align-items:center;justify-content:center;flex:none}
+.paket-kepala p{margin:0;color:#55607a}
+.daftar-item{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:12px}
+.kartu-item{display:flex;align-items:center;gap:12px;text-align:left;background:#fff;border:0;border-radius:16px;padding:12px 14px;box-shadow:var(--bayang);border:2px solid transparent}
+.kartu-item:hover{border-color:var(--garis)}
+.kartu-item.terkunci{opacity:.6}
+.kartu-item.selesai{border-color:#BDEBCB}
+.kartu-item.uji{background:linear-gradient(135deg,#fff,#FFF8E1)}
+.ki-no{width:42px;height:42px;border-radius:50%;background:var(--latar);display:flex;align-items:center;justify-content:center;font-weight:900;font-size:18px;flex:none}
+.kartu-item.selesai .ki-no{background:var(--hijau);color:#fff}
+.kartu-item.terbuka .ki-no{background:var(--biru);color:#fff}
+.ki-isi{flex:1;min-width:0}.ki-judul{font-weight:900;font-size:16px}.ki-ringkas{font-size:13px;color:var(--abu)}
+.ki-bintang{display:flex;flex-direction:column;align-items:flex-end;font-size:18px;color:#D9DEE8;line-height:1;white-space:nowrap}
+.ki-bintang span{display:inline}.ki-bintang span.isi{color:#F5B400}.ki-bintang small{font-size:11px;color:var(--abu);margin-top:3px}
+.ki-bintang.besar{flex-direction:row;font-size:24px}
+.sub-judul{display:flex;align-items:baseline;gap:10px;margin:22px 0 10px}.sub-judul small{color:var(--abu)}
+/* ruang kerja */
+#l-kerja.aktif{display:flex;flex-direction:column;height:calc(100vh - 58px)}
+.k-bar{display:flex;align-items:center;gap:10px;padding:8px 12px;background:#fff;border-bottom:1px solid var(--garis);flex-wrap:wrap}
+.k-judul{display:flex;align-items:center;gap:8px;font-size:18px;min-width:0}
+.k-judul b{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.badge{font-size:12px;font-weight:900;padding:3px 9px;border-radius:99px;background:var(--cl);color:var(--c);white-space:nowrap}
+.k-aksi{margin-left:auto;display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.k-aksi .tb{padding:7px 12px;font-size:14px}
+#sel-dunia{display:none}
+body.mode-bebas #sel-dunia{display:inline-block}
+.k-isi{flex:1;display:flex;min-height:0}
+.k-blok{flex:1;min-width:0;position:relative}
+#blockly{position:absolute;inset:0}
+.k-kanan{width:clamp(360px,34vw,520px);display:flex;flex-direction:column;gap:8px;padding:10px;background:#EEF2FA;overflow-y:auto;border-left:1px solid var(--garis)}
+.k-kontrol{display:flex;gap:6px;align-items:center;flex-wrap:wrap}
+.k-kontrol .tb{padding:8px 12px}
+#b-jalan{background:var(--hijau);font-size:16px}
+#b-henti{background:var(--merah)}
+#sel-cepat{border:2px solid var(--garis);border-radius:10px;padding:7px 8px;font:inherit;font-weight:700;font-size:14px;background:#fff}
+.status{font-size:13px;font-weight:800;color:var(--abu);margin-left:auto}.status.hijau{color:var(--hijau)}.status.merah{color:var(--merah)}
+.k-panggung{position:relative;border-radius:14px;overflow:hidden;box-shadow:0 0 0 2px #D5DCEA;background:#fff;aspect-ratio:4/3;flex:none}
+#kanvas{width:100%;height:100%;display:block;outline:none}
+#pengamat{position:absolute;left:6px;top:6px;display:flex;flex-direction:column;gap:4px;align-items:flex-start;pointer-events:none;max-height:90%;overflow:hidden}
+.pengamat-var{display:flex;align-items:center;gap:6px;background:rgba(255,255,255,.92);border:1px solid #D5DCEA;border-radius:8px;padding:2px 3px 2px 7px;font-size:12px;font-weight:800}
+.pengamat-var b{background:#FF8C1A;color:#fff;border-radius:6px;padding:0 7px;min-width:28px;text-align:center}
+.pengamat-daftar{background:rgba(255,255,255,.95);border:1px solid #D5DCEA;border-radius:8px;padding:3px 7px;font-size:12px;font-weight:800;min-width:110px}
+.pengamat-daftar ol{margin:2px 0;padding-left:20px;font-weight:700;color:#fff}.pengamat-daftar li{background:#FF661A;margin:2px 0;border-radius:4px;padding:0 5px}
+.pengamat-daftar small{color:var(--abu)}
+#f-tanya{position:absolute;left:8px;right:8px;bottom:8px;display:flex;gap:6px;background:#fff;border-radius:12px;padding:6px;box-shadow:0 2px 10px rgba(0,0,0,.18);border:2px solid #5CB1D6}
+#f-tanya input{flex:1;border:0;font:inherit;font-size:16px;padding:6px;outline:none}
+.k-info{display:flex;justify-content:space-between;font-size:13px;font-weight:800;color:#55607a;gap:8px;flex-wrap:wrap}
+.k-info span{background:#fff;border-radius:8px;padding:3px 8px}
+.k-tugas{background:#fff;border-radius:14px;padding:14px;box-shadow:var(--bayang)}
+.tugas-kepala{display:flex;align-items:center;justify-content:space-between}
+.tugas-teks{margin:.3em 0 .5em}
+.target{margin:0 0 10px;padding-left:0;list-style:none}.target li{padding-left:24px;position:relative;font-size:14px;font-weight:700;color:#46506b;margin:3px 0}.target li:before{content:"🎯";position:absolute;left:0}
+#jumlah-blok{font-size:13px;font-weight:800;color:#55607a}#jumlah-blok .hemat{color:var(--hijau)}
+.peringatan{background:#FFF5D6;color:#6b4b00;border-radius:10px;padding:8px 10px;font-size:13px;font-weight:700;margin:8px 0}.peringatan.merah{background:#FFE3E5;color:#9B1C24}
+.hasil{margin-top:12px;border-radius:12px;padding:10px;font-size:14px}
+.hasil.lulus{background:#DDF7E6}.hasil.gagal{background:#FFF0F1}
+.hasil-judul{font-weight:900;margin-bottom:6px}
+.baris-tes{padding:6px 8px;border-radius:8px;margin:4px 0;background:rgba(255,255,255,.7)}
+.baris-tes.ok{color:#11733a}.baris-tes.gagal{color:#9B1C24}
+.pesan-tes{color:var(--tinta);font-weight:700;margin:3px 0 6px}
+/* modal */
+.modal-latar{position:fixed;inset:0;background:rgba(20,28,48,.55);z-index:100;display:flex;align-items:center;justify-content:center;padding:16px;animation:muncul .15s}
+.modal{position:relative;background:#fff;border-radius:22px;padding:22px;max-width:440px;width:100%;max-height:92vh;overflow:auto;box-shadow:0 20px 60px rgba(0,0,0,.3);animation:naik .2s}
+.modal.lebar{max-width:860px}
+.modal-x{position:absolute;right:12px;top:10px;border:0;background:var(--latar);width:34px;height:34px;border-radius:50%;font-size:16px;font-weight:900;color:var(--abu);z-index:2}
+@keyframes muncul{from{opacity:0}}@keyframes naik{from{transform:translateY(14px);opacity:0}}
+.materi-kepala{margin:-22px -22px 14px;padding:22px 22px 16px;background:var(--cl);border-radius:22px 22px 0 0;border-bottom:4px solid var(--c)}
+.materi-kepala span{font-weight:800;color:var(--c);font-size:14px}.materi-kepala h2{font-size:26px;margin:.1em 0 0}
+.materi-isi{font-size:16.5px}.materi-isi h3{margin-top:18px;color:var(--biru)}
+.materi-isi ul{padding-left:22px}.materi-isi li{margin:4px 0}
+.tips{background:#FFF8DD;border-left:5px solid var(--kuning);padding:10px 12px;border-radius:10px;margin:12px 0;font-size:15px}
+.contoh{margin:12px 0;background:#F7F9FD;border:2px dashed #D5DCEA;border-radius:14px;padding:6px}
+.contoh-blok{width:100%;height:120px}
+.contoh figcaption{font-size:14px;color:#55607a;font-weight:700;padding:2px 8px 4px}
+.kuis{background:#EEF4FF;border-radius:14px;padding:12px;margin:14px 0}
+.kuis-t{font-weight:800}
+.kuis-p{display:flex;flex-direction:column;gap:6px;margin:8px 0}
+.kuis-p button{text-align:left;border:2px solid #C9D6F0;background:#fff;border-radius:10px;padding:8px 12px;font-weight:700;font-size:15px}
+.kuis-p button.benar{border-color:var(--hijau);background:#DDF7E6}.kuis-p button.salah{border-color:var(--merah);background:#FFE3E5}
+.kuis-j{font-size:15px;background:#fff;border-radius:10px;padding:8px 10px}
+.petunjuk{background:#FFF8DD;border-radius:10px;padding:10px 12px;margin:8px 0}
+.hasil-besar{text-align:center}.hasil-besar .tombol-baris{justify-content:center}.hasil-besar h2{font-size:26px}
+.bintang-besar{font-size:58px;color:#E3E7EF;letter-spacing:6px;line-height:1}
+.bintang-besar span.isi{color:#F5B400;display:inline-block;animation:pop .5s both}
+@keyframes pop{0%{transform:scale(0) rotate(-40deg)}70%{transform:scale(1.25)}100%{transform:scale(1)}}
+.ket-bintang{list-style:none;padding:0;margin:10px auto;text-align:left;display:inline-block;font-weight:700;color:var(--abu)}.ket-bintang li.ya{color:var(--tinta)}.ket-bintang li.ya:first-letter{color:#F5B400}
+.modal.rayakan{max-width:520px}
+.konfeti{position:fixed;inset:0;pointer-events:none;z-index:200}
+#toast{position:fixed;left:50%;bottom:24px;transform:translate(-50%,40px);background:var(--tinta);color:#fff;padding:11px 18px;border-radius:14px;font-weight:800;opacity:0;transition:.25s;z-index:300;max-width:92vw;text-align:center;pointer-events:none}
+#toast.tampil{opacity:1;transform:translate(-50%,0)}#toast.ok{background:var(--hijau)}
+/* progres */
+.ringkas-progres{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:12px;margin:14px 0}
+.kotak-angka{background:#fff;border-radius:16px;padding:14px;box-shadow:var(--bayang);text-align:center}.kotak-angka b{display:block;font-size:28px;font-weight:900;color:var(--biru)}.kotak-angka span{font-size:13px;color:var(--abu);font-weight:700}
+.lencana-baris{display:flex;gap:12px;flex-wrap:wrap;margin:10px 0 18px}
+.lencana-besar{flex:1;min-width:150px;background:var(--cl);border:3px solid var(--c);border-radius:18px;padding:12px;text-align:center;display:flex;flex-direction:column}
+.lencana-besar span{font-size:34px}.lencana-besar small{font-weight:800;color:var(--c)}
+.lencana-besar.redup{filter:grayscale(1);opacity:.7}
+.judul-paket{margin-top:22px;color:var(--c)}.judul-paket small{color:var(--abu);font-size:14px}
+.tabel-progres{width:100%;border-collapse:collapse;background:#fff;border-radius:14px;overflow:hidden;box-shadow:var(--bayang);font-size:14px}
+.tabel-progres th,.tabel-progres td{padding:8px 10px;border-bottom:1px solid var(--garis);text-align:left}
+.tabel-progres th{background:#F4F6FB;font-size:13px;color:var(--abu)}
+.tabel-progres tr.ok td:first-child{font-weight:800}
+.tabel-progres.kecil{font-size:13px;box-shadow:none;border:1px solid var(--garis)}
+.bintang-sel{color:#F5B400;white-space:nowrap;letter-spacing:1px}.redup{color:#DDE2EC}
+/* guru */
+.guru-alat{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin:12px 0}
+.guru-alat select,.guru-alat input[type=search]{padding:8px 10px;border:2px solid var(--garis);border-radius:10px;font:inherit}
+.saklar{display:flex;align-items:center;gap:8px;background:#fff;padding:8px 12px;border-radius:12px;box-shadow:var(--bayang);font-weight:700;font-size:14px}
+.saklar input{width:18px;height:18px}
+.tabel-guru-wadah{overflow-x:auto}
+#g-tabel{min-width:860px}
+#g-tabel tr[data-u]{cursor:pointer}#g-tabel tr[data-u]:hover td{background:#F7F9FD}
+#g-tabel td.kuasai{background:#DDF7E6;font-weight:800}#g-tabel td.jalan{background:#FFF8DD}
+#g-tabel td small{color:var(--abu)}
+.kosong{text-align:center;color:var(--abu);padding:24px!important}
+.detail-siswa{max-height:58vh;overflow:auto}
+.kode-siswa{height:60vh;border:2px solid var(--garis);border-radius:12px}
+footer.kaki{text-align:center;color:var(--abu);font-size:13px;padding:10px}
+/* responsif */
+@media (max-width:980px){
+  .masuk-wadah{grid-template-columns:1fr}
+  #l-kerja.aktif{height:auto}
+  .k-isi{flex-direction:column}
+  .k-kanan{width:100%;order:-1;border-left:0;overflow:visible}
+  .k-panggung{max-width:560px;width:100%;margin:0 auto}
+  .k-blok{height:72vh;min-height:420px}
+}
+@media (max-width:640px){
+  .atas{padding:6px 10px}.logo small{display:none}.atas .tb span.lbl{display:none}
+  .dua-kolom{grid-template-columns:1fr}.fitur{grid-template-columns:1fr 1fr}
+  .kisi-paket,.daftar-item{grid-template-columns:1fr}
+  .k-aksi .tb span.lbl{display:none}
+}
+/* Blockly */
+.blocklyToolboxDiv,.blocklyToolbox{background:#fff;border-right:1px solid var(--garis)}
+.blocklyToolboxCategory{padding:3px 0}
+.blocklyTreeRow,.blocklyToolboxCategory .blocklyTreeRow{height:34px;line-height:34px;margin:2px 6px;border-radius:10px;padding-right:10px}
+.blocklyTreeLabel,.blocklyToolboxCategoryLabel{font-family:Nunito,sans-serif;font-weight:800;font-size:14px;color:#575E75}
+.blocklyTreeSelected .blocklyTreeLabel,.blocklyToolboxSelected .blocklyToolboxCategoryLabel{color:#fff}
+.injectionDiv .blocklyFlyoutButton .blocklyFlyoutButtonBackground{fill:#fff!important;stroke:#1E63D6!important;stroke-width:1.5px}
+.injectionDiv .blocklyFlyoutButton .blocklyFlyoutButtonShadow{fill:#C9D4EA!important}
+.injectionDiv .blocklyFlyoutButton .blocklyText{fill:#1E63D6!important;font-weight:800!important;font-family:Nunito,sans-serif!important}
+.injectionDiv .blocklyFlyoutButton:hover .blocklyFlyoutButtonBackground{fill:#EAF1FF!important}
+.injectionDiv .blocklyHighlighted>.blocklyPath{stroke:#FFD21F!important;stroke-width:4px!important;filter:drop-shadow(0 0 5px rgba(255,190,0,.9))!important}
+.injectionDiv .blocklyHighlightedConnectionPath{display:none}
+</style>
+</head>
+<body>
+<header class="atas">
+  <a class="logo" href="../" title="Kembali ke Portal THB"><span class="kotak"><i style="background:var(--merah)"></i><i style="background:var(--kuning)"></i><i style="background:var(--biru)"></i></span>Lab Blok <small>Belajar Pemrograman Visual</small></a>
+  <div class="atas-kanan" id="atas-user" hidden>
+    <span id="tanda-sinkron" hidden></span>
+    <div class="chip"><b id="atas-nama"></b><small id="atas-kelas"></small></div>
+    <span class="bintang-chip" id="atas-bintang">⭐ 0</span>
+    <button class="tb abu" id="atas-peta" title="Peta belajar">🗺️ <span class="lbl">Peta</span></button>
+    <button class="tb abu" id="atas-progres" title="Catatan progres">📊 <span class="lbl">Progres</span></button>
+    <button class="tb abu" id="atas-bebas" title="Proyek bebas">🎨 <span class="lbl">Proyek Bebas</span></button>
+    <button class="tb abu" id="atas-panduan" title="Panduan">❓</button>
+    <button class="tb abu" id="atas-keluar" title="Keluar">⏻</button>
+  </div>
+</header>
+
+<main>
+<!-- MASUK -->
+<section id="l-masuk" class="layar">
+  <div class="masuk-wadah">
+    <div class="sambutan">
+      <div class="maskot-wadah"><canvas class="maskot" width="120" height="120" data-kostum="3"></canvas><div class="kecil abu-teks"><b style="color:var(--biru);font-size:16px">Halo, aku Bito!</b><br>Robot yang akan menjalankan programmu.</div></div>
+      <h1>Belajar <span>koding</span> dengan menyusun blok</h1>
+      <p>Susun blok warna-warni seperti puzzle, lihat Bito bergerak, menggambar, dan berpikir. Dari dasar sampai mahir — plus jadi detektif bug!</p>
+      <div class="fitur">
+        <div><b>🧩</b>4 paket: Dasar, Menengah, Akhir, Detektif Bug</div>
+        <div><b>🎯</b>Misi Uji untuk mengetes penguasaan</div>
+        <div><b>📊</b>Catatan progres pribadi tiap akun</div>
+        <div><b>🔍</b>Langkah demi langkah untuk debugging</div>
+      </div>
+    </div>
+    <div class="kartu kartu-masuk">
+      <div class="tab-masuk"><button class="aktif" data-tab="masuk">Masuk</button><button data-tab="daftar" id="tab-daftar">Daftar akun baru</button></div>
+      <form id="f-masuk" class="form-kolom" autocomplete="off">
+        <label>Username<input class="isian" id="m-user" autocapitalize="none" autocomplete="username" placeholder="contoh: budi.5a"></label>
+        <label>PIN (4 angka)<input class="isian pin-only" id="m-pin" type="password" inputmode="numeric" maxlength="4" autocomplete="current-password" placeholder="••••"></label>
+        <button class="tb besar biru lebar">Masuk ▶</button>
+      </form>
+      <form id="f-daftar" class="form-kolom" autocomplete="off" hidden>
+        <div class="dua-kolom"><label>Nama panggilan<input class="isian" id="d-nama" maxlength="40" placeholder="Budi"></label><label>Kelas<input class="isian" id="d-kelas" maxlength="12" placeholder="5A"></label></div>
+        <label>Username <small style="font-weight:700;color:var(--abu)">(huruf kecil/angka, tanpa spasi)</small><input class="isian" id="d-user" maxlength="20" autocapitalize="none" placeholder="budi.5a"></label>
+        <div class="dua-kolom"><label>PIN (4 angka)<input class="isian pin-only" id="d-pin" type="password" inputmode="numeric" maxlength="4"></label><label>Ulangi PIN<input class="isian pin-only" id="d-pin2" type="password" inputmode="numeric" maxlength="4"></label></div>
+        <button class="tb besar hijau lebar">Buat akun ✓</button>
+      </form>
+      <div class="pesan" id="pesan-masuk"></div>
+      <div id="info-db" hidden>Database akun belum siap. Kamu tetap bisa belajar dengan <b>Mode Coba</b> (progres tersimpan di perangkat ini).</div>
+      <div class="pemisah">atau</div>
+      <div class="dua-kolom"><button class="tb garis" id="b-coba">🧪 Mode Coba (tanpa akun)</button><button class="tb garis" id="b-guru">👩‍🏫 Panel Guru</button></div>
+    </div>
+  </div>
+</section>
+
+<!-- PETA -->
+<section id="l-peta" class="layar"><div class="wadah">
+  <div class="peta-kepala"><canvas class="maskot" width="80" height="80" data-kostum="1"></canvas><div><h1 id="peta-sapa">Halo!</h1><div class="abu-teks">Pilih paket belajar. Kuasai Misi Uji untuk membuka paket berikutnya.</div></div><div id="peta-lanjut"></div></div>
+  <div class="kisi-paket" id="peta-paket"></div>
+  <div class="peta-alat">
+    <button class="kartu-alat" onclick="document.getElementById('atas-bebas').click()"><span class="ikon">🎨</span><span><b>Proyek Bebas</b><small>Semua blok terbuka — buat karyamu sendiri</small></span></button>
+    <button class="kartu-alat" onclick="document.getElementById('atas-progres').click()"><span class="ikon">📊</span><span><b>Catatan Progres</b><small>Bintang, percobaan, dan lencana paketmu</small></span></button>
+  </div>
+  <div id="peta-coba" hidden>🧪 Kamu memakai <b>Mode Coba</b>: semua paket terbuka dan progres hanya tersimpan di perangkat ini. Daftar akun agar progres tercatat untuk guru.</div>
+</div></section>
+
+<!-- PAKET -->
+<section id="l-paket" class="layar"><div class="wadah">
+  <button class="tb abu" id="b-paket-kembali">← Peta belajar</button>
+  <div id="paket-kepala" class="paket-kepala"></div>
+  <div class="sub-judul"><h3>📘 Pelajaran</h3><small>Baca materi, lalu selesaikan latihannya. Petunjuk tersedia.</small></div>
+  <div class="daftar-item" id="paket-pelajaran"></div>
+  <div class="sub-judul"><h3>🎯 Misi Uji</h3><small id="paket-uji-ket"></small></div>
+  <div class="daftar-item" id="paket-uji"></div>
+</div></section>
+
+<!-- RUANG KERJA -->
+<section id="l-kerja" class="layar">
+  <div class="k-bar">
+    <button class="tb abu" id="k-kembali">←</button>
+    <div class="k-judul"><span id="k-badge" class="badge"></span><b id="k-nama"></b></div>
+    <div class="k-aksi">
+      <span id="jumlah-blok"></span>
+      <select id="sel-dunia" class="isian" style="width:auto;padding:6px 8px" title="Pilih panggung">
+        <option value="kosong">Panggung kosong</option><option value="grid">Kertas berpetak</option><option value="bintang">Taman bintang</option><option value="labirin">Labirin mini</option>
+      </select>
+      <button class="tb biru" id="k-materi">📖 <span class="lbl">Materi</span></button>
+      <button class="tb kuning" id="k-petunjuk">💡 <span class="lbl">Petunjuk</span></button>
+      <button class="tb abu" id="k-ulang">↺ Program awal</button>
+    </div>
+  </div>
+  <div class="k-isi">
+    <div class="k-blok"><div id="blockly"></div></div>
+    <div class="k-kanan">
+      <div class="k-kontrol">
+        <button class="tb" id="b-jalan" title="Jalankan (bendera hijau)">🏁 Jalankan</button>
+        <button class="tb" id="b-henti" title="Hentikan" disabled>⏹</button>
+        <select id="sel-cepat" title="Kecepatan">
+          <option value="normal">Kecepatan normal</option>
+          <option value="lambat">Lambat (sorot blok)</option>
+          <option value="langkah">Langkah demi langkah</option>
+        </select>
+        <button class="tb kuning" id="b-langkah" hidden disabled>Langkah ▸</button>
+        <span class="status" id="status-jalan"></span>
+      </div>
+      <div class="k-panggung">
+        <canvas id="kanvas" width="480" height="360" tabindex="0" aria-label="Panggung Bito"></canvas>
+        <div id="pengamat"></div>
+        <form id="f-tanya" hidden><input id="i-tanya" autocomplete="off" placeholder="Ketik jawabanmu lalu Enter"><button class="tb kecil biru">✓</button></form>
+      </div>
+      <div class="k-info"><span id="info-robot">x: 0 y: 0 arah: 90</span><span id="info-tetikus">🖱 x: –  y: –</span><button class="tb kecil abu" id="b-reset-panggung" title="Kembalikan Bito ke posisi awal">⟲ Panggung</button></div>
+      <div class="k-tugas" id="k-tugas"></div>
+    </div>
+  </div>
+  <button id="b-periksa" hidden></button>
+</section>
+
+<!-- PROGRES -->
+<section id="l-progres" class="layar"><div class="wadah">
+  <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap"><button class="tb abu" id="b-progres-kembali">← Peta belajar</button><h2 style="margin:0">📊 Catatan Progres</h2><span class="abu-teks" id="progres-nama"></span><button class="tb garis kecil" id="b-ganti-pin" style="margin-left:auto">🔑 Ganti PIN</button></div>
+  <div id="progres-isi"></div>
+</div></section>
+
+<!-- GURU -->
+<section id="l-guru" class="layar"><div class="wadah" style="max-width:1300px">
+  <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap"><h2 style="margin:0">👩‍🏫 Panel Guru · Lab Blok</h2><button class="tb abu" id="g-keluar" style="margin-left:auto">Keluar panel</button></div>
+  <div class="guru-alat">
+    <select id="g-kelas"></select>
+    <input type="search" id="g-cari" placeholder="Cari nama/username">
+    <button class="tb biru kecil" id="g-muat">⟳ Muat ulang</button>
+    <button class="tb hijau kecil" id="g-csv">⬇ Unduh CSV</button>
+    <label class="saklar"><input type="checkbox" id="g-pendaftaran"> Pendaftaran akun dibuka</label>
+    <label class="saklar"><input type="checkbox" id="g-buka"> Buka semua paket untuk siswa</label>
+    <button class="tb garis kecil" id="g-ganti-kode">🔑 Ganti kode guru</button>
+  </div>
+  <p id="g-ringkas" class="abu-teks"></p>
+  <div class="tabel-guru-wadah"><table class="tabel-progres" id="g-tabel"></table></div>
+  <p class="kecil abu-teks">Klik baris siswa untuk melihat rincian, membuka kode programnya, atau mengatur ulang PIN. Angka = pelajaran lulus/total; 🏆 = semua Misi Uji paket itu lulus (dikuasai).</p>
+</div></section>
+</main>
+<footer class="kaki">Lab Blok <span id="versi"></span> · Sekolah Tunas Harum Bangsa · blok berbasis Google Blockly</footer>
+<div id="toast"></div>
+
+<script src="config.js"></script>
+<script src="lib/blockly/blockly_compressed.js"></script>
+<script src="lib/blockly/blocks_compressed.js"></script>
+<script src="lib/blockly/msg-id.js"></script>
+<script src="js/blok.js"></script>
+<script src="js/mesin.js"></script>
+<script src="js/kurikulum.js"></script>
+<script src="js/app.js"></script>
+</body>
+</html>
