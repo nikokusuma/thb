@@ -1,5 +1,5 @@
 -- =====================================================================
---  KELAS JUARA v1.0.0 – v1.3.1 — skrip database lengkap (Supabase proyek thb-app)
+--  KELAS JUARA v1.0.0 – v1.4.0 — skrip database lengkap (Supabase proyek thb-app)
 --  Sudah dipasang. Simpan sebagai cadangan; aman dijalankan ulang di SQL Editor
 --  (tidak menghapus data). Urutan bagian sama dengan urutan pemasangan.
 -- =====================================================================
@@ -4283,3 +4283,150 @@ grant execute on function public.kj_topik(text) to anon, authenticated;
 grant execute on function public.kj_ulang(text) to anon, authenticated;
 
 reset check_function_bodies;
+
+
+-- =====================================================================
+--  v1.4.0 — karakter avatar: Komo, Lumi si lumba-lumba, 30 monster + 30 topi/aksesori
+-- =====================================================================
+create table if not exists public.kj_karakter (
+  id text primary key,
+  nama text not null,
+  harga integer not null default 0 check (harga >= 0),
+  bonus text references public.kj_barang (id),
+  urutan integer not null default 0
+);
+alter table public.kj_karakter enable row level security;
+revoke all on public.kj_karakter from anon, authenticated;
+
+insert into public.kj_barang (id, nama, jenis, harga) values
+  ('t-kupluk', 'Kupluk Rajut', 'topi', 80),
+  ('t-pita', 'Pita Besar', 'topi', 80),
+  ('t-pesta', 'Topi Pesta', 'topi', 90),
+  ('t-telinga-kucing', 'Bando Telinga Kucing', 'topi', 90),
+  ('t-helm-proyek', 'Helm Proyek', 'topi', 90),
+  ('t-koki', 'Topi Koki', 'topi', 100),
+  ('t-bunga', 'Mahkota Bunga', 'topi', 100),
+  ('t-baling', 'Topi Baling-baling', 'topi', 110),
+  ('t-antena-bintang', 'Bando Antena Bintang', 'topi', 120),
+  ('t-udeng', 'Udeng Bali', 'topi', 120),
+  ('t-headphone', 'Headphone', 'topi', 130),
+  ('t-tanduk-pelangi', 'Bando Tanduk Pelangi', 'topi', 140),
+  ('t-bajak', 'Topi Bajak Laut', 'topi', 150),
+  ('t-penyihir', 'Topi Penyihir', 'topi', 160),
+  ('t-halo', 'Lingkaran Cahaya', 'topi', 180),
+  ('a-permen', 'Permen Lolipop', 'aksesori', 60),
+  ('a-kumis', 'Kumis Tebal', 'aksesori', 70),
+  ('a-balon', 'Balon Merah', 'aksesori', 70),
+  ('a-es-krim', 'Es Krim', 'aksesori', 70),
+  ('a-kipas', 'Kipas Batik', 'aksesori', 80),
+  ('a-kacamata-hitam', 'Kacamata Hitam', 'aksesori', 90),
+  ('a-gelembung', 'Gelembung Sabun', 'aksesori', 90),
+  ('a-kalung-bunga', 'Kalung Melati', 'aksesori', 90),
+  ('a-monokel', 'Monokel', 'aksesori', 100),
+  ('a-kacamata-bintang', 'Kacamata Bintang', 'aksesori', 110),
+  ('a-angklung', 'Angklung', 'aksesori', 110),
+  ('a-kalung-mutiara', 'Kalung Mutiara', 'aksesori', 120),
+  ('a-tongkat-sihir', 'Tongkat Sihir', 'aksesori', 140),
+  ('a-jubah', 'Jubah Pahlawan', 'aksesori', 160),
+  ('a-sayap-kupu', 'Sayap Kupu-kupu', 'aksesori', 170)
+on conflict (id) do nothing;
+
+insert into public.kj_karakter (id, nama, harga, bonus, urutan) values
+  ('k-komo', 'Komo si Komodo', 0, null, 1),
+  ('k-lumba', 'Lumi si Lumba-lumba', 0, null, 2),
+  ('k-cilok', 'Monster Cilok', 150, 't-koki', 3),
+  ('k-klepon', 'Monster Klepon', 150, 't-bunga', 4),
+  ('k-bakpao', 'Monster Bakpao', 150, 't-pita', 5),
+  ('k-getuk', 'Monster Getuk', 160, 'a-kalung-bunga', 6),
+  ('k-serabi', 'Monster Serabi', 160, 't-kupluk', 7),
+  ('k-onde', 'Monster Onde', 170, 't-antena-bintang', 8),
+  ('k-cimol', 'Monster Cimol', 170, 'a-kipas', 9),
+  ('k-dawet', 'Monster Dawet', 180, 'a-gelembung', 10),
+  ('k-wingko', 'Monster Wingko', 190, 'a-kacamata-hitam', 11),
+  ('k-lemper', 'Monster Lemper', 200, 't-udeng', 12),
+  ('k-bolu', 'Monster Bolu', 200, 't-pesta', 13),
+  ('k-putu', 'Monster Putu', 200, 'a-angklung', 14),
+  ('k-cendol', 'Monster Cendol', 210, 'a-es-krim', 15),
+  ('k-combro', 'Monster Combro', 220, 't-tanduk-pelangi', 16),
+  ('k-lupis', 'Monster Lupis', 220, 'a-permen', 17),
+  ('k-kerupuk', 'Monster Kerupuk', 230, 't-helm-proyek', 18),
+  ('k-rengginang', 'Monster Rengginang', 230, 't-baling', 19),
+  ('k-apem', 'Monster Apem', 240, 't-telinga-kucing', 20),
+  ('k-bakwan', 'Monster Bakwan', 250, 'a-kumis', 21),
+  ('k-pempek', 'Monster Pempek', 260, 't-bajak', 22),
+  ('k-lontong', 'Monster Lontong', 260, 'a-kalung-mutiara', 23),
+  ('k-martabak', 'Monster Martabak', 280, 'a-jubah', 24),
+  ('k-risol', 'Monster Risol', 280, 'a-balon', 25),
+  ('k-kroket', 'Monster Kroket', 300, 't-penyihir', 26),
+  ('k-pastel', 'Monster Pastel', 300, 'a-monokel', 27),
+  ('k-siomay', 'Monster Siomay', 320, 'a-sayap-kupu', 28),
+  ('k-batagor', 'Monster Batagor', 340, 't-headphone', 29),
+  ('k-molen', 'Monster Molen', 360, 't-halo', 30),
+  ('k-gemblong', 'Monster Gemblong', 400, 'a-tongkat-sihir', 31),
+  ('k-dodol', 'Monster Dodol', 450, 'a-kacamata-bintang', 32)
+on conflict (id) do nothing;
+
+-- avatar: kunci baru "karakter" (bawaan Komo); warna kosong = warna asli karakter
+create or replace function public.kj_avatar(p_t text, p_avatar jsonb)
+ returns jsonb language plpgsql security definer set search_path to 'public'
+as $function$
+declare s public.kj_siswa; j text; v text; hasil jsonb := '{}'::jsonb;
+begin
+  s := public.kj__siswa(p_t);
+  if s.username is null then return public.kj__sesi_habis(); end if;
+  if jsonb_typeof(p_avatar) is distinct from 'object' then return jsonb_build_object('ok', false, 'pesan', 'Data avatar tidak valid.'); end if;
+  v := coalesce(p_avatar ->> 'karakter', '');
+  if v <> '' then
+    if not exists (select 1 from public.kj_karakter k where k.id = v and (k.harga = 0 or k.id = any(s.barang))) then
+      return jsonb_build_object('ok', false, 'pesan', 'Karakter belum dimiliki.');
+    end if;
+    hasil := hasil || jsonb_build_object('karakter', v);
+  end if;
+  foreach j in array array['warna', 'topi', 'aksesori', 'latar'] loop
+    v := coalesce(p_avatar ->> j, '');
+    if v <> '' then
+      if not exists (select 1 from public.kj_barang b where b.id = v and b.jenis = j and (b.harga = 0 or b.id = any(s.barang))) then
+        return jsonb_build_object('ok', false, 'pesan', 'Barang belum dimiliki.');
+      end if;
+      hasil := hasil || jsonb_build_object(j, v);
+    end if;
+  end loop;
+  update public.kj_siswa set avatar = hasil where username = s.username;
+  return jsonb_build_object('ok', true, 'avatar', hasil);
+end $function$;
+
+-- beli: barang toko atau karakter; membeli monster sekaligus memberi aksesori bonusnya
+create or replace function public.kj_beli(p_t text, p_id text)
+ returns jsonb language plpgsql security definer set search_path to 'public'
+as $function$
+declare s public.kj_siswa; b record; dapat boolean := false; nb text;
+begin
+  s := public.kj__siswa(p_t);
+  if s.username is null then return public.kj__sesi_habis(); end if;
+  select * into s from public.kj_siswa where username = s.username for update;
+  if not coalesce((public.kj__atur('toko'))::boolean, true) then return jsonb_build_object('ok', false, 'pesan', 'Toko sedang ditutup oleh guru.'); end if;
+  select x.id, x.nama, x.jenis, x.harga, x.bonus into b from (
+    select g.id, g.nama, g.jenis, g.harga, null::text as bonus from public.kj_barang g
+    union all
+    select k.id, k.nama, 'karakter'::text, k.harga, k.bonus from public.kj_karakter k
+  ) x where x.id = p_id limit 1;
+  if not found then return jsonb_build_object('ok', false, 'pesan', 'Barang tidak ditemukan.'); end if;
+  if b.jenis = 'pembeku' then
+    if s.pembeku >= 2 then return jsonb_build_object('ok', false, 'pesan', 'Kamu sudah punya 2 pembeku (paling banyak 2).'); end if;
+  elsif b.harga = 0 or b.id = any(s.barang) then return jsonb_build_object('ok', false, 'pesan', 'Barang ini sudah kamu miliki.');
+  end if;
+  if s.koin < b.harga then return jsonb_build_object('ok', false, 'pesan', 'Koinmu belum cukup. Kerjakan misi harian untuk menambah koin!'); end if;
+  if b.bonus is not null and not coalesce(b.bonus = any(s.barang), false) then
+    dapat := true;
+    select g.nama into nb from public.kj_barang g where g.id = b.bonus;
+  end if;
+  update public.kj_siswa set koin = koin - b.harga,
+    barang = case when b.jenis = 'pembeku' then barang
+                  when dapat then coalesce(barang, '{}') || b.id::text || b.bonus::text
+                  else coalesce(barang, '{}') || b.id::text end,
+    pembeku = pembeku + case when b.jenis = 'pembeku' then 1 else 0 end
+  where username = s.username returning * into s;
+  insert into public.kj_log (username, jenis, koin, xp, ket)
+    values (s.username, 'beli', -b.harga, 0, 'Membeli ' || b.nama || case when dapat then ' (bonus ' || nb || ')' else '' end);
+  return jsonb_build_object('ok', true, 'koin', s.koin, 'barang', to_jsonb(s.barang), 'pembeku', s.pembeku, 'nama', b.nama, 'bonus', nb);
+end $function$;

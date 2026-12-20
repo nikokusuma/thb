@@ -129,7 +129,7 @@ const Guru = {
   shell(aktif, judul, isi, tombol = '') {
     const nav = [['ringkas', '📊', 'Ringkasan'], ['siswa', '👥', 'Siswa'], ['pr', '📝', 'PR'], ['analisis', '🔍', 'Analisis'], ['materi', '📖', 'Materi'],
       ['pengumuman', '📢', 'Pengumuman'], ['laporan', '🚩', 'Laporan Soal'], ['keamanan', '🛡️', 'Keamanan'], ['atur', '⚙️', 'Pengaturan'], ['akun', '👤', 'Akun']];
-    $('#app').innerHTML = `<div class="kerangka"><nav class="samping" aria-label="Menu guru"><div class="merek"><span class="logo" aria-hidden="true">🏆</span>Panel Guru</div>
+    $('#app').innerHTML = `<div class="kerangka"><nav class="samping" aria-label="Menu guru"><div class="merek"><span class="logo" aria-hidden="true">${ikonLumba(26)}</span>Panel Guru</div>
       <div class="navi guru">${nav.map(n => `<a href="#/${n[0]}" class="${aktif === n[0] ? 'aktif' : ''}" title="${n[2]}" ${aktif === n[0] ? 'aria-current="page"' : ''}><span class="ik" aria-hidden="true">${n[1]}</span><span class="lbl">${n[2]}</span></a>`).join('')}</div>
       <div class="bawah-samping kecil abu-teks" style="margin-top:auto;padding:.5rem">${esc(this.d.guru.nama)}<br>${this.admin ? 'Admin' : 'Guru'} · v${VERSI}</div></nav>
       <main class="utama" id="utama"><div class="atas"><h1>${judul}</h1><div class="baris-tombol" style="margin:0">${tombol}</div></div><div id="isi">${isi}</div></main></div>`;

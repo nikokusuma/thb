@@ -1,6 +1,6 @@
 /* Kelas Juara — inti bersama: sambungan database, tampilan teks soal, suara, avatar Komo. */
 'use strict';
-const VERSI = '1.3.1';
+const VERSI = '1.4.0';
 const $ = (s, el = document) => el.querySelector(s);
 const $$ = (s, el = document) => Array.from(el.querySelectorAll(s));
 const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -463,67 +463,4 @@ function konfeti() {
   document.body.appendChild(w); setTimeout(() => w.remove(), 3600);
 }
 
-/* ---------- avatar Komo si komodo (SVG, gambar sendiri) ---------- */
-const WARNA_KOMO = {
-  'w-hijau': ['#4caf50', '#2e7d32', '#dcedc8'], 'w-biru': ['#42a5f5', '#1565c0', '#d6ecff'], 'w-ungu': ['#ab47bc', '#6a1b9a', '#f1dcf5'],
-  'w-oranye': ['#ffa726', '#d84315', '#ffe9c7'], 'w-merah': ['#ef5350', '#b71c1c', '#ffdede'], 'w-pink': ['#f48fb1', '#ad1457', '#fde7ef'],
-  'w-emas': ['#fbc02d', '#a66d00', '#fff6c4']
-};
-function latarKomo(id) {
-  switch (id) {
-    case 'l-kelas': return '<rect width="120" height="120" fill="#fff8e1"/><rect x="14" y="12" width="92" height="44" rx="3" fill="#2e5e3a" stroke="#8d6e63" stroke-width="4"/><text x="24" y="40" font-size="13" fill="#fff" font-family="sans-serif">1+2=3</text><rect y="100" width="120" height="20" fill="#bcaaa4"/>';
-    case 'l-taman': return '<rect width="120" height="120" fill="#c8f0ff"/><circle cx="98" cy="20" r="10" fill="#ffd54f"/><rect y="88" width="120" height="32" fill="#8bc34a"/>' + [12, 30, 92, 108].map((x, i) => `<circle cx="${x}" cy="${96 + (i % 2) * 6}" r="4" fill="${['#e91e63', '#ffeb3b', '#ff5722', '#9c27b0'][i]}"/>`).join('');
-    case 'l-pantai': return '<rect width="120" height="120" fill="#b3e5fc"/><circle cx="20" cy="20" r="9" fill="#ffee58"/><rect y="74" width="120" height="22" fill="#29b6f6"/><path d="M0 80 q10 -5 20 0 t20 0 t20 0 t20 0 t20 0 t20 0" stroke="#e1f5fe" stroke-width="2" fill="none"/><rect y="96" width="120" height="24" fill="#ffe0a3"/>';
-    case 'l-gunung': return '<rect width="120" height="120" fill="#dff3ff"/><path d="M-5 100 L35 40 L60 75 L85 30 L130 100 Z" fill="#78909c"/><path d="M85 30 L94 44 L78 44 Z M35 40 L42 51 L28 51 Z" fill="#fff"/><rect y="96" width="120" height="24" fill="#66bb6a"/>';
-    case 'l-angkasa': return '<rect width="120" height="120" fill="#1a1f4b"/>' + [[12, 14], [100, 18], [30, 40], [88, 52], [16, 80], [108, 90], [60, 10]].map(p => `<circle cx="${p[0]}" cy="${p[1]}" r="1.6" fill="#fff"/>`).join('') + '<circle cx="98" cy="30" r="10" fill="#ff8a65"/><ellipse cx="98" cy="30" rx="16" ry="4" fill="none" stroke="#ffccbc" stroke-width="2"/>';
-    default: return '<rect width="120" height="120" fill="#e7f0ff"/>';
-  }
-}
-function topiKomo(id) {
-  switch (id) {
-    case 't-pet': return '<path d="M34 34 Q60 6 86 34 Z" fill="#e53935"/><path d="M60 34 Q88 30 98 38 Q80 40 60 37 Z" fill="#b71c1c"/><circle cx="60" cy="15" r="3" fill="#b71c1c"/>';
-    case 't-caping': return '<path d="M22 36 L60 8 L98 36 Q60 42 22 36 Z" fill="#e0b867" stroke="#a1782f" stroke-width="1.5"/><path d="M41 22 L79 22 M32 30 L88 30" stroke="#a1782f" stroke-width="1.2"/>';
-    case 't-peci': return '<path d="M40 31 L42 18 Q60 13 78 18 L80 31 Q60 35 40 31 Z" fill="#212121"/><path d="M42 19 Q60 15 78 19" stroke="#555" stroke-width="1.2" fill="none"/>';
-    case 't-blangkon': return '<path d="M34 34 Q36 14 60 13 Q84 14 86 34 Q60 30 34 34 Z" fill="#6d4c41"/><path d="M40 22 h40 M37 28 h46" stroke="#d7a86e" stroke-width="2" stroke-dasharray="3 3"/><circle cx="86" cy="30" r="6" fill="#5d4037"/>';
-    case 't-toga': return '<path d="M30 20 L60 8 L90 20 L60 32 Z" fill="#212121"/><path d="M44 26 L44 34 Q60 40 76 34 L76 26" fill="#333"/><path d="M88 20 L90 36" stroke="#fbc02d" stroke-width="2"/><circle cx="90" cy="38" r="3" fill="#fbc02d"/>';
-    case 't-mahkota': return '<path d="M38 32 L36 12 L48 22 L60 8 L72 22 L84 12 L82 32 Z" fill="#fbc02d" stroke="#e09d00" stroke-width="1.5"/><circle cx="60" cy="24" r="3" fill="#e53935"/><circle cx="46" cy="27" r="2.2" fill="#1e88e5"/><circle cx="74" cy="27" r="2.2" fill="#43a047"/>';
-    default: return '';
-  }
-}
-function aksesoriKomo(id, gelap) {
-  switch (id) {
-    case 'a-kacamata': return `<circle cx="48" cy="46" r="10" fill="none" stroke="#333" stroke-width="2.4"/><circle cx="72" cy="46" r="10" fill="none" stroke="#333" stroke-width="2.4"/><path d="M58 46 h4" stroke="#333" stroke-width="2.4"/>`;
-    case 'a-dasi': return '<path d="M60 74 L48 68 L48 80 Z M60 74 L72 68 L72 80 Z" fill="#e53935"/><circle cx="60" cy="74" r="3.5" fill="#b71c1c"/>';
-    case 'a-syal': return '<path d="M36 70 Q60 82 84 70 L86 78 Q60 90 34 78 Z" fill="#c62828"/><path d="M76 76 L80 98 L70 96 Z" fill="#c62828"/>' + [42, 52, 62, 72].map(x => `<circle cx="${x}" cy="${76 + (x === 52 || x === 62 ? 3 : 0)}" r="1.8" fill="#ffd54f"/>`).join('');
-    case 'a-buku': return '<g transform="rotate(-12 92 92)"><rect x="80" y="80" width="22" height="26" rx="2" fill="#1e88e5"/><rect x="83" y="84" width="16" height="3" fill="#bbdefb"/><path d="M84 92 h14 M84 96 h10" stroke="#bbdefb" stroke-width="1.5"/></g>';
-    case 'a-ransel': return '<path d="M44 72 Q46 96 40 104 M76 72 Q74 96 80 104" stroke="#ff7043" stroke-width="4" fill="none"/><rect x="18" y="74" width="16" height="26" rx="5" fill="#ff7043"/><rect x="21" y="86" width="10" height="7" rx="2" fill="#ffab91"/>';
-    case 'a-medali': return '<path d="M52 70 L60 86 L68 70" stroke="#1e88e5" stroke-width="4" fill="none"/><circle cx="60" cy="90" r="7" fill="#fbc02d" stroke="#e09d00" stroke-width="1.5"/><text x="60" y="93.5" font-size="8" text-anchor="middle" fill="#a66d00" font-family="sans-serif" font-weight="bold">1</text>';
-    default: return '';
-  }
-}
-function komo(av, ukuran = 96, opsi = {}) {
-  av = av || {};
-  const [u, g, p] = WARNA_KOMO[av.warna] || WARNA_KOMO['w-hijau'];
-  const helm = av.topi === 't-astronot';
-  return `<svg class="komo" viewBox="0 0 120 120" width="${ukuran}" height="${ukuran}" role="img" aria-label="${esc(opsi.label || 'Avatar Komo')}">
-  <defs><clipPath id="kp${ukuran}"><circle cx="60" cy="60" r="60"/></clipPath></defs>
-  <g clip-path="url(#kp${ukuran})">${latarKomo(av.latar)}</g>
-  ${av.aksesori === 'a-ransel' ? aksesoriKomo('a-ransel') : ''}
-  <path d="M80 96 Q108 100 106 80 Q105 70 96 72" stroke="${u}" stroke-width="9" fill="none" stroke-linecap="round"/>
-  <ellipse cx="60" cy="90" rx="27" ry="22" fill="${u}"/><ellipse cx="60" cy="94" rx="16" ry="14" fill="${p}"/>
-  <ellipse cx="44" cy="110" rx="10" ry="5" fill="${g}"/><ellipse cx="76" cy="110" rx="10" ry="5" fill="${g}"/>
-  <ellipse cx="35" cy="88" rx="6" ry="9" fill="${u}" transform="rotate(25 35 88)"/><ellipse cx="85" cy="88" rx="6" ry="9" fill="${u}" transform="rotate(-25 85 88)"/>
-  <circle cx="70" cy="84" r="2.2" fill="${g}" opacity=".35"/><circle cx="50" cy="100" r="2" fill="${g}" opacity=".35"/>
-  <ellipse cx="60" cy="52" rx="31" ry="26" fill="${u}"/>
-  <circle cx="51" cy="31" r="2.6" fill="${g}" opacity=".35"/><circle cx="63" cy="29" r="2.2" fill="${g}" opacity=".35"/><circle cx="71" cy="34" r="2" fill="${g}" opacity=".35"/>
-  <ellipse cx="60" cy="63" rx="21" ry="11" fill="${p}"/>
-  <circle cx="54" cy="59" r="1.6" fill="${g}"/><circle cx="66" cy="59" r="1.6" fill="${g}"/>
-  <circle cx="48" cy="46" r="8.5" fill="#fff"/><circle cx="72" cy="46" r="8.5" fill="#fff"/>
-  <circle cx="49.5" cy="47" r="4.6" fill="#1f2937"/><circle cx="73.5" cy="47" r="4.6" fill="#1f2937"/>
-  <circle cx="51" cy="45.3" r="1.6" fill="#fff"/><circle cx="75" cy="45.3" r="1.6" fill="#fff"/>
-  <path d="M51 66 Q60 73 69 66" stroke="${g}" stroke-width="2.4" fill="none" stroke-linecap="round"/>
-  <circle cx="38" cy="58" r="4" fill="#ff8a80" opacity=".45"/><circle cx="82" cy="58" r="4" fill="#ff8a80" opacity=".45"/>
-  ${av.aksesori && av.aksesori !== 'a-ransel' ? aksesoriKomo(av.aksesori, g) : ''}
-  ${helm ? '<circle cx="60" cy="52" r="36" fill="rgba(200,230,255,.28)" stroke="#cfd8dc" stroke-width="5"/><path d="M38 34 Q46 24 58 22" stroke="#fff" stroke-width="3" fill="none" opacity=".8"/>' : topiKomo(av.topi)}
-  </svg>`;
-}
+/* avatar (Komo, Lumi, monster) ada di js/avatar.js */
