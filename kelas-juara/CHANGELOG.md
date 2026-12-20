@@ -1,5 +1,19 @@
 # Catatan perubahan · Kelas Juara
 
+## v1.4.0 (20 Desember 2026)
+**Avatar baru**
+- **Lumi si lumba-lumba** (gratis untuk semua siswa) dan **30 monster lucu** bertema jajanan Indonesia: Cilok, Klepon, Bakpao, Getuk, Serabi, Onde, Cimol, Dawet, Wingko, Lemper, Bolu, Putu, Cendol, Combro, Lupis, Kerupuk, Rengginang, Apem, Bakwan, Pempek, Lontong, Martabak, Risol, Kroket, Pastel, Siomay, Batagor, Molen, Gemblong, Dodol (🪙 150–450).
+- Setiap monster datang dengan **1 aksesori bonus** yang juga dijual terpisah: 15 topi baru (topi koki, mahkota bunga, pita besar, kupluk, udeng Bali, topi penyihir, topi bajak laut, headphone, helm proyek, topi baling-baling, lingkaran cahaya, dll.) dan 15 aksesori baru (kacamata hitam, kacamata bintang, monokel, kumis, kalung melati, kalung mutiara, jubah pahlawan, sayap kupu-kupu, balon, es krim, permen, kipas batik, angklung, tongkat sihir, gelembung sabun). Bila aksesorinya sudah dimiliki, tidak dihitung dua kali.
+- Semua topi, aksesori, warna, dan latar (lama maupun baru) bisa dipakai oleh semua karakter dan menyesuaikan bentuknya (mis. monster bermata satu memakai lensa tunggal).
+- Toko kini bernama **Toko Avatar** dengan tab baru **🐬 Karakter**. Tab Warna punya pilihan **Warna asli**; karakter yang baru dipilih memakai warna aslinya.
+- Komo tetap karakter bawaan; avatar lama siswa tidak berubah.
+
+**Ikon**
+- Ikon aplikasi (favicon, logo menu siswa dan guru, ubin di Portal THB) diganti **lumba-lumba**. Maskot di halaman masuk kini Lumi.
+
+**Database**
+- Tabel baru `kj_karakter` (RLS aktif, tertutup untuk klien); `kj_avatar` menerima kunci `karakter`; `kj_beli` memberi aksesori bonus dan mencatatnya di log. Uji 19 langkah lulus (dalam transaksi yang dibatalkan).
+
 ## v1.3.1 (20 Desember 2026)
 - **Misi harian seimbang per mapel:** setiap mapel kini punya peluang yang sama untuk masuk misi, berapa pun banyak soalnya di Bank Soal. Sebelumnya mapel agama Kristen, Katolik, Hindu, Buddha, dan Khonghucu (40 soal per kelas) lebih jarang muncul dibanding mapel lain (100 soal per kelas). Soal dari topik yang masih lemah tetap lebih sering muncul.
 - **Sesi:** saat masuk dari perangkat keempat, sesi yang baru dibuat selalu dipertahankan; yang ditutup adalah sesi terlama.

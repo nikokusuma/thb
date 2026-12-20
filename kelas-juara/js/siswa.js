@@ -1,15 +1,7 @@
 /* Kelas Juara — halaman masuk dan aplikasi siswa. */
 'use strict';
 
-const KATALOG = [
-  ['w-hijau', 'Hijau Komodo', 'warna', 0], ['w-biru', 'Biru Laut', 'warna', 40], ['w-ungu', 'Ungu Anggrek', 'warna', 60], ['w-oranye', 'Oranye Jeruk', 'warna', 60],
-  ['w-merah', 'Merah Cabai', 'warna', 80], ['w-pink', 'Merah Muda', 'warna', 80], ['w-emas', 'Emas Juara', 'warna', 400],
-  ['t-pet', 'Topi Pet', 'topi', 60], ['t-caping', 'Caping Sawah', 'topi', 80], ['t-peci', 'Peci Hitam', 'topi', 100], ['t-blangkon', 'Blangkon', 'topi', 120],
-  ['t-toga', 'Topi Toga', 'topi', 200], ['t-astronot', 'Helm Astronot', 'topi', 300], ['t-mahkota', 'Mahkota Juara', 'topi', 500],
-  ['a-kacamata', 'Kacamata Bulat', 'aksesori', 50], ['a-dasi', 'Dasi Kupu-kupu', 'aksesori', 60], ['a-buku', 'Buku Ajaib', 'aksesori', 70], ['a-syal', 'Syal Batik', 'aksesori', 90],
-  ['a-ransel', 'Ransel Petualang', 'aksesori', 110], ['a-medali', 'Medali Emas', 'aksesori', 250],
-  ['l-kelas', 'Ruang Kelas', 'latar', 60], ['l-taman', 'Taman Bunga', 'latar', 80], ['l-pantai', 'Pantai Kuta', 'latar', 120], ['l-gunung', 'Gunung Merbabu', 'latar', 120], ['l-angkasa', 'Luar Angkasa', 'latar', 200]
-].map(([id, nama, jenis, harga]) => ({ id, nama, jenis, harga }));
+/* KATALOG toko ada di js/avatar.js */
 
 const LENCANA = [
   ['langkah', '👣', 'Langkah Pertama', 'Jawab 1 soal dengan benar', s => s.benar >= 1],
@@ -64,7 +56,7 @@ const Aplikasi = {
     if (location.hash) history.replaceState(null, '', location.pathname + location.search);
     tab = tab || bacaLokal('tab_masuk', 'siswa');
     $('#app').innerHTML = `<div class="layar-masuk"><div class="kotak-masuk">
-      <div class="kepala">${komo({ topi: 't-toga' }, 120, { label: 'Komo, maskot Kelas Juara' })}<h1>Kelas Juara</h1>
+      <div class="kepala">${komo({ karakter: 'k-lumba', topi: 't-toga' }, 120, { label: 'Lumi si lumba-lumba, maskot Kelas Juara' })}<h1>Kelas Juara</h1>
       <div class="abu-teks tebal" id="nama-sekolah">&nbsp;</div></div>
       <div class="kartu"><div class="tab-masuk" role="tablist">
         <button role="tab" data-tab="siswa" class="${tab === 'siswa' ? 'aktif' : ''}">🎒 Siswa</button>
@@ -193,7 +185,7 @@ const Siswa = {
     const nav = [['beranda', '🏠', 'Beranda'], ['belajar', '📚', 'Belajar'], ['pr', '📝', 'PR', (this.d && this.d.pr || []).length],
       at.toko !== false && ['toko', '🛍️', 'Toko'], at.peringkat !== false && ['peringkat', '🏆', 'Peringkat'], ['rapor', '📊', 'Rapor']].filter(Boolean);
     $('#app').innerHTML = `<div class="kerangka"><nav class="samping" aria-label="Menu utama">
-      <div class="merek"><span class="logo" aria-hidden="true">🏆</span>Kelas Juara</div>
+      <div class="merek"><span class="logo" aria-hidden="true">${ikonLumba(26)}</span>Kelas Juara</div>
       <div class="navi">${nav.map(n => `<a href="#/${n[0]}" class="${aktif === n[0] ? 'aktif' : ''}" ${aktif === n[0] ? 'aria-current="page"' : ''}><span class="ik" aria-hidden="true">${n[1]}</span><span class="lbl">${n[2]}</span>${n[3] ? `<span class="lencana-n">${n[3]}</span>` : ''}</a>`).join('')}</div>
       <a href="#/akun" class="bawah-samping">${komo(s.avatar, 44)}<span class="kecil tebal" style="flex:1;min-width:0">${esc(s.nama || '')}<br><span class="abu-teks">Kelas ${s.kelas || ''}${esc(s.rombel || '')}</span></span></a></nav>
       <main class="utama" id="utama"><div class="atas"><h1>${judul}</h1><div class="baris" style="flex:0 0 auto;flex-wrap:nowrap">
@@ -547,34 +539,43 @@ const Siswa = {
 
   /* ---------------- TOKO ---------------- */
   async halToko(tab) {
-    tab = tab || 'warna';
-    const w0 = this.shell('toko', 'Toko Komo', '<div class="memuat">Memuat…</div>');
+    tab = tab || 'karakter';
+    const w0 = this.shell('toko', 'Toko Avatar', '<div class="memuat">Memuat…</div>');
     try { await this.muat(); } catch (e) { return; }
     if (!w0.isConnected) return;
     const s = this.s, av = { ...s.avatar }, milik = id => KATALOG.find(b => b.id === id && b.harga === 0) || s.barang.includes(id);
-    const tabs = [['warna', '🎨 Warna'], ['topi', '🎩 Topi'], ['aksesori', '🕶️ Aksesori'], ['latar', '🏞️ Latar'], ['lain', '🧊 Lainnya']];
+    const namaBarang = id => (KATALOG.find(b => b.id === id) || {}).nama || id;
+    const tabs = [['karakter', '🐬 Karakter'], ['warna', '🎨 Warna'], ['topi', '🎩 Topi'], ['aksesori', '🕶️ Aksesori'], ['latar', '🏞️ Latar'], ['lain', '🧊 Lainnya']];
+    const kartu = (b, pratinjau, dipakai, catatan = '') => {
+      const punya = milik(b.id);
+      return `<div class="barang ${dipakai ? 'dipakai' : ''}">${komo(pratinjau, 86, { label: b.nama })}<b>${esc(b.nama)}</b>${catatan}
+        ${punya ? `<button class="tombol kecil ${dipakai ? 'abu' : 'hijau'}" data-pakai="${b.id}" ${dipakai ? 'disabled' : ''}>${dipakai ? 'Dipakai ✓' : 'Pakai'}</button>`
+        : `<span class="harga">🪙 ${b.harga}</span><button class="tombol kecil" data-beli="${b.id}" ${s.koin < b.harga ? 'disabled' : ''}>${s.koin < b.harga ? 'Koin kurang' : 'Beli'}</button>`}</div>`;
+    };
     const isiTab = () => {
       if (tab === 'lain') return `<div class="barang" style="max-width:360px"><div style="font-size:3rem">🧊</div><b>Pembeku Runtun</b><span class="kecil abu-teks">Melindungi runtunmu bila lupa misi 1 hari sekolah. Paling banyak 2.</span><span>Kamu punya <b>${s.pembeku}/2</b></span><span class="harga">🪙 50</span><button class="tombol kecil" data-beli="pembeku" ${s.pembeku >= 2 || s.koin < 50 ? 'disabled' : ''}>${s.pembeku >= 2 ? 'Sudah penuh' : s.koin < 50 ? 'Koin kurang' : 'Beli'}</button></div>`;
       const daftar = KATALOG.filter(b => b.jenis === tab);
-      const lepas = tab !== 'warna' ? `<div class="barang ${!av[tab] ? 'dipakai' : ''}">${komo({ ...av, [tab]: '' }, 86)}<b>Tanpa ${tab}</b><button class="tombol kecil abu" data-pakai="" ${!av[tab] ? 'disabled' : ''}>${!av[tab] ? 'Dipakai' : 'Pakai'}</button></div>` : '';
-      return `<div class="grid" style="grid-template-columns:repeat(auto-fill,minmax(150px,1fr))">${lepas}${daftar.map(b => {
-        const punya = milik(b.id), dipakai = (av[tab] || (tab === 'warna' ? 'w-hijau' : '')) === b.id;
-        return `<div class="barang ${dipakai ? 'dipakai' : ''}">${komo({ ...av, [tab]: b.id }, 86, { label: b.nama })}<b>${esc(b.nama)}</b>
-          ${punya ? `<button class="tombol kecil ${dipakai ? 'abu' : 'hijau'}" data-pakai="${b.id}" ${dipakai ? 'disabled' : ''}>${dipakai ? 'Dipakai ✓' : 'Pakai'}</button>`
-          : `<span class="harga">🪙 ${b.harga}</span><button class="tombol kecil" data-beli="${b.id}" ${s.koin < b.harga ? 'disabled' : ''}>${s.koin < b.harga ? 'Koin kurang' : 'Beli'}</button>`}</div>`;
-      }).join('')}</div>`;
+      const grid = isi => `<div class="grid" style="grid-template-columns:repeat(auto-fill,minmax(150px,1fr))">${isi}</div>`;
+      if (tab === 'karakter') return `<p class="kecil abu-teks" style="margin:.2rem 0 .6rem">Setiap monster datang dengan <b>1 aksesori bonus</b>. Karakter baru memakai warna aslinya; warnanya bisa diganti lagi di tab Warna.</p>` +
+        grid(daftar.map(b => kartu(b, { ...av, karakter: b.id, warna: '' }, (av.karakter || 'k-komo') === b.id,
+          b.bonus ? `<span class="kecil abu-teks">🎁 ${milik(b.id) ? '' : 'Bonus: '}${esc(namaBarang(b.bonus))}</span>` : '')).join(''));
+      const kosong = tab === 'warna' ? 'Warna asli' : 'Tanpa ' + tab;
+      const lepas = `<div class="barang ${!av[tab] ? 'dipakai' : ''}">${komo({ ...av, [tab]: '' }, 86)}<b>${kosong}</b><button class="tombol kecil abu" data-pakai="" ${!av[tab] ? 'disabled' : ''}>${!av[tab] ? 'Dipakai ✓' : 'Pakai'}</button></div>`;
+      return grid(lepas + daftar.map(b => kartu(b, { ...av, [tab]: b.id }, av[tab] === b.id)).join(''));
     };
-    $('#isi').innerHTML = `<div class="grid dua"><div class="kartu" style="text-align:center">${komo(av, 190, { label: 'Komo milikmu' })}
-      <h2 style="margin:.4rem 0 0">Komo milik ${esc(s.nama.split(' ')[0])}</h2><p class="abu-teks kecil">Kumpulkan koin dari misi harian, latihan, dan PR. Semua barang dibeli dengan koin, tanpa uang sungguhan.</p>
+    $('#isi').innerHTML = `<div class="grid dua"><div class="kartu" style="text-align:center">${komo(av, 190, { label: 'Avatar milikmu' })}
+      <h2 style="margin:.4rem 0 0">Avatar milik ${esc(s.nama.split(' ')[0])}</h2><p class="abu-teks kecil">Kumpulkan koin dari misi harian, latihan, dan PR. Semua barang dibeli dengan koin, tanpa uang sungguhan.</p>
       <span class="cip kuning" style="font-size:1.2rem">🪙 ${angka(s.koin)} koin</span></div>
       <div class="kartu"><div class="tab" role="tablist">${tabs.map(t => `<button role="tab" class="${tab === t[0] ? 'aktif' : ''}" data-ke="toko|${t[0]}">${t[1]}</button>`).join('')}</div>${isiTab()}</div></div>`;
     $$('[data-beli]').forEach(b => b.onclick = async () => {
       const it = KATALOG.find(x => x.id === b.dataset.beli) || { nama: 'Pembeku Runtun', harga: 50 };
-      if (!await tanya('Beli ' + it.nama + '?', `Harga <b>🪙 ${it.harga}</b>. Koinmu sekarang ${angka(s.koin)}.`, 'Beli')) return;
-      try { const r = await rpc('kj_beli', { p_t: this.t, p_id: b.dataset.beli }); if (r.ok) { Suara.koin(); toast('Berhasil membeli ' + r.nama + '!', 'ok'); } else toast(r.pesan, 'galat'); this.halToko(tab); } catch (e) { toast(e.message, 'galat'); }
+      const bonus = it.bonus && !s.barang.includes(it.bonus) ? `<br>🎁 Bonus: <b>${esc(namaBarang(it.bonus))}</b>` : '';
+      if (!await tanya('Beli ' + it.nama + '?', `Harga <b>🪙 ${it.harga}</b>. Koinmu sekarang ${angka(s.koin)}.${bonus}`, 'Beli')) return;
+      try { const r = await rpc('kj_beli', { p_t: this.t, p_id: b.dataset.beli }); if (r.ok) { Suara.koin(); toast('Berhasil membeli ' + r.nama + '!' + (r.bonus ? ' Bonus: ' + r.bonus + ' 🎁' : ''), 'ok'); } else toast(r.pesan, 'galat'); this.halToko(tab); } catch (e) { toast(e.message, 'galat'); }
     });
     $$('[data-pakai]').forEach(b => b.onclick = async () => {
       const baru = { ...av }; if (b.dataset.pakai) baru[tab] = b.dataset.pakai; else delete baru[tab];
+      if (tab === 'karakter') delete baru.warna;
       try { const r = await rpc('kj_avatar', { p_t: this.t, p_avatar: baru }); if (r.ok) { Suara.klik(); this.halToko(tab); } else toast(r.pesan, 'galat'); } catch (e) { toast(e.message, 'galat'); }
     });
   },
@@ -609,7 +610,7 @@ const Siswa = {
       <p>Kelas ${s.kelas}${esc(s.rombel)} · username <b>${esc(s.username)}</b></p>
       <p class="kecil">Agama: <b>${s.agama ? esc(s.agama) : 'belum diisi'}</b>${s.agama ? '' : ' — minta gurumu mengisinya'}</p>
       <p class="kecil">⏱️ Belajar hari ini: <b class="waktu-hari">${durasi(this.d.waktu_hari)}</b> <span class="abu-teks">(dihitung hanya saat login dan aktif)</span></p>
-      <a class="tombol garis" href="#/toko">🛍️ Ganti gaya Komo</a></div>
+      <a class="tombol garis" href="#/toko">🛍️ Ganti avatar</a></div>
       <div class="kartu"><h2>Pengaturan</h2>
         <label class="cek"><input type="checkbox" id="st-suara" ${Suara.hidup ? 'checked' : ''}> Efek suara</label>
         ${Bacakan.ada ? `<label class="cek"><input type="checkbox" id="st-baca" ${this.bacaOtomatis() ? 'checked' : ''}> Bacakan soal otomatis</label>` : ''}

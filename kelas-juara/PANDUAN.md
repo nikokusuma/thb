@@ -1,6 +1,6 @@
 # Kelas Juara — Panduan Guru
 
-Aplikasi belajar harian untuk siswa SD kelas 1–6, terinspirasi cara kerja KooBits: **misi harian**, **materi dan latihan per kelas**, **PR dari guru**, dan **hadiah** berupa koin, XP, runtun, lencana, serta toko avatar **Komo si komodo**.
+Aplikasi belajar harian untuk siswa SD kelas 1–6, terinspirasi cara kerja KooBits: **misi harian**, **materi dan latihan per kelas**, **PR dari guru**, dan **hadiah** berupa koin, XP, runtun, lencana, serta toko avatar (Komo si komodo, Lumi si lumba-lumba, dan 30 monster lucu).
 
 Alamat: `https://nikokusuma.github.io/thb/kelas-juara/`
 
@@ -24,7 +24,7 @@ Kelas Juara tidak punya bank soal sendiri. Semua soal dibaca langsung dari aplik
 | 🥇 Medali topik | Perunggu, perak, emas, berdasarkan ketepatan menjawab yang terus diperbarui. |
 | 🔁 Ulangi soal salah | Kumpulan soal yang pernah salah dan belum dijawab benar. |
 | 📝 PR | Daftar PR, mengerjakan dengan jawaban tersimpan otomatis di perangkat, mengumpulkan, melihat nilai dan pembahasan (sesuai pengaturan guru). |
-| 🛍️ Toko | Warna, topi (peci, blangkon, caping, toga, mahkota, dll.), aksesori, dan latar untuk Komo. Dibeli dengan koin, **tanpa uang sungguhan dan tanpa undian**. |
+| 🛍️ Toko Avatar | Pilih karakter: **Komo** si komodo dan **Lumi** si lumba-lumba (gratis), atau **30 monster lucu** bertema jajanan Indonesia; setiap monster datang dengan 1 aksesori bonus. Juga warna, topi, aksesori, dan latar yang cocok untuk semua karakter. Dibeli dengan koin, **tanpa uang sungguhan dan tanpa undian**. |
 | 🏆 Peringkat | XP minggu ini, per rombel atau satu angkatan, memakai nama pendek. Diulang setiap Senin. Bisa dimatikan. |
 | 📊 Rapor | Kegiatan 14 hari, ketepatan per mapel, penguasaan setiap topik, 20 lencana, riwayat PR dan koin. |
 | 🔊 Dibacakan | Tombol 🔊 membacakan soal dan materi. Materi Bahasa Inggris, Mandarin, dan Jawa dibaca dengan suara bahasanya (penjelasan Indonesia tetap suara Indonesia); mapel lain berbahasa Indonesia. Untuk kelas 1–2 soal dibacakan otomatis (bisa dimatikan). |
@@ -73,7 +73,9 @@ Aplikasi siswa mengirim tanda aktif setiap 30 detik **hanya** bila siswa sedang 
 ## Berkas
 
 - `index.html` — tampilan dan gaya · `config.js` — alamat Supabase (kunci publishable)
-- `js/inti.js` — sambungan database, teks soal (pecahan, hanzi, aksara Jawa), suara, avatar Komo
+- `js/inti.js` — sambungan database, teks soal (pecahan, hanzi, aksara Jawa), suara
+- `js/avatar.js` — gambar avatar (Komo, Lumi, 30 monster), katalog toko, ikon lumba-lumba
+- `assets/ikon.svg` — ikon aplikasi (lumba-lumba)
 - `js/siswa.js` — aplikasi siswa · `js/guru.js` — panel guru · `js/mulai.js` — pemicu awal (tanpa skrip sebaris, demi CSP)
 - `data/materi.json` — materi bawaan 17 mapel (513 topik) · `data/kata.json` — daftar kata untuk memilih suara per bahasa
 - `assets/aksara-jawa.woff2` — font cadangan aksara Jawa (Noto Sans Javanese, OFL)
