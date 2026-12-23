@@ -1,5 +1,5 @@
 -- =====================================================================
---  KELAS JUARA v1.0.0 – v1.4.0 — skrip database lengkap (Supabase proyek thb-app)
+--  KELAS JUARA v1.0.0 – v1.5.0 — skrip database lengkap (Supabase proyek thb-app)
 --  Sudah dipasang. Simpan sebagai cadangan; aman dijalankan ulang di SQL Editor
 --  (tidak menghapus data). Urutan bagian sama dengan urutan pemasangan.
 -- =====================================================================
@@ -4430,3 +4430,45 @@ begin
     values (s.username, 'beli', -b.harga, 0, 'Membeli ' || b.nama || case when dapat then ' (bonus ' || nb || ')' else '' end);
   return jsonb_build_object('ok', true, 'koin', s.koin, 'barang', to_jsonb(s.barang), 'pembeku', s.pembeku, 'nama', b.nama, 'bonus', nb);
 end $function$;
+
+-- ---------- bagian: kelas_juara_12_benar_salah (v1.5.0) ----------
+-- Kelas Juara v1.5.0: soal Benar/Salah (jenis 'bs') bisa dijawab dan dinilai otomatis
+create or replace function public.kj__bs(p text) returns text language sql immutable set search_path = '' as $f$
+  select coalesce(string_agg(upper(left(x.m[1], 1)), '' order by x.o), '')
+  from regexp_matches(coalesce(p, ''), '\m(benar|salah|b|s)\M', 'gi') with ordinality x(m, o);
+$f$;
+create or replace function public.kj__bs_tepat(p_kunci text, p_jawab text) returns integer language sql immutable set search_path = '' as $f$
+  select count(*)::int from generate_series(1, length(public.kj__bs(p_kunci))) i
+  where length(public.kj__bs(p_kunci)) = length(public.kj__bs(p_jawab)) and substr(public.kj__bs(p_kunci), i, 1) = substr(public.kj__bs(p_jawab), i, 1);
+$f$;
+revoke all on function public.kj__bs(text) from public, anon, authenticated;
+revoke all on function public.kj__bs_tepat(text, text) from public, anon, authenticated;
+do $mig$
+declare r record; d text; n int;
+begin
+  for r in select * from (values
+    ('public.kj__cek(text,text,text)', $a$if p_jenis <> 'isian' then return null; end if;$a$, $a$if p_jenis = 'bs' then return public.kj__bs(p_kunci) <> '' and public.kj__bs(p_kunci) = public.kj__bs(p_jawab); end if;
+  if p_jenis <> 'isian' then return null; end if;$a$, 1),
+    ('public.kj__misi_buat(text,smallint)', $a$s.jenis in ('pg','isian')$a$, $a$s.jenis in ('pg','bs','isian')$a$, 3),
+    ('public.kj__topik_json(text,smallint)', $a$so.jenis in ('pg','isian')$a$, $a$so.jenis in ('pg','bs','isian')$a$, 1),
+    ('public.kj__ulang_ids(text,smallint)', $a$so.jenis in ('pg','isian')$a$, $a$so.jenis in ('pg','bs','isian')$a$, 1),
+    ('public.kj_jawab(text,text,text,text,integer)', $a$so.jenis not in ('pg', 'isian')$a$, $a$so.jenis not in ('pg', 'bs', 'isian')$a$, 1),
+    ('public.kj_jawab(text,text,text,text,integer)', $a$'koin', kn, 'xp', xn, 'misi_selesai'$a$, $a$'tepat', case when so.jenis = 'bs' then public.kj__bs_tepat(so.kunci, p_jawab) end, 'butir', case when so.jenis = 'bs' then length(public.kj__bs(so.kunci)) end,
+    'koin', kn, 'xp', xn, 'misi_selesai'$a$, 1),
+    ('public.kj_latihan(text,text,text,integer)', $a$so.jenis in ('pg','isian')$a$, $a$so.jenis in ('pg','bs','isian')$a$, 1),
+    ('public.kj_materi_buka(text,text,text)', $a$jenis in ('pg','isian')$a$, $a$jenis in ('pg','bs','isian')$a$, 2),
+    ('public.kj_pr_kumpul(text,bigint,jsonb)', $a$so.jenis in ('pg', 'isian')$a$, $a$so.jenis in ('pg', 'bs', 'isian')$a$, 1),
+    ('public.kj_g_ringkas(text)', $a$jenis in ('pg','isian')$a$, $a$jenis in ('pg','bs','isian')$a$, 1),
+    ('public.kj_g_pr_simpan(text,jsonb)', $a$array['pg','isian','uraian'] else array['pg','isian']$a$, $a$array['pg','bs','isian','uraian'] else array['pg','bs','isian']$a$, 1),
+    ('public.kj_g_soal(text,integer,text,text)', $a$jenis in ('pg','isian','uraian')$a$, $a$jenis in ('pg','bs','isian','uraian')$a$, 1),
+    ('public.kj_g_topik(text,integer)', $a$'pg', t.pg,$a$, $a$'pg', t.pg, 'bs', t.bs,$a$, 1),
+    ('public.kj_g_topik(text,integer)', $a$count(*) filter (where jenis = 'pg') pg,$a$, $a$count(*) filter (where jenis = 'pg') pg, count(*) filter (where jenis = 'bs') bs,$a$, 1),
+    ('public.kj_g_pr_hasil(text,bigint)', $a$'bacaan', nullif(so.bacaan, '')) order by$a$, $a$'bacaan', nullif(so.bacaan, ''), 'gambar', nullif(so.gambar, '')) order by$a$, 1),
+    ('public.kj_g_laporan(text,boolean)', $a$'opsi', so.opsi, 'kunci_teks'$a$, $a$'opsi', so.opsi, 'gambar', nullif(so.gambar, ''), 'kunci_teks'$a$, 1)
+  ) t(f, a, b, n) loop
+    d := pg_get_functiondef(r.f::regprocedure);
+    n := (length(d) - length(replace(d, r.a, ''))) / length(r.a);
+    if n <> r.n then raise exception 'Pola tidak cocok di %: % kali', r.f, n; end if;
+    execute replace(d, r.a, r.b);
+  end loop;
+end $mig$;

@@ -379,7 +379,7 @@ const Guru = {
       <label>Topik (materi)</label><div id="pr-topik" class="grid" style="grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:.2rem .8rem"></div>
       <label>Cara memilih soal</label><div class="baris"><label class="cek"><input type="radio" name="mode" value="acak" ${F.mode === 'acak' ? 'checked' : ''}> Acak otomatis dari topik terpilih</label><label class="cek"><input type="radio" name="mode" value="pilih" ${F.mode === 'pilih' ? 'checked' : ''}> Pilih soal sendiri</label></div>
       <div id="mode-acak" class="baris"><div><label for="pr-n">Jumlah soal</label><input id="pr-n" type="number" min="1" max="50" value="10"></div><div><label class="cek" style="margin-top:2.2rem"><input type="checkbox" id="pr-u"> Sertakan soal uraian (dinilai guru)</label></div></div>
-      <div id="mode-pilih" hidden><div class="pisah"><span class="info" style="margin:0"><b id="n-terpilih">0</b> soal dipilih</span><select id="pr-fj" style="max-width:200px" aria-label="Saring jenis soal"><option value="">Semua jenis</option><option value="pg">Pilihan ganda</option><option value="isian">Isian</option><option value="uraian">Uraian</option></select></div><div id="daftar-soal" style="max-height:480px;overflow:auto;margin-top:.5rem"></div></div>
+      <div id="mode-pilih" hidden><div class="pisah"><span class="info" style="margin:0"><b id="n-terpilih">0</b> soal dipilih</span><select id="pr-fj" style="max-width:200px" aria-label="Saring jenis soal"><option value="">Semua jenis</option><option value="pg">Pilihan ganda</option><option value="bs">Benar/Salah</option><option value="isian">Isian</option><option value="uraian">Uraian</option></select></div><div id="daftar-soal" style="max-height:480px;overflow:auto;margin-top:.5rem"></div></div>
       <div class="baris"><div><label for="pr-mulai">Mulai</label><input id="pr-mulai" type="datetime-local" value="${keLokal(lama ? lama.mulai : new Date())}"></div>
         <div><label for="pr-t">Tenggat</label><input id="pr-t" type="datetime-local" value="${keLokal(lama ? lama.tenggat : besok)}" required></div>
         <div><label for="pr-c">Kesempatan mengerjakan</label><select id="pr-c">${[1, 2, 3].map(n => `<option ${lama && lama.maks_coba === n ? 'selected' : ''}>${n}</option>`).join('')}</select></div>
@@ -399,7 +399,7 @@ const Guru = {
     const gambarTopik = () => {
       const ag = agamaMapel(F.mapel);
       $('#pr-info-agama').innerHTML = ag ? `<div class="info kecil">🙏 PR ${esc(F.mapel)} hanya dikirim ke siswa beragama <b>${esc(ag)}</b> di kelas ini.</div>` : '';
-      $('#pr-topik').innerHTML = F.topik.filter(t => t.mapel === F.mapel).map(t => `<label class="cek kecil"><input type="checkbox" class="cek-topik" value="${esc(t.materi)}" ${F.materi.has(t.materi) ? 'checked' : ''}> ${esc(t.materi)} <span class="abu-teks">(${t.pg + t.isian} otomatis${t.uraian ? ', ' + t.uraian + ' uraian' : ''})</span></label>`).join('') || '<p class="kosong">Tidak ada topik.</p>';
+      $('#pr-topik').innerHTML = F.topik.filter(t => t.mapel === F.mapel).map(t => `<label class="cek kecil"><input type="checkbox" class="cek-topik" value="${esc(t.materi)}" ${F.materi.has(t.materi) ? 'checked' : ''}> ${esc(t.materi)} <span class="abu-teks">(${t.pg + (t.bs || 0) + t.isian} otomatis${t.uraian ? ', ' + t.uraian + ' uraian' : ''})</span></label>`).join('') || '<p class="kosong">Tidak ada topik.</p>';
       $$('.cek-topik').forEach(c => c.onchange = () => { c.checked ? F.materi.add(c.value) : F.materi.delete(c.value); if (F.mode === 'pilih') muatSoal(); });
       if (F.mode === 'pilih') muatSoal();
     };
@@ -411,7 +411,7 @@ const Guru = {
     const gambarSoal = () => {
       const fj = $('#pr-fj').value, daftar = F.soal.filter(q => (!F.materi.size || F.materi.has(q.materi) || F.terpilih.has(q.id)) && (!fj || q.jenis === fj));
       $('#daftar-soal').innerHTML = daftar.map(q => `<label class="kartu-soal ${F.terpilih.has(q.id) ? 'pilih' : ''}" style="display:flex;gap:.7rem;cursor:pointer"><input type="checkbox" class="cek-soal" value="${q.id}" ${F.terpilih.has(q.id) ? 'checked' : ''}>
-        <div style="flex:1"><div class="pisah"><span class="pita ${q.jenis === 'uraian' ? 'kuning' : 'biru'}">${q.jenis === 'pg' ? 'Pilihan ganda' : q.jenis === 'isian' ? 'Isian' : 'Uraian'}</span><span class="kecil abu-teks">${esc(q.materi)}</span></div>
+        <div style="flex:1"><div class="pisah"><span class="pita ${q.jenis === 'uraian' ? 'kuning' : 'biru'}">${NAMA_JENIS[q.jenis] || esc(q.jenis)}</span><span class="kecil abu-teks">${esc(q.materi)}</span></div>
         ${q.bacaan && F.bacaan[q.bacaan] ? `<div class="kecil abu-teks">📄 Bacaan: ${esc(F.bacaan[q.bacaan].judul || '')}</div>` : ''}<div>${kaya(q.soal)}</div>${gbrSoal(q)}
         ${q.jenis === 'pg' ? `<div class="kecil">${q.opsi.map((o, i) => `${'ABCD'[i]}. ${kaya(o)}`).join(' &nbsp; ')}</div>` : ''}<div class="kecil" style="color:var(--hijau)">Kunci: <b>${kaya(q.kunci_teks)}</b></div></div></label>`).join('') || '<p class="kosong">Pilih topik dulu.</p>';
       $('#n-terpilih').textContent = F.terpilih.size;
@@ -463,7 +463,7 @@ const Guru = {
     const r = this.hasilPR, nilaiU = { ...(s.nilai_uraian || {}) };
     const j = jendela('Jawaban ' + s.nama, `${r.soal.map((q, i) => { const jw = (s.jawaban || {})[q.id] || '', h = s.hasil ? s.hasil[q.id] : undefined; return `<div class="kartu-soal"><div class="pisah"><b>${i + 1}. ${q.jenis === 'uraian' ? '✍️' : h ? '✅' : '❌'}</b><span class="kecil abu-teks">${esc(q.materi)}</span></div>
       ${q.bacaan && r.bacaan[q.bacaan] ? `<details class="kecil"><summary>📄 Bacaan</summary>${kaya(r.bacaan[q.bacaan].teks)}</details>` : ''}<div>${kaya(q.soal)}</div>${gbrSoal(q)}
-      <div class="kecil" style="margin-top:.3rem">Jawaban siswa: <b>${q.jenis === 'pg' && jw ? jw.toUpperCase() + '. ' + kaya(q.opsi['abcd'.indexOf(jw)] || '') : esc(jw || '—').replace(/\n/g, '<br>')}</b></div>
+      <div class="kecil" style="margin-top:.3rem">Jawaban siswa: <b>${q.jenis === 'pg' && jw ? jw.toUpperCase() + '. ' + kaya(q.opsi['abcd'.indexOf(jw)] || '') : esc(teksJawab(q, jw) || '—').replace(/\n/g, '<br>')}</b></div>
       <div class="kecil" style="color:var(--hijau)">${q.jenis === 'uraian' ? 'Contoh jawaban' : 'Kunci'}: <b>${kaya(q.kunci_teks)}</b></div>
       ${q.jenis === 'uraian' ? `<div class="baris" role="radiogroup" aria-label="Nilai soal ${i + 1}" style="margin-top:.4rem">${[0, 0.25, 0.5, 0.75, 1].map(v => `<label class="cek kecil" style="flex:0 0 auto"><input type="radio" name="u-${q.id}" value="${v}" ${nilaiU[q.id] != null && +nilaiU[q.id] === v ? 'checked' : ''}> ${v * 100}%</label>`).join('')}</div>` : ''}</div>`; }).join('')}
       ${r.soal.some(q => q.jenis === 'uraian') ? '<div class="baris-tombol"><button class="tombol" id="simpan-u">💾 Simpan nilai uraian</button></div>' : ''}`, { lebar: true });
@@ -539,7 +539,7 @@ const Guru = {
     $('#md-simpan').onclick = async () => { await this.panggil('kj_g_materi_simpan', { p_kelas: kelas, p_mapel: mapel, p_materi: materi, p_isi: ta.value, p_video: $('#md-v').value.trim() }, 'Materi tersimpan dan langsung tampil untuk siswa.'); };
     $('#md-contoh').onclick = async () => {
       const s = await this.panggil('kj_g_soal', { p_kelas: kelas, p_mapel: mapel, p_materi: materi }); if (!$('#md-soal')) return;
-      $('#md-soal').innerHTML = `<div class="kartu"><h2>Soal di topik ini (${(s.soal || []).length})</h2>${(s.soal || []).map(q => `<div class="kartu-soal"><span class="pita">${q.jenis}</span> ${kaya(q.soal)}${gbrSoal(q)}<div class="kecil" style="color:var(--hijau)">Kunci: ${kaya(q.kunci_teks)}</div></div>`).join('')}</div>`;
+      $('#md-soal').innerHTML = `<div class="kartu"><h2>Soal di topik ini (${(s.soal || []).length})</h2>${(s.soal || []).map(q => `<div class="kartu-soal"><span class="pita">${NAMA_JENIS[q.jenis] || esc(q.jenis)}</span> ${kaya(q.soal)}${gbrSoal(q)}<div class="kecil" style="color:var(--hijau)">Kunci: ${kaya(q.kunci_teks)}</div></div>`).join('')}</div>`;
     };
   },
 
@@ -562,8 +562,8 @@ const Guru = {
     const r = await this.ambil('kj_g_laporan', { p_semua: !!semua }); if (!r) return;
     $('#isi').innerHTML = `<p class="kecil abu-teks">Siswa melaporkan soal yang menurut mereka salah. Bila kunci memang perlu diperbaiki, ubah soalnya di aplikasi Bank Soal; perubahan langsung berlaku di Kelas Juara.</p>
       ${r.daftar.length ? r.daftar.map(l => `<div class="kartu"><div class="pisah"><span class="kecil abu-teks">Kelas ${l.kelas} · ${esc(l.mapel || '')} · ${esc(l.materi || '')} · ID <code>${esc(l.soal_id)}</code></span>${l.selesai ? '<span class="pita hijau">Selesai</span>' : `<button class="tombol kecil hijau" data-selesai="${l.id}">✓ Tandai selesai</button>`}</div>
-        <div class="soal-teks" style="font-size:1.05rem">${kaya(l.soal || '(soal sudah dihapus)')}</div>${l.jenis === 'pg' ? `<div class="kecil">${(l.opsi || []).map((o, i) => 'ABCD'[i] + '. ' + kaya(o)).join(' &nbsp; ')}</div>` : ''}
-        <div class="kecil" style="color:var(--hijau)">Kunci: <b>${kaya(l.kunci_teks || '')}</b></div><div class="info kecil">🚩 ${esc(l.siswa)}: "${esc(l.alasan)}"${l.jawaban ? ` — jawabannya: <b>${esc(l.jawaban)}</b>` : ''} <span class="abu-teks">(${sejak(l.dibuat)})</span></div></div>`).join('') : '<div class="kartu kosong">Tidak ada laporan. 👍</div>'}`;
+        <div class="soal-teks" style="font-size:1.05rem">${kaya(l.soal || '(soal sudah dihapus)')}</div>${gbrSoal(l)}${l.jenis === 'pg' ? `<div class="kecil">${(l.opsi || []).map((o, i) => 'ABCD'[i] + '. ' + kaya(o)).join(' &nbsp; ')}</div>` : ''}
+        <div class="kecil" style="color:var(--hijau)">Kunci: <b>${kaya(l.kunci_teks || '')}</b></div><div class="info kecil">🚩 ${esc(l.siswa)}: "${esc(l.alasan)}"${l.jawaban ? ` — jawabannya: <b>${esc(teksJawab(l, l.jawaban))}</b>` : ''} <span class="abu-teks">(${sejak(l.dibuat)})</span></div></div>`).join('') : '<div class="kartu kosong">Tidak ada laporan. 👍</div>'}`;
     $$('[data-selesai]').forEach(b => b.onclick = async () => { await this.panggil('kj_g_laporan_selesai', { p_id: +b.dataset.selesai }); this.halLaporan(semua); });
   },
 

@@ -8,7 +8,7 @@ Alamat: `https://thbwebapp.github.io/thb/kelas-juara/`
 
 Kelas Juara tidak punya bank soal sendiri. Semua soal dibaca langsung dari aplikasi **Bank Soal SD** (Supabase proyek thb-app, skema `bank`).
 
-- Soal pilihan ganda dan isian dinilai otomatis. Soal uraian hanya dipakai di PR dan dinilai guru.
+- Soal pilihan ganda, benar/salah, dan isian dinilai otomatis. Soal benar/salah dihitung benar bila semua pernyataannya tepat. Soal uraian hanya dipakai di PR dan dinilai guru.
 - Soal baru atau soal yang diperbaiki di Bank Soal langsung berlaku di Kelas Juara.
 - Topik (materi) mengikuti kolom *materi* di Bank Soal: 17 mapel × 6 kelas, 513 topik (termasuk Pendidikan Agama Islam, Kristen, Katolik, Hindu, Buddha, dan Khonghucu).
 - Notasi Bank Soal ikut tampil: pecahan `{3/4}`, pangkat `x^2`, akar `√{16}`, hanzi dengan pinyin `[汉字|hàn zì]`, dan aksara Jawa (font Hanacaraka, cadangan Noto Sans Javanese).
