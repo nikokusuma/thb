@@ -1,6 +1,6 @@
 {
   "name": "nusablok-apk",
-  "version": "1.0.1",
+  "version": "1.0.2",
   "private": true,
   "description": "Pembungkus Android (Capacitor) untuk game NusaBlok",
   "dependencies": {

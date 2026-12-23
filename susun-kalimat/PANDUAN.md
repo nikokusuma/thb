@@ -1,6 +1,6 @@
 # Panduan Guru · Susun Kalimat Mandarin (连词成句)
 
-**Alamat:** https://thbwebapp.github.io/thb/susun-kalimat/ (juga ada di menu Ruang Aplikasi THB).
+**Alamat:** https://portal.thbschool.com/susun-kalimat/ (juga ada di menu Ruang Aplikasi THB).
 
 **Tujuan belajar:** murid berlatih urutan kata (struktur kalimat) bahasa Mandarin: menyusun potongan kata yang diacak menjadi kalimat yang benar, lalu melihat pinyin dan artinya.
 

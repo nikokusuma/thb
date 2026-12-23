@@ -2,7 +2,7 @@
 
 Portal aplikasi belajar dan alat guru Sekolah Tunas Harum Bangsa.
 
-**Alamat:** https://thbwebapp.github.io/thb/
+**Alamat:** https://portal.thbschool.com/
 
 Pindahan dari `nikokusuma/thb` (Desember 2026), lengkap dengan riwayat perubahannya.
 

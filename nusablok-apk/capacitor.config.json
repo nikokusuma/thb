@@ -4,7 +4,7 @@
   "webDir": "www",
   "backgroundColor": "#5aa9ff",
   "server": {
-    "url": "https://thbwebapp.github.io/thb/nusablok/",
+    "url": "https://portal.thbschool.com/nusablok/",
     "androidScheme": "https",
     "errorPath": "offline.html"
   },
