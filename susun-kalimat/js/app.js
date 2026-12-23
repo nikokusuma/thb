@@ -3,7 +3,7 @@
    Murid: ketik kode → susun potongan yang diacak → bila benar muncul pinyin dan arti. */
 (function () {
   'use strict';
-  const VERSI = '1.0.1';
+  const VERSI = '1.0.2';
   const O = window.SKOlah;
   const CFG = window.SK_CONFIG || {};
   const $ = s => document.querySelector(s);

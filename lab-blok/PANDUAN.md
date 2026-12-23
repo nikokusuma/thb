@@ -2,7 +2,7 @@
 
 Aplikasi belajar **pemrograman visual blok** ala Scratch untuk siswa SD–SMP. Siswa menyusun blok, robot **Bito** menjalankan programnya di panggung, dan setiap misi diperiksa otomatis.
 
-Alamat: `https://nikokusuma.github.io/thb/lab-blok/`
+Alamat: `https://thbwebapp.github.io/thb/lab-blok/`
 
 ## Isi pelajaran
 

@@ -1,14 +1,14 @@
-/* Video Cerita v2.0.0 - app-voice.js: konfigurasi, suara Piper (satu suara Indonesia) dengan nada berbeda tiap tokoh, dan data gerak mulut */
+/* Video Cerita v2.0.1 - app-voice.js: konfigurasi, suara Piper (satu suara Indonesia) dengan nada berbeda tiap tokoh, dan data gerak mulut */
 (function (root) {
   'use strict';
   var App = root.App = root.App || {};
-  App.VERSION = '2.0.0';
+  App.VERSION = '2.0.1';
   App.CFG = {
     hfBase: 'https://huggingface.co/rhasspy/piper-voices/resolve/main/id/id_ID/news_tts/medium/',
     voiceFile: 'id_ID-news_tts-medium',
     phonemizeBases: ['https://cdn.jsdelivr.net/npm/@diffusionstudio/piper-wasm@1.0.0/build/', 'https://unpkg.com/@diffusionstudio/piper-wasm@1.0.0/build/'],
     ortBases: ['https://cdn.jsdelivr.net/npm/onnxruntime-web@1.18.0/dist/', 'https://cdnjs.cloudflare.com/ajax/libs/onnxruntime-web/1.18.0/'],
-    repo: 'github.com/nikokusuma/thb', appName: 'Video Cerita'
+    repo: 'github.com/thbwebapp/thb', appName: 'Video Cerita'
   };
   // r = pengali nada (nada naik dan bicara lebih cepat), tempo = pengali lama bicara (>1 lebih lambat)
   App.VOICES = {

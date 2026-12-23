@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Memindahkan data… · THB</title>
+<style>body{margin:0;min-height:100vh;display:grid;place-items:center;background:#fffaf0;color:#14213d;font:18px/1.5 "Plus Jakarta Sans",system-ui,"Segoe UI",Roboto,sans-serif;text-align:center;padding:20px}a{color:#1d4ed8;font-weight:700}</style>
+</head>
+<body>
+<p>Memindahkan data ke alamat baru…<br><a href="./">Buka Ruang Aplikasi THB</a></p>
+<script>
+/* pindah.html v1.0.0
+   Menerima progres yang tersimpan di peramban dari alamat lama (nikokusuma.github.io/thb), lalu membuka aplikasinya.
+   Pengaman: hanya menerima dari alamat lama, hanya kunci di daftar, dan tidak pernah menimpa data yang sudah ada. */
+(function () {
+  'use strict';
+  var ASAL = 'https://nikokusuma.github.io';
+  var BOLEH = ['thb-aan-v1', 'gl1', 'tebakvocab.v1', 'rantai-makanan-v1', 'rantai-makanan-sinema', 'spasial.soal.v1',
+    'video-cerita-draft-v1', 'cr-set', 'ugh-set', 'ugh-recent', 'lgh-set', 'lgh-recent', 'lgh-draft',
+    'sk-draf-v1', 'sk-paket-saya', 'sk-suara', 'lb:progres:coba', 'bs.v1'];
+  var dasar = location.pathname.replace(/[^/]*$/, ''), tujuan = dasar;
+  try {
+    var kiriman = JSON.parse(decodeURIComponent(location.hash.slice(1)) || '{}');
+    var u = new URL(String(kiriman.ke || ''), location.origin + dasar);
+    if (u.origin === location.origin && u.pathname.indexOf(dasar) === 0 && u.pathname !== location.pathname) tujuan = u.pathname + u.search + u.hash;
+    var dariLama = false;
+    try { dariLama = new URL(document.referrer).origin === ASAL; } catch (e) {}
+    if (dariLama && kiriman.data) BOLEH.forEach(function (k) {
+      var v = kiriman.data[k];
+      if (typeof v !== 'string') return;
+      try { JSON.parse(v); if (localStorage.getItem(k) === null) localStorage.setItem(k, v); } catch (e) {}
+    });
+  } catch (e) {}
+  location.replace(tujuan);
+})();
+</script>
+</body>
+</html>

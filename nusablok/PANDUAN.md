@@ -14,7 +14,7 @@ Di luar pulau utama ada **lima pulau kecil "Misi Guru"** (satu per pelajaran) te
 
 ## Alamat game
 
-`https://nikokusuma.github.io/thb/nusablok/`
+`https://thbwebapp.github.io/thb/nusablok/`
 
 Bisa dibuka di komputer, Chromebook, tablet, dan HP (siswa memakai sentuhan layar atau keyboard).
 

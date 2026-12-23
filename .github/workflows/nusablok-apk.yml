@@ -1,5 +1,5 @@
 # Membuat APK Android NusaBlok (landscape, layar penuh). APK memuat game langsung dari
-# https://nikokusuma.github.io/thb/nusablok/ sehingga pembaruan game otomatis terbawa tanpa pasang ulang.
+# https://thbwebapp.github.io/thb/nusablok/ sehingga pembaruan game otomatis terbawa tanpa pasang ulang.
 # APK hanya perlu dibangun ulang bila pengaturan aplikasinya berubah (atau manual: Actions > Run workflow).
 # Hasilnya ada di: Releases > "nusablok-apk" (berkas NusaBlok.apk).
 name: APK NusaBlok
@@ -61,7 +61,7 @@ jobs:
           t = t.replace('    buildTypes {', sign + '\n    buildTypes {', 1)
           t = t.replace('release {', 'release {\n            signingConfig signingConfigs.nusablok', 1)
           t = t.replace('debug {', 'debug {\n            signingConfig signingConfigs.nusablok', 1) if 'debug {' in t else t
-          t = re.sub(r'versionCode \d+', 'versionCode ' + os.environ['RUN_NO'], t)
+          t = re.sub(r'versionCode \d+', 'versionCode ' + str(100 + int(os.environ['RUN_NO'])), t)
           g.write_text(t)
           PY
           cp -r res/* android/app/src/main/res/

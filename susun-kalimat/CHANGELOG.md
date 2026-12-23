@@ -1,5 +1,8 @@
 # Catatan perubahan · Susun Kalimat Mandarin
 
+## v1.0.2 (23 Desember 2026)
+- Pindah alamat ke https://thbwebapp.github.io/thb/susun-kalimat/. Paket di database tidak berubah.
+
 ## v1.0.1 (17 Desember 2026)
 - Perbaikan tampilan di layar sempit (HP/tablet): kartu "Saya murid" dan "Saya guru" tidak lagi melebar keluar layar.
 

@@ -1,22 +1,27 @@
-# OPSIONAL. Menyentuh database Supabase setiap hari supaya proyek gratis tidak dijeda karena sepi.
-# Letakkan berkas ini di repositori GitHub Anda pada folder: .github/workflows/jaga-aktif.yml
-# Lalu di GitHub: Settings > Secrets and variables > Actions > New repository secret, buat dua rahasia:
-#   SUPABASE_URL  = alamat proyek, contoh https://abcdefghijklmno.supabase.co
-#   SUPABASE_KEY  = kunci publishable (sama dengan di config.js)
+# Menyentuh database Supabase setiap hari supaya proyek gratis tidak dijeda karena sepi.
+# Alamat dan kunci publishable dibaca dari bank-soal/config.js (kunci ini memang boleh terlihat di halaman web).
 name: Jaga database tetap aktif
 on:
   schedule:
     - cron: '17 3 * * *'
   workflow_dispatch:
+permissions:
+  contents: read
 jobs:
   ping:
     runs-on: ubuntu-latest
     steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: bank-soal/config.js
+          sparse-checkout-cone-mode: false
       - name: Panggil database tiga kali
         run: |
+          URL=$(sed -nE "s/^ *url: *'([^']+)'.*/\1/p" bank-soal/config.js)
+          KEY=$(sed -nE "s/^ *key: *'([^']+)'.*/\1/p" bank-soal/config.js)
           for i in 1 2 3; do
-            curl -fsS -X POST "${{ secrets.SUPABASE_URL }}/rest/v1/rpc/bs_ping" \
-              -H "apikey: ${{ secrets.SUPABASE_KEY }}" \
+            curl -fsS -X POST "$URL/rest/v1/rpc/bs_ping" \
+              -H "apikey: $KEY" \
               -H "Content-Type: application/json" \
               -d '{}'
             echo
