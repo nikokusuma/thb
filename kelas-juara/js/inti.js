@@ -1,6 +1,6 @@
 /* Kelas Juara — inti bersama: sambungan database, tampilan teks soal, suara, avatar Komo. */
 'use strict';
-const VERSI = '1.4.0';
+const VERSI = '1.4.1';
 const $ = (s, el = document) => el.querySelector(s);
 const $$ = (s, el = document) => Array.from(el.querySelectorAll(s));
 const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -37,6 +37,9 @@ async function rpc(fn, args, opsi = {}) {
   if (j && j.ok === false && j.sesi === true && KJ.onSesiHabis) { KJ.onSesiHabis(j.pesan); const e = new Error(j.pesan); e.sesi = true; throw e; }
   return j;
 }
+
+/* gambar soal berkode "web-..." disimpan sebagai berkas PNG di aplikasi Bank Soal (thb/bank-soal/gambar), bukan di database */
+const gbrSoal = q => { const m = /^web-([A-Za-z0-9-]{1,36})$/.exec((q && q.gambar) || ''); return m ? `<img class="gbr-soal" src="../bank-soal/gambar/${m[1]}.png" alt="Gambar soal" loading="lazy">` : ''; };
 
 /* ---------- teks kaya: pecahan {3/4}, 2{1/4}, pangkat x^2, akar √{16}, hanzi [汉字|hàn zì], aksara Jawa ---------- */
 const ESC_CH = '{}^_[]|\\√';

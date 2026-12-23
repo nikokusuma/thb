@@ -1300,7 +1300,7 @@ declare g public.kj_guru; ids text[];
 begin
   g := public.kj__guru(p_t);
   if g.username is null then return public.kj__sesi_habis(); end if;
-  select array_agg(id) into ids from bank.soal where kelas = p_kelas and mapel = p_mapel and (p_materi is null or materi = p_materi);
+  select array_agg(id) into ids from bank.soal where kelas = p_kelas and mapel = p_mapel and (p_materi is null or materi = p_materi) and jenis in ('pg','isian','uraian');
   return jsonb_build_object('ok', true,
     'soal', (select coalesce(jsonb_agg(jsonb_build_object('id', so.id, 'jenis', so.jenis, 'soal', so.soal, 'opsi', so.opsi, 'kunci', so.kunci,
         'kunci_teks', public.kj__kunci_teks(so.jenis, so.opsi, so.kunci), 'materi', so.materi, 'bacaan', nullif(so.bacaan, ''), 'gambar', nullif(so.gambar, ''),
@@ -3494,7 +3494,7 @@ declare g public.kj_guru; ids text[];
 begin
   g := public.kj__guru(p_t);
   if g.username is null then return public.kj__sesi_habis(); end if;
-  select array_agg(id) into ids from bank.soal where kelas = p_kelas and mapel = p_mapel and (p_materi is null or materi = p_materi);
+  select array_agg(id) into ids from bank.soal where kelas = p_kelas and mapel = p_mapel and (p_materi is null or materi = p_materi) and jenis in ('pg','isian','uraian');
   return jsonb_build_object('ok', true,
     'soal', (select coalesce(jsonb_agg(jsonb_build_object('id', so.id, 'jenis', so.jenis, 'soal', so.soal, 'opsi', so.opsi, 'kunci', so.kunci,
         'kunci_teks', public.kj__kunci_teks(so.jenis, so.opsi, so.kunci), 'materi', so.materi, 'bacaan', nullif(so.bacaan, ''), 'gambar', nullif(so.gambar, ''),

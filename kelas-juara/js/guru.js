@@ -412,7 +412,7 @@ const Guru = {
       const fj = $('#pr-fj').value, daftar = F.soal.filter(q => (!F.materi.size || F.materi.has(q.materi) || F.terpilih.has(q.id)) && (!fj || q.jenis === fj));
       $('#daftar-soal').innerHTML = daftar.map(q => `<label class="kartu-soal ${F.terpilih.has(q.id) ? 'pilih' : ''}" style="display:flex;gap:.7rem;cursor:pointer"><input type="checkbox" class="cek-soal" value="${q.id}" ${F.terpilih.has(q.id) ? 'checked' : ''}>
         <div style="flex:1"><div class="pisah"><span class="pita ${q.jenis === 'uraian' ? 'kuning' : 'biru'}">${q.jenis === 'pg' ? 'Pilihan ganda' : q.jenis === 'isian' ? 'Isian' : 'Uraian'}</span><span class="kecil abu-teks">${esc(q.materi)}</span></div>
-        ${q.bacaan && F.bacaan[q.bacaan] ? `<div class="kecil abu-teks">📄 Bacaan: ${esc(F.bacaan[q.bacaan].judul || '')}</div>` : ''}<div>${kaya(q.soal)}</div>
+        ${q.bacaan && F.bacaan[q.bacaan] ? `<div class="kecil abu-teks">📄 Bacaan: ${esc(F.bacaan[q.bacaan].judul || '')}</div>` : ''}<div>${kaya(q.soal)}</div>${gbrSoal(q)}
         ${q.jenis === 'pg' ? `<div class="kecil">${q.opsi.map((o, i) => `${'ABCD'[i]}. ${kaya(o)}`).join(' &nbsp; ')}</div>` : ''}<div class="kecil" style="color:var(--hijau)">Kunci: <b>${kaya(q.kunci_teks)}</b></div></div></label>`).join('') || '<p class="kosong">Pilih topik dulu.</p>';
       $('#n-terpilih').textContent = F.terpilih.size;
       $$('.cek-soal').forEach(c => c.onchange = () => { c.checked ? F.terpilih.add(c.value) : F.terpilih.delete(c.value); c.closest('.kartu-soal').classList.toggle('pilih', c.checked); $('#n-terpilih').textContent = F.terpilih.size; });
@@ -462,7 +462,7 @@ const Guru = {
   lihatJawaban(s) {
     const r = this.hasilPR, nilaiU = { ...(s.nilai_uraian || {}) };
     const j = jendela('Jawaban ' + s.nama, `${r.soal.map((q, i) => { const jw = (s.jawaban || {})[q.id] || '', h = s.hasil ? s.hasil[q.id] : undefined; return `<div class="kartu-soal"><div class="pisah"><b>${i + 1}. ${q.jenis === 'uraian' ? '✍️' : h ? '✅' : '❌'}</b><span class="kecil abu-teks">${esc(q.materi)}</span></div>
-      ${q.bacaan && r.bacaan[q.bacaan] ? `<details class="kecil"><summary>📄 Bacaan</summary>${kaya(r.bacaan[q.bacaan].teks)}</details>` : ''}<div>${kaya(q.soal)}</div>
+      ${q.bacaan && r.bacaan[q.bacaan] ? `<details class="kecil"><summary>📄 Bacaan</summary>${kaya(r.bacaan[q.bacaan].teks)}</details>` : ''}<div>${kaya(q.soal)}</div>${gbrSoal(q)}
       <div class="kecil" style="margin-top:.3rem">Jawaban siswa: <b>${q.jenis === 'pg' && jw ? jw.toUpperCase() + '. ' + kaya(q.opsi['abcd'.indexOf(jw)] || '') : esc(jw || '—').replace(/\n/g, '<br>')}</b></div>
       <div class="kecil" style="color:var(--hijau)">${q.jenis === 'uraian' ? 'Contoh jawaban' : 'Kunci'}: <b>${kaya(q.kunci_teks)}</b></div>
       ${q.jenis === 'uraian' ? `<div class="baris" role="radiogroup" aria-label="Nilai soal ${i + 1}" style="margin-top:.4rem">${[0, 0.25, 0.5, 0.75, 1].map(v => `<label class="cek kecil" style="flex:0 0 auto"><input type="radio" name="u-${q.id}" value="${v}" ${nilaiU[q.id] != null && +nilaiU[q.id] === v ? 'checked' : ''}> ${v * 100}%</label>`).join('')}</div>` : ''}</div>`; }).join('')}
@@ -539,7 +539,7 @@ const Guru = {
     $('#md-simpan').onclick = async () => { await this.panggil('kj_g_materi_simpan', { p_kelas: kelas, p_mapel: mapel, p_materi: materi, p_isi: ta.value, p_video: $('#md-v').value.trim() }, 'Materi tersimpan dan langsung tampil untuk siswa.'); };
     $('#md-contoh').onclick = async () => {
       const s = await this.panggil('kj_g_soal', { p_kelas: kelas, p_mapel: mapel, p_materi: materi }); if (!$('#md-soal')) return;
-      $('#md-soal').innerHTML = `<div class="kartu"><h2>Soal di topik ini (${(s.soal || []).length})</h2>${(s.soal || []).map(q => `<div class="kartu-soal"><span class="pita">${q.jenis}</span> ${kaya(q.soal)}<div class="kecil" style="color:var(--hijau)">Kunci: ${kaya(q.kunci_teks)}</div></div>`).join('')}</div>`;
+      $('#md-soal').innerHTML = `<div class="kartu"><h2>Soal di topik ini (${(s.soal || []).length})</h2>${(s.soal || []).map(q => `<div class="kartu-soal"><span class="pita">${q.jenis}</span> ${kaya(q.soal)}${gbrSoal(q)}<div class="kecil" style="color:var(--hijau)">Kunci: ${kaya(q.kunci_teks)}</div></div>`).join('')}</div>`;
     };
   },
 
