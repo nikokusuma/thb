@@ -4472,3 +4472,12 @@ begin
     execute replace(d, r.a, r.b);
   end loop;
 end $mig$;
+
+
+-- ---------- bagian: kelas_juara_13_sesuai_fakta (v1.6.0) ----------
+-- Kelas Juara v1.6.0: kunci Sesuai/Tidak Sesuai dan Fakta/Tidak Fakta dinilai seperti Benar/Salah
+create or replace function public.kj__bs(p text) returns text language sql immutable set search_path = '' as $f$
+  select coalesce(string_agg(case when (x.m[1] is not null) = (lower(x.m[2]) in ('salah', 's')) then 'B' else 'S' end, '' order by x.o), '')
+  from regexp_matches(coalesce(p, ''), '\m(?:(tidak|bukan)\s+)?(benar|salah|sesuai|fakta|b|s)\M', 'gi') with ordinality x(m, o);
+$f$;
+revoke all on function public.kj__bs(text) from public, anon, authenticated;
