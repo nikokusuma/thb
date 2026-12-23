@@ -1,5 +1,5 @@
 {
- "versi": "1.10.21",
+ "versi": "1.10.22",
  "model": [
   {
    "id": "prahara",
@@ -1680,6 +1680,17 @@
    "grup": "Model harian",
    "glb": "models/benda/angklung.glb",
    "pratinjau": "models/benda/angklung.jpg",
+   "versi": "2.0",
+   "tanggal": "2026-12-23",
+   "catatan": "v2.0 halus"
+  },
+  {
+   "id": "kanguru",
+   "nama": "Kanguru",
+   "kategori": "hewan",
+   "grup": "Model harian",
+   "glb": "models/hewan/kanguru.glb",
+   "pratinjau": "models/hewan/kanguru.jpg",
    "versi": "2.0",
    "tanggal": "2026-12-23",
    "catatan": "v2.0 halus"
