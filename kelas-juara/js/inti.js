@@ -1,6 +1,6 @@
 /* Kelas Juara — inti bersama: sambungan database, tampilan teks soal, suara, avatar Komo. */
 'use strict';
-const VERSI = '1.4.1';
+const VERSI = '1.5.0';
 const $ = (s, el = document) => el.querySelector(s);
 const $$ = (s, el = document) => Array.from(el.querySelectorAll(s));
 const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -127,6 +127,48 @@ function polosNodes(nodes) {
 }
 const kaya = t => nodesHTML(urai(t));
 const polos = t => polosNodes(urai(t));
+
+/* ---------- soal Benar/Salah: baris berawalan (1), (2), ... adalah pernyataan, sisanya pengantar ----------
+   Jawaban siswa disimpan sebagai "B;S;B" (urut sesuai pernyataan). */
+const NAMA_JENIS = { pg: 'Pilihan ganda', bs: 'Benar/Salah', isian: 'Isian', uraian: 'Uraian' };
+function pisahBS(teks) {
+  const awal = [], butir = [];
+  String(teks == null ? '' : teks).split('\n').forEach(l => {
+    const m = /^\s*\((\d{1,2})\)\s*(.+)$/.exec(l);
+    if (m) butir.push({ n: m[1], t: m[2].trim() });
+    else if (butir.length) { if (l.trim()) butir[butir.length - 1].t += ' ' + l.trim(); }
+    else awal.push(l);
+  });
+  return { awal: awal.join('\n').trim(), butir };
+}
+const kodeBS = t => (String(t == null ? '' : t).match(/\b(?:benar|salah)\b/gi) || []).map(x => /^b/i.test(x) ? 'B' : 'S');
+const bacaBS = v => String(v || '').split(';').map((x, i) => x ? `(${i + 1}) ${x === 'B' ? 'Benar' : 'Salah'}` : '').filter(Boolean).join(', ');
+const teksJawab = (q, j) => q.jenis === 'bs' && j ? bacaBS(j) || j : j;
+const htmlBS = (q, v) => {
+  const p = String(v || '').split(';');
+  return `<div class="bs">${pisahBS(q.soal).butir.map((b, i) => `<div class="bs-baris" role="radiogroup" aria-label="Pernyataan ${i + 1}" data-i="${i}">
+    <div class="bs-teks"><span class="bs-no">(${esc(b.n)})</span> ${kaya(b.t)}</div>
+    <div class="bs-pilih">${[['B', '✓', 'Benar'], ['S', '✗', 'Salah']].map(([h, ik, nm]) => `<button type="button" role="radio" aria-checked="${p[i] === h}" class="${p[i] === h ? 'pilih' : ''}" data-h="${h}"><span aria-hidden="true">${ik}</span> ${nm}</button>`).join('')}</div></div>`).join('')}</div>`;
+};
+const nilaiBS = w => $$('.bs-baris', w).map(r => { const b = $('button.pilih', r); return b ? b.dataset.h : ''; });
+function pasangBS(w, ubah) {
+  $$('.bs-baris button', w).forEach(b => b.onclick = () => {
+    if (b.disabled) return;
+    Suara.klik();
+    $$('button', b.parentNode).forEach(x => { const y = x === b; x.classList.toggle('pilih', y); x.setAttribute('aria-checked', String(y)); });
+    b.closest('.bs-baris').classList.remove('kurang');
+    if (ubah) ubah(nilaiBS(w).join(';'));
+  });
+}
+function periksaBS(w, kunci) {   // tandai tiap pernyataan setelah kunci dibuka
+  const k = kodeBS(kunci);
+  $$('.bs-baris', w).forEach((r, i) => {
+    $$('button', r).forEach(b => {
+      b.disabled = true;
+      if (b.dataset.h === k[i]) b.classList.add('benar'); else if (b.classList.contains('pilih')) b.classList.add('salah');
+    });
+  });
+}
 
 /* ---------- materi: format sederhana ala Markdown ---------- */
 function mdBaris(t) { // **tebal**, ==sorot==, lalu teks kaya

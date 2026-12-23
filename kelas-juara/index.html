@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#2563eb">
-<meta name="app-version" content="1.4.1">
+<meta name="app-version" content="1.5.0">
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; media-src 'self' data: blob:; connect-src 'self' https://lrhagtxqswcwnpdorbuk.supabase.co; frame-src https://www.youtube-nocookie.com; object-src 'none'; base-uri 'self'; form-action 'self'">
 <meta name="referrer" content="no-referrer">
 <title>Kelas Juara</title>
@@ -134,6 +134,18 @@ button.titik{border:0;cursor:pointer}
 .opsi button.benar{border-color:#16a34a;background:var(--hijau-muda)}.opsi button.benar .huruf{background:#16a34a;color:#fff}
 .opsi button.salah{border-color:var(--merah);background:var(--merah-muda)}.opsi button.salah .huruf{background:var(--merah);color:#fff}
 .opsi button[disabled]{cursor:default}
+.bs{display:grid;gap:.6rem}
+.bs-baris{display:flex;align-items:center;gap:.7rem 1rem;border:3px solid var(--garis);border-radius:16px;padding:.65em .95em;background:#fff}
+.bs-baris.kurang{border-color:var(--kuning)}
+.bs-teks{flex:1;min-width:0;font-size:1.08rem;line-height:1.6;overflow-wrap:anywhere}.bs-no{font-weight:900;color:var(--biru2)}
+.bs-pilih{display:flex;gap:.5rem;flex:none}
+.bs-pilih button{min-width:104px;min-height:48px;border:3px solid var(--garis);border-radius:13px;background:#fff;font-size:1rem;font-weight:800;color:var(--teks);cursor:pointer}
+.bs-pilih button:hover:not([disabled]){border-color:#93c5fd}.bs-pilih button:focus-visible{outline:3px solid var(--kuning);outline-offset:2px}
+.bs-pilih button.pilih{border-color:var(--biru);background:#eff6ff;color:var(--biru2)}
+.bs-pilih button.benar{border-color:#16a34a;background:var(--hijau-muda);color:var(--hijau2)}
+.bs-pilih button.salah{border-color:var(--merah);background:var(--merah-muda);color:var(--merah2)}
+.bs-pilih button[disabled]{cursor:default}
+@media (max-width:640px){.bs-baris{flex-direction:column;align-items:stretch}.bs-pilih button{flex:1;min-width:0}}
 .isian-baris{display:flex;flex-direction:column;gap:.6rem}
 .isian-baris input{font-size:1.2rem;font-weight:700}
 .umpan{border-radius:16px;padding:1rem 1.1rem;margin-top:1rem;font-weight:700;animation:muncul .25s ease-out}
@@ -249,10 +261,10 @@ footer.kaki{text-align:center;color:var(--abu);font-size:.8rem;padding:1.5rem 0 
 <div id="app"><div class="memuat">Memuat Kelas Juara…</div></div>
 <noscript><p style="padding:2rem;text-align:center">Aktifkan JavaScript untuk memakai Kelas Juara.</p></noscript>
 <script src="config.js"></script>
-<script src="js/inti.js"></script>
-<script src="js/avatar.js"></script>
-<script src="js/siswa.js"></script>
-<script src="js/guru.js"></script>
-<script src="js/mulai.js"></script>
+<script src="js/inti.js?v=1.5.0"></script>
+<script src="js/avatar.js?v=1.5.0"></script>
+<script src="js/siswa.js?v=1.5.0"></script>
+<script src="js/guru.js?v=1.5.0"></script>
+<script src="js/mulai.js?v=1.5.0"></script>
 </body>
 </html>

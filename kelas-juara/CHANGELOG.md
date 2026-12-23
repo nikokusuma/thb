@@ -1,5 +1,14 @@
 # Catatan perubahan · Kelas Juara
 
+## v1.5.0 (23 Desember 2026)
+**Soal Benar/Salah**
+- Soal jenis Benar/Salah dari Bank Soal kini bisa dikerjakan di misi harian, latihan, ulang soal, dan PR. Siswa memilih Benar atau Salah untuk setiap pernyataan.
+- Dinilai otomatis: soal dihitung benar bila semua pernyataan tepat. Bila percobaan pertama belum tepat, siswa diberi tahu berapa pernyataan yang sudah tepat, tanpa menunjukkan yang mana.
+- Setelah selesai, setiap pernyataan ditandai hijau atau merah. Draf jawaban PR tersimpan seperti soal lain.
+- Guru: saringan jenis Benar/Salah saat membuat PR, dan jawaban siswa ditampilkan per pernyataan. Gambar soal ikut tampil di hasil PR dan laporan soal.
+- Berkas skrip diberi nomor versi supaya peramban selalu memakai versi terbaru.
+- **Database** (migrasi `kelas_juara_12_benar_salah`): fungsi baru `kj__bs` dan `kj__bs_tepat`, fungsi penilaian, misi, latihan, dan PR mengenali jenis `bs`. Uji 19 langkah lulus dalam transaksi yang dibatalkan.
+
 ## v1.4.1 (23 Desember 2026)
 - Soal bergambar dari Bank Soal (materi **Numerasi** kelas 6) kini tampil bersama gambarnya di misi, latihan, PR, pembahasan, dan halaman guru.
 - Soal jenis **Benar/Salah** di Bank Soal belum bisa dinilai otomatis di sini, jadi tidak ditampilkan dalam daftar soal PR.
