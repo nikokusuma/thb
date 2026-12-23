@@ -297,7 +297,7 @@ const Siswa = {
         ${r.isi.trim() ? `<div class="isi-materi">${md(r.isi)}</div>` : `<div class="info">Ringkasan materi untuk topik ini belum ditulis gurumu. Pelajari contoh soal di bawah, lalu coba latihan.</div>`}
         ${yt ? `<div class="video"><iframe src="https://www.youtube-nocookie.com/embed/${yt}" title="Video materi" allow="encrypted-media; picture-in-picture" allowfullscreen loading="lazy"></iframe></div>` : ''}
         ${r.isi.trim() && Bacakan.ada ? `<button class="tombol abu kecil" id="baca-materi">🔊 Bacakan materi</button>` : ''}</div>
-      ${r.contoh.length ? `<div class="kartu"><h2>🧩 Contoh Soal</h2>${r.contoh.map((c, i) => `<div class="kartu-soal"><b>Contoh ${i + 1}.</b> <span class="soal-teks" style="font-size:1.05rem">${kaya(c.soal)}</span>
+      ${r.contoh.length ? `<div class="kartu"><h2>🧩 Contoh Soal</h2>${r.contoh.map((c, i) => `<div class="kartu-soal"><b>Contoh ${i + 1}.</b> <span class="soal-teks" style="font-size:1.05rem">${kaya(c.soal)}</span>${gbrSoal(c)}
           ${c.jenis === 'pg' ? `<ol type="A" style="margin:.3rem 0">${c.opsi.map(o => `<li>${kaya(o)}</li>`).join('')}</ol>` : ''}
           <details><summary class="tebal" style="cursor:pointer">Lihat jawaban</summary><div class="umpan benar" style="margin-top:.5rem">✔ ${kaya(c.kunci_teks)}</div></details></div>`).join('')}</div>` : ''}
       <div class="kartu pisah"><span>Siap berlatih? Ada <b>${r.n} soal</b> untuk topik ini.</span>${r.n ? `<a class="tombol besar" href="#/latihan/${encodeURIComponent(m)}/${encodeURIComponent(mt)}">✏️ Mulai Latihan</a>` : ''}</div>`;
@@ -342,6 +342,7 @@ const Siswa = {
       const bc = q.bacaan && cfg.bacaan[q.bacaan];
       const jawab = q.jenis === 'pg'
         ? `<div class="opsi" role="radiogroup" aria-label="Pilihan jawaban">${q.opsi.map((o, i) => `<button type="button" role="radio" aria-checked="false" data-h="${'abcde'[i]}"><span class="huruf">${'ABCDE'[i]}</span><span>${kaya(o)}</span></button>`).join('')}</div>`
+        : q.jenis === 'bs' ? htmlBS(q, h.j)
         : `<div class="isian-baris">${Array.from({ length: q.n || 1 }, (_, i) => `<input type="text" class="isi-jawab" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="Jawaban ${q.n > 1 ? i + 1 : ''}" placeholder="${q.n > 1 ? 'Jawaban ' + (i + 1) : 'Ketik jawabanmu'}">`).join('')}</div>
            ${/\{[^}]*\/[^}]*\}/.test(q.soal) ? '<p class="kecil abu-teks">Tulis pecahan seperti <b>3/4</b>, pecahan campuran seperti <b>1 1/2</b>.</p>' : ''}`;
       const w = this.fokus(`<div class="pemain">
@@ -353,7 +354,7 @@ const Siswa = {
           <div class="kecil abu-teks" style="margin-top:.3rem">${esc(q.materi)} · Soal ${P.idx + 1} dari ${cfg.soal.length}</div>
           ${bc ? `<details class="bacaan" open><summary>📄 Bacaan: ${esc(bc.judul || '')}</summary><div style="margin-top:.5rem">${kaya(bc.teks || '')}</div></details>` : ''}
           <div id="gbr"></div>
-          <div class="soal-teks">${kaya(q.soal)}</div>
+          <div class="soal-teks">${kaya(q.jenis === 'bs' ? pisahBS(q.soal).awal : q.soal)}</div>
           <div id="jawab">${jawab}</div>
           <div id="umpan" aria-live="polite"></div>
           <div class="baris-tombol"><button class="tombol besar" id="periksa">Periksa</button></div>
@@ -369,6 +370,7 @@ const Siswa = {
         $$('.opsi button', w).forEach(x => { x.classList.remove('pilih'); x.setAttribute('aria-checked', 'false'); });
         b.classList.add('pilih'); b.setAttribute('aria-checked', 'true'); P.pilih = b.dataset.h;
       });
+      pasangBS(w);
       $$('.isi-jawab', w).forEach((inp, i, all) => inp.addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); if (all[i + 1]) all[i + 1].focus(); else $('#periksa').click(); } }));
       const pertama = $('.isi-jawab', w); if (pertama && !matchMedia('(pointer:coarse)').matches) pertama.focus();
       if (sudah) tunjukkanHasil(q, P.hasil[q.id], null);
@@ -377,6 +379,7 @@ const Siswa = {
     };
     const tunjukkanHasil = (q, h, r) => {
       const u = $('#umpan'), btn = $('#periksa');
+      if (q.jenis === 'bs' && h.kunci) periksaBS($('#jawab'), h.kunci);
       $$('.opsi button').forEach(b => { b.disabled = true; if (q.jenis === 'pg' && h.kunci && b.dataset.h === String(h.kunci).toLowerCase()) b.classList.add('benar'); if (h.j && b.dataset.h === h.j && !h.b) b.classList.add('salah'); });
       $$('.isi-jawab').forEach((inp, i) => { inp.disabled = true; if (h.j) inp.value = String(h.j).split(';')[i] || inp.value; });
       if (h.b) u.innerHTML = `<div class="umpan benar"><div class="judul-umpan">🎉 ${['Benar!', 'Hebat!', 'Mantap!', 'Tepat sekali!'][Math.floor(Math.random() * 4)]}</div>${r ? `+${r.xp} XP${r.koin ? ` · +${r.koin} koin` : ''}` : ''}</div>`;
@@ -388,10 +391,12 @@ const Siswa = {
     };
     const periksa = async q => {
       const btn = $('#periksa');
-      let j = q.jenis === 'pg' ? P.pilih : $$('.isi-jawab').map(x => x.value.trim()).join(';');
-      if (!j || (q.jenis !== 'pg' && $$('.isi-jawab').some(x => !x.value.trim()))) {
+      let j = q.jenis === 'pg' ? P.pilih : q.jenis === 'bs' ? nilaiBS($('#jawab')).join(';') : $$('.isi-jawab').map(x => x.value.trim()).join(';');
+      const kurangBS = q.jenis === 'bs' ? $$('.bs-baris').filter(r => !$('button.pilih', r)) : [];
+      if (!j || kurangBS.length || (q.jenis !== 'pg' && $$('.isi-jawab').some(x => !x.value.trim()))) {
+        kurangBS.forEach(r => r.classList.add('kurang'));
         $('#kartu-soal').classList.remove('goyang'); void $('#kartu-soal').offsetWidth; $('#kartu-soal').classList.add('goyang');
-        toast(q.jenis === 'pg' ? 'Pilih salah satu jawaban dulu, ya.' : 'Isi jawabanmu dulu, ya.'); return;
+        toast(q.jenis === 'pg' ? 'Pilih salah satu jawaban dulu, ya.' : q.jenis === 'bs' ? 'Pilih Benar atau Salah untuk semua pernyataan dulu, ya.' : 'Isi jawabanmu dulu, ya.'); return;
       }
       btn.disabled = true;
       const h0 = P.hasil[q.id] || { c: 0 };
@@ -410,9 +415,9 @@ const Siswa = {
       if (r.benar) { Suara.benar(); if (r.koin) setTimeout(() => Suara.koin(), 250); tunjukkanHasil(q, h, r); }
       else if (r.boleh_ulang) {
         Suara.salah();
-        $('#umpan').innerHTML = '<div class="umpan coba"><div class="judul-umpan">🤔 Hampir! Coba sekali lagi.</div>Baca soalnya pelan-pelan, ya.</div>';
+        $('#umpan').innerHTML = '<div class="umpan coba"><div class="judul-umpan">🤔 Hampir! Coba sekali lagi.</div>' + (q.jenis === 'bs' && r.tepat != null ? `<b>${r.tepat} dari ${r.butir} pernyataan</b> sudah tepat. Periksa lagi, lalu ubah yang menurutmu keliru.` : 'Baca soalnya pelan-pelan, ya.') + '</div>';
         if (q.jenis === 'pg') { const b = $(`.opsi button[data-h="${j}"]`); if (b) { b.classList.remove('pilih'); b.classList.add('salah'); b.disabled = true; } P.pilih = null; }
-        else { const f = $('.isi-jawab'); f && f.select(); }
+        else { const f = $('.isi-jawab'); if (f) f.select(); }
         btn.disabled = false;
       } else { Suara.salah(); tunjukkanHasil(q, h, r); }
     };
@@ -482,10 +487,11 @@ const Siswa = {
     const peta = Object.fromEntries(r.soal.map(q => [q.id, q])), urut = draf.urut.filter(x => peta[x]);
     let idx = 0;
     const simpan = () => tulisSesi(kunciDraf, draf);
-    const terisi = qid => { const v = draf.j[qid]; return v != null && String(v).replace(/;/g, '').trim() !== ''; };
+    const terisi = qid => { const v = draf.j[qid]; if (peta[qid].jenis === 'bs') return v != null && String(v).split(';').filter(Boolean).length === pisahBS(peta[qid].soal).butir.length; return v != null && String(v).replace(/;/g, '').trim() !== ''; };
     const tampil = () => {
       const q = peta[urut[idx]], bc = q.bacaan && r.bacaan[q.bacaan], v = draf.j[q.id] || '';
       const jw = q.jenis === 'pg' ? `<div class="opsi" role="radiogroup">${q.opsi.map((o, i) => `<button type="button" role="radio" aria-checked="${v === 'abcde'[i]}" class="${v === 'abcde'[i] ? 'pilih' : ''}" data-h="${'abcde'[i]}"><span class="huruf">${'ABCDE'[i]}</span><span>${kaya(o)}</span></button>`).join('')}</div>`
+        : q.jenis === 'bs' ? htmlBS(q, v)
         : q.jenis === 'uraian' ? `<textarea id="uraian" aria-label="Jawaban uraian" placeholder="Tulis jawabanmu dengan kalimat lengkap…" maxlength="1500">${esc(v)}</textarea>`
         : `<div class="isian-baris">${Array.from({ length: q.n || 1 }, (_, i) => `<input class="isi-jawab" autocomplete="off" spellcheck="false" aria-label="Jawaban ${i + 1}" placeholder="${q.n > 1 ? 'Jawaban ' + (i + 1) : 'Ketik jawabanmu'}" value="${esc(String(v).split(';')[i] || '')}">`).join('')}</div>`;
       w.innerHTML = `<div class="pemain"><div class="pisah"><a class="tombol abu kecil" href="#/pr">✕ Tutup</a><b>📝 ${esc(r.pr.judul)}</b><span class="pita ${r.pr.lewat ? 'merah' : 'kuning'}">Tenggat ${tglJam(r.pr.tenggat)}</span></div>
@@ -495,11 +501,12 @@ const Siswa = {
         <div class="kartu"><div class="pisah"><span class="label-mapel" style="background:${warnaMapel(q.mapel)}">${ikonMapel(q.mapel)} ${esc(q.mapel)}</span>${Bacakan.ada ? '<button class="tombol-dengar" id="dengar" aria-label="Bacakan soal">🔊</button>' : ''}</div>
           <div class="kecil abu-teks" style="margin-top:.3rem">Soal ${idx + 1} dari ${urut.length}${q.jenis === 'uraian' ? ' · uraian (dinilai guru)' : ''}</div>
           ${bc ? `<details class="bacaan" open><summary>📄 Bacaan: ${esc(bc.judul || '')}</summary><div style="margin-top:.5rem">${kaya(bc.teks || '')}</div></details>` : ''}
-          <div class="soal-teks">${kaya(q.soal)}</div>${gbrSoal(q)}${jw}
+          <div class="soal-teks">${kaya(q.jenis === 'bs' ? pisahBS(q.soal).awal : q.soal)}</div>${gbrSoal(q)}${jw}
           <div class="baris-tombol" style="justify-content:space-between"><button class="tombol abu" id="sblm" ${idx === 0 ? 'disabled' : ''}>← Sebelumnya</button>
             ${idx < urut.length - 1 ? '<button class="tombol" id="brkt">Berikutnya →</button>' : ''}</div></div>
-        <div class="kartu pisah"><span>${urut.filter(terisi).length} dari ${urut.length} soal terisi. Jawaban tersimpan otomatis selama tab ini terbuka.</span><button class="tombol hijau besar" id="kumpul">📤 Kumpulkan</button></div></div>`;
+        <div class="kartu pisah"><span><span id="n-isi">${urut.filter(terisi).length}</span> dari ${urut.length} soal terisi. Jawaban tersimpan otomatis selama tab ini terbuka.</span><button class="tombol hijau besar" id="kumpul">📤 Kumpulkan</button></div></div>`;
       $$('.opsi button', w).forEach(b => b.onclick = () => { draf.j[q.id] = b.dataset.h; simpan(); Suara.klik(); tampil(); });
+      pasangBS(w, nv => { draf.j[q.id] = nv; simpan(); const t = $(`.titik[data-i="${idx}"]`, w); if (t) t.classList.toggle('isi', terisi(q.id)); const n = $('#n-isi', w); if (n) n.textContent = urut.filter(terisi).length; });
       const ur = $('#uraian', w); if (ur) ur.oninput = () => { draf.j[q.id] = ur.value; simpan(); };
       $$('.isi-jawab', w).forEach(inp => inp.oninput = () => { draf.j[q.id] = $$('.isi-jawab', w).map(x => x.value.trim()).join(';'); simpan(); });
       $$('.titik', w).forEach(b => b.onclick = () => { idx = +b.dataset.i; tampil(); });
@@ -532,7 +539,7 @@ const Siswa = {
       ${!r.tampil ? `<div class="info">${r.pr.tampil_kunci === 'tidak' ? 'Gurumu tidak menampilkan kunci jawaban untuk PR ini.' : r.boleh ? 'Kunci jawaban tampil setelah kesempatanmu habis atau tenggat lewat.' : 'Kunci jawaban tampil setelah tenggat lewat.'}</div>` : ''}
       <div class="baris-tombol" style="justify-content:center">${r.boleh ? `<button class="tombol" id="ulangi">Kerjakan Lagi (${r.pr.maks_coba - k.coba}× lagi)</button>` : ''}<a class="tombol garis" href="#/pr">Kembali ke PR</a></div></div>
       ${r.tampil ? `<div class="kartu"><h2>Pembahasan</h2>${r.soal.map((q, i) => { const jw = (k.jawaban || {})[q.id]; const ok = q.hasil; return `<div class="kartu-soal"><div class="pisah"><b>${i + 1}. ${q.jenis === 'uraian' ? (q.nilai_uraian != null ? '📝 ' + Math.round(q.nilai_uraian * 100) + '%' : '⏳') : ok ? '✅' : '❌'}</b><span class="kecil abu-teks">${esc(q.materi)}</span></div>
-        <div>${kaya(q.soal)}</div>${gbrSoal(q)}<div class="kecil" style="margin-top:.3rem">Jawabanmu: <b>${q.jenis === 'pg' && jw ? jw.toUpperCase() + '. ' + kaya(q.opsi['abcde'.indexOf(jw)] || '') : kaya(jw || '—')}</b></div>
+        <div>${kaya(q.soal)}</div>${gbrSoal(q)}<div class="kecil" style="margin-top:.3rem">Jawabanmu: <b>${q.jenis === 'pg' && jw ? jw.toUpperCase() + '. ' + kaya(q.opsi['abcde'.indexOf(jw)] || '') : kaya(teksJawab(q, jw) || '—')}</b></div>
         <div class="kecil">${q.jenis === 'uraian' ? 'Contoh jawaban' : 'Kunci'}: <b>${kaya(q.kunci_teks || '')}</b></div></div>`; }).join('')}</div>` : ''}</div>`);
     const u = $('#ulangi'); if (u) u.onclick = () => { tulisSesi('pr_lihat_' + r.pr.id, null); this.kerjakanPR(r.pr.id); };
   },
