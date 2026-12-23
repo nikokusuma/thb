@@ -1,5 +1,5 @@
 {
- "versi": "1.10.20",
+ "versi": "1.10.21",
  "model": [
   {
    "id": "prahara",
@@ -1671,6 +1671,17 @@
    "pratinjau": "models/profesi/dokter_hewan.jpg",
    "versi": "2.0",
    "tanggal": "2026-12-20",
+   "catatan": "v2.0 halus"
+  },
+  {
+   "id": "angklung",
+   "nama": "Angklung",
+   "kategori": "benda",
+   "grup": "Model harian",
+   "glb": "models/benda/angklung.glb",
+   "pratinjau": "models/benda/angklung.jpg",
+   "versi": "2.0",
+   "tanggal": "2026-12-23",
    "catatan": "v2.0 halus"
   }
  ]
