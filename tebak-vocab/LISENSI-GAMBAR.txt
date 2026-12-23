@@ -1,8 +1,0 @@
-Gambar di folder img/ berasal dari Twemoji (paket @twemoji/svg versi 15.0.0).
-
-Twemoji © Twitter, Inc. dan kontributor lainnya.
-Grafis dilisensikan dengan Creative Commons Attribution 4.0 International (CC-BY 4.0):
-https://creativecommons.org/licenses/by/4.0/
-Sumber: https://github.com/jdecked/twemoji
-
-Nama berkas gambar diubah menjadi kata bahasa Inggrisnya (misalnya cat.svg). Isi gambar tidak diubah.
