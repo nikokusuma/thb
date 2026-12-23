@@ -10,7 +10,7 @@
 <body>
 <p>Memindahkan data ke alamat baru…<br><a href="./">Buka Ruang Aplikasi THB</a></p>
 <script>
-/* pindah.html v1.0.0
+/* pindah.html v1.0.1
    Menerima progres yang tersimpan di peramban dari alamat lama (nikokusuma.github.io/thb), lalu membuka aplikasinya.
    Pengaman: hanya menerima dari alamat lama, hanya kunci di daftar, dan tidak pernah menimpa data yang sudah ada. */
 (function () {
@@ -22,7 +22,8 @@
   var dasar = location.pathname.replace(/[^/]*$/, ''), tujuan = dasar;
   try {
     var kiriman = JSON.parse(decodeURIComponent(location.hash.slice(1)) || '{}');
-    var u = new URL(String(kiriman.ke || ''), location.origin + dasar);
+    // alamat lama selalu diawali /thb/; di domain sendiri awalan itu tidak ada
+    var u = new URL(String(kiriman.ke || '').replace(/^\/thb\//, ''), location.origin + dasar);
     if (u.origin === location.origin && u.pathname.indexOf(dasar) === 0 && u.pathname !== location.pathname) tujuan = u.pathname + u.search + u.hash;
     var dariLama = false;
     try { dariLama = new URL(document.referrer).origin === ASAL; } catch (e) {}
