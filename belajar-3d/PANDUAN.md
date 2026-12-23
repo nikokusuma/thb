@@ -1,4 +1,4 @@
-# Belajar 3D (v1.1.0)
+# Belajar 3D (v1.1.1)
 
 Media belajar 3D untuk Matematika, IPA, dan IPS. Tidak perlu database atau login.
 
@@ -18,5 +18,6 @@ Langsung ke satu model: tambahkan `#nama_model`, misalnya `.../belajar-3d/#kubus
 - `data/bangun.json` - data jaring-jaring; `data/negara.json` - batas negara (Natural Earth, domain publik)
 
 ## Riwayat versi
+- 1.1.1 - model langsung dimuat dari folder models/ di alamat website mana pun (siap domain sekolah).
 - 1.1.0 - pilih alas, macam-macam jaring-jaring, tebak tutup; sorotan warna bagian; negara per benua.
 - 1.0.0 - rilis pertama.

@@ -111,7 +111,7 @@ footer a{color:inherit}
 </head>
 <body>
 <header class="band top"><div class="wrap">
-  <h1>Belajar 3D</h1><span class="ver" id="ver">v1.1.0</span>
+  <h1>Belajar 3D</h1><span class="ver" id="ver">v1.1.1</span>
   <p>Model 3D untuk Matematika, IPA, dan IPS. Putar dengan jari atau tetikus, buka bagiannya, lalu jalankan animasinya.</p>
   <nav class="mapel" role="tablist" aria-label="Mata pelajaran">
     <button role="tab" data-mp="mtk" style="--c:var(--mtk)" aria-selected="true">Matematika</button>
@@ -167,7 +167,7 @@ import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
 {
-const VER = '1.1.0';
+const VER = '1.1.1';
 const P = (n, k) => ({ n, k });
 const SISI = { sisi_alas: P('Sisi alas', 'Sisi bawah tempat bangun ruang berdiri.'), sisi_atas: P('Sisi atas (tutup)', 'Sisi yang berhadapan dengan alas.'),
   sisi_depan: P('Sisi depan', 'Sisi tegak bagian depan.'), sisi_belakang: P('Sisi belakang', 'Sisi tegak bagian belakang.'), sisi_kanan: P('Sisi kanan', 'Sisi tegak bagian kanan.'),
@@ -267,7 +267,7 @@ matchMedia('(prefers-color-scheme: dark)').addEventListener('change', theme);
 const loader = new GLTFLoader(), cache = {};
 // lokasi model: aset artifact (/_blob/...) atau folder models/ (GitHub Pages, komputer sekolah)
 const BLOB = {"kubus": "c0c0ebcef5a35251e7fda85d69f5cc7f", "balok": "3ee5338653d6d69a2adc306fe5eb6cb7", "prisma_segitiga": "16e81bde3a66664d9cb61736566b8fc2", "limas_segi_empat": "414556a4cfbdc76b703da066f41cc002", "tabung": "43a73b2ddf7092c57310f0706015bff4", "kerucut": "ab50a6c2bd312d45937c7c53df79023b", "bola": "dec73d9538b6d63d6932ed19fdd3b30a", "rangka_manusia": "e3de6e010faaaffb7dcc167163b2df9c", "sistem_pernapasan": "0da6504f7d0f277296aa32180dac3140", "sistem_pencernaan": "7159919e651b4398a00c6cc0604024ac", "globe_peta_dunia": "989f29a82da23497095f60abc6c6a0b2"};
-const lokal = /github\.io$|^localhost$|^127\.|^$/.test(location.hostname);
+const lokal = !/(^|\.)claude(usercontent)?\.(ai|com)$/.test(location.hostname);
 const srcs = (id) => lokal ? [`models/${id}.glb`, `/_blob/${BLOB[id]}`] : [`/_blob/${BLOB[id]}`, `models/${id}.glb`];
 let cur = null, curM = null, act = null, openAct = null, speed = 1, flyT = null, dragging = false;
 function load(m) {
