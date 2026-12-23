@@ -2,7 +2,7 @@
 
 **Tujuan belajar:** murid dapat memilih *a* atau *an* di depan kata benda dengan memperhatikan bunyi awal kata sesudahnya (termasuk saat ada kata sifat dan di dalam kalimat).
 
-**Alamat:** https://thbwebapp.github.io/thb/a-atau-an/ (juga ada di menu Ruang Aplikasi THB).
+**Alamat:** https://portal.thbschool.com/a-atau-an/ (juga ada di menu Ruang Aplikasi THB).
 
 ## Level
 | Level | Nama | Kelas | Isi |

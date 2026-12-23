@@ -2,7 +2,7 @@
 
 Aplikasi belajar harian untuk siswa SD kelas 1–6, terinspirasi cara kerja KooBits: **misi harian**, **materi dan latihan per kelas**, **PR dari guru**, dan **hadiah** berupa koin, XP, runtun, lencana, serta toko avatar (Komo si komodo, Lumi si lumba-lumba, dan 30 monster lucu).
 
-Alamat: `https://thbwebapp.github.io/thb/kelas-juara/`
+Alamat: `https://portal.thbschool.com/kelas-juara/`
 
 ## Soal diambil dari Bank Soal
 

@@ -2,7 +2,7 @@
 
 **Tujuan belajar:** murid dapat mengenali, menyebut, dan mengeja kosakata bahasa Inggris (benda, hewan, kegiatan, perasaan, tempat) dari gambar, dikelompokkan per tema.
 
-**Alamat:** https://thbwebapp.github.io/thb/tebak-vocab/ (juga ada di menu Ruang Aplikasi THB).
+**Alamat:** https://portal.thbschool.com/tebak-vocab/ (juga ada di menu Ruang Aplikasi THB).
 
 ## Cara main
 1. Murid memilih kelasnya (sekali saja, tersimpan). Cara menjawab menyesuaikan kelas, tetapi bisa diganti di halaman tema.

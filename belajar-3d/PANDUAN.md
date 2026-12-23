@@ -2,7 +2,7 @@
 
 Media belajar 3D untuk Matematika, IPA, dan IPS. Tidak perlu database atau login.
 
-Alamat: https://thbwebapp.github.io/thb/belajar-3d/
+Alamat: https://portal.thbschool.com/belajar-3d/
 Langsung ke satu model: tambahkan `#nama_model`, misalnya `.../belajar-3d/#kubus` atau `.../belajar-3d/#globe_peta_dunia`.
 
 ## Isi
