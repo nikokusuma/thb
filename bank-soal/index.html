@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Bank Soal SD</title>
-<meta name="bs-version" content="1.5.3">
+<meta name="bs-version" content="1.6.0">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Tinos:ital,wght@0,400;0,700;1,400;1,700&family=Noto+Serif+SC:wght@400;700&display=swap" rel="stylesheet">
@@ -178,6 +178,7 @@ details.card[open] > summary::after{transform:rotate(-135deg)}
 .qmeta{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
 .badge{font-size:11.5px;font-weight:800;padding:2px 8px;border-radius:6px;letter-spacing:.02em}
 .badge.j-pg{background:var(--brand-soft);color:var(--brand)}
+.badge.j-bs{background:#ece7fb;color:#5b3fb0}
 .badge.j-isian{background:var(--good-soft);color:var(--good)}
 .badge.j-uraian{background:var(--warn-soft);color:var(--warn)}
 .chip-static{font-size:12px;font-weight:600;color:var(--ink-2);background:var(--surface-2);padding:2px 8px;border-radius:6px}
@@ -557,6 +558,7 @@ sup,sub{font-size:.72em;line-height:0}
               <label class="check full"><input type="checkbox" id="set-kunci"> Sertakan halaman kunci jawaban</label>
               <label class="check full"><input type="checkbox" id="set-acak"> Acak urutan soal saat dibuat</label>
               <div class="field full"><label for="set-ins-pg">Petunjuk pilihan ganda (kosongkan untuk bawaan)</label><input type="text" id="set-ins-pg" autocomplete="off"></div>
+              <div class="field full"><label for="set-ins-bs">Petunjuk benar/salah</label><input type="text" id="set-ins-bs" autocomplete="off"></div>
               <div class="field full"><label for="set-ins-isian">Petunjuk isian</label><input type="text" id="set-ins-isian" autocomplete="off"></div>
               <div class="field full"><label for="set-ins-uraian">Petunjuk uraian</label><input type="text" id="set-ins-uraian" autocomplete="off"></div>
               <p class="hint full">Huruf Times New Roman 12, spasi 1,5, margin 2 cm. Soal tidak dipotong di antara halaman.</p>
@@ -609,7 +611,7 @@ sup,sub{font-size:.72em;line-height:0}
             <div class="toolbar">
               <div class="field"><label for="pick-materi">Materi</label><select id="pick-materi"></select></div>
               <div class="field"><label for="pick-jenis">Jenis soal</label>
-                <select id="pick-jenis"><option value="">Semua jenis</option><option value="pg">Pilihan ganda</option><option value="isian">Isian</option><option value="uraian">Uraian</option></select></div>
+                <select id="pick-jenis"><option value="">Semua jenis</option><option value="pg">Pilihan ganda</option><option value="bs">Benar/Salah</option><option value="isian">Isian</option><option value="uraian">Uraian</option></select></div>
               <div class="field" id="pick-bacaan-f" hidden><label for="pick-bacaan">Bacaan</label><select id="pick-bacaan"></select></div>
               <div class="field"><label for="pick-show">Tampilkan</label>
                 <select id="pick-show"><option value="">Semua soal</option><option value="sel">Yang sudah dipilih</option><option value="unsel">Yang belum dipilih</option></select></div>
@@ -658,7 +660,7 @@ sup,sub{font-size:.72em;line-height:0}
         <div class="toolbar">
           <div class="field"><label for="bk-materi">Materi</label><select id="bk-materi"></select></div>
           <div class="field"><label for="bk-jenis">Jenis soal</label>
-            <select id="bk-jenis"><option value="">Semua jenis</option><option value="pg">Pilihan ganda</option><option value="isian">Isian</option><option value="uraian">Uraian</option></select></div>
+            <select id="bk-jenis"><option value="">Semua jenis</option><option value="pg">Pilihan ganda</option><option value="bs">Benar/Salah</option><option value="isian">Isian</option><option value="uraian">Uraian</option></select></div>
           <div class="field" style="flex:2 1 220px"><label for="bk-q">Cari kata di soal</label><input type="text" id="bk-q" placeholder="Ketik untuk mencari" autocomplete="off"></div>
         </div>
         <div class="bulk w-only" id="bkBulk"></div>
@@ -757,10 +759,10 @@ sup,sub{font-size:.72em;line-height:0}
     'Bahasa Mandarin', 'Muatan Lokal / Bahasa Daerah'
   ];
   var LETTERS = ['a', 'b', 'c', 'd', 'e'];
-  var JENIS_KEYS = ['pg', 'isian', 'uraian'];
-  var JENIS_LABEL = { pg: 'Pilihan Ganda', isian: 'Isian', uraian: 'Uraian' };
-  var SECTION_TITLE = { pg: 'PILIHAN GANDA', isian: 'ISIAN', uraian: 'URAIAN' };
-  var ROMAN = ['I', 'II', 'III'];
+  var JENIS_KEYS = ['pg', 'bs', 'isian', 'uraian'];
+  var JENIS_LABEL = { pg: 'Pilihan Ganda', bs: 'Benar/Salah', isian: 'Isian', uraian: 'Uraian' };
+  var SECTION_TITLE = { pg: 'PILIHAN GANDA', bs: 'BENAR ATAU SALAH', isian: 'ISIAN', uraian: 'URAIAN' };
+  var ROMAN = ['I', 'II', 'III', 'IV'];
 
   /* ---------- util ---------- */
   function esc(s) {
@@ -783,6 +785,19 @@ sup,sub{font-size:.72em;line-height:0}
   function dupKey(q) { return q.jenis + '|' + norm(q.soal); }
   function lbl(i, labelCase) { var l = LETTERS[i] || '?'; return labelCase === 'upper' ? l.toUpperCase() : l; }
   function romanKelas(k) { return ['', 'I', 'II', 'III', 'IV', 'V', 'VI'][k] || String(k); }
+
+  /* ---------- soal Benar/Salah: baris berawalan (1), (2), ... adalah pernyataan, sisanya pengantar soal ---------- */
+  function splitBS(text) {
+    var stem = [], items = [];
+    String(text == null ? '' : text).split('\n').forEach(function (l) {
+      var m = /^\s*\((\d{1,2})\)\s*(.+)$/.exec(l);
+      if (m) items.push({ n: m[1], t: m[2].trim() });
+      else if (items.length && l.trim()) items[items.length - 1].t += ' ' + l.trim();
+      else if (!items.length) stem.push(l);
+    });
+    return { stem: stem.join('\n').trim(), items: items };
+  }
+  function bsKeys(kunci) { return (String(kunci == null ? '' : kunci).match(/\b(?:benar|salah)\b|\b[BS]\b/gi) || []).map(function (x) { return /^b/i.test(x) ? 'Benar' : 'Salah'; }); }
 
   /* ---------- pembersihan & validasi ---------- */
   function cleanQuestion(q) {
@@ -809,6 +824,11 @@ sup,sub{font-size:.72em;line-height:0}
       if ((q.opsi || []).some(function (o) { return !String(o).trim(); })) errors.push('Ada pilihan jawaban yang kosong');
       if (!q.kunci) errors.push('Kunci jawaban belum diisi');
       else if (LETTERS.indexOf(q.kunci) < 0 || LETTERS.indexOf(q.kunci) >= n) errors.push('Kunci tidak sesuai dengan pilihan yang ada');
+    } else if (q.jenis === 'bs') {
+      var bsN = splitBS(q.soal).items.length, bsK = bsKeys(q.kunci).length;
+      if (!bsN) errors.push('Tulis tiap pernyataan di baris sendiri, diawali (1), (2), (3), dan seterusnya');
+      else if (!q.kunci || !String(q.kunci).trim()) errors.push('Kunci jawaban belum diisi');
+      else if (bsK !== bsN) errors.push('Kunci harus memuat Benar atau Salah untuk ' + bsN + ' pernyataan');
     } else if (q.jenis === 'isian') {
       if (!q.kunci || !String(q.kunci).trim()) errors.push('Kunci jawaban belum diisi');
     } else if (!q.kunci || !String(q.kunci).trim()) {
@@ -820,13 +840,14 @@ sup,sub{font-size:.72em;line-height:0}
   /* ---------- parsing impor: teks biasa ---------- */
   var KEY_RE = /^\s*(?:kunci(?:\s+jawaban)?|jawaban|jawab|kj)\s*[:=]\s*(.*)$/i;
   var NUM_RE = /^\s*(\d{1,3})\s*[.)]\s+(.*)$/;
-  var TAG_RE = /^\s*\[\s*(pg|pilihan\s*ganda|isian|uraian|essay|esai)\s*\]\s*/i;
+  var TAG_RE = /^\s*\[\s*(pg|pilihan\s*ganda|bs|benar\s*(?:\/|-|atau)?\s*salah|isian|uraian|essay|esai)\s*\]\s*/i;
   var OPT_RE = /^\s*\(?([a-eA-E])\s*[.)]\s*(.*)$/;
 
   function jenisFromWord(w) {
     var t = norm(w).replace(/[.\-_]/g, ' ').replace(/\s+/g, ' ').trim();
     if (!t) return null;
     if (/^(pg|pilihan ganda|pil ganda|ganda|multiple choice|mc)$/.test(t)) return 'pg';
+    if (/^(bs|b\/s|benar ?(\/|atau)? ?salah)$/.test(t)) return 'bs';
     if (/^(isian|isian singkat|isi|isi singkat)$/.test(t)) return 'isian';
     if (/^(uraian|essay|esai|uraian singkat)$/.test(t)) return 'uraian';
     return null;
@@ -1074,7 +1095,7 @@ sup,sub{font-size:.72em;line-height:0}
         jenis: jenis, soal: cell(r, 'soal'), opsi: opsi, kunci: kunci
       });
       var v = validateQuestion(q);
-      if (jenisCell && !jenis) v.errors.unshift('Jenis "' + jenisCell + '" tidak dikenali (pakai pg, isian, atau uraian)');
+      if (jenisCell && !jenis) v.errors.unshift('Jenis "' + jenisCell + '" tidak dikenali (pakai pg, bs, isian, atau uraian)');
       if (kerr) v.errors.unshift(kerr);
       q.errors = v.errors; q.warnings = v.warnings; q.src = 'Baris ' + (i + 1);
       q.bacaanJudul = cell(r, 'bacaan');
@@ -1374,7 +1395,7 @@ sup,sub{font-size:.72em;line-height:0}
 
   /* ---------- daftar materi & jumlah ---------- */
   function countsByJenis(list) {
-    var c = { pg: 0, isian: 0, uraian: 0, total: 0 };
+    var c = { pg: 0, bs: 0, isian: 0, uraian: 0, total: 0 };
     list.forEach(function (q) { if (c[q.jenis] !== undefined) c[q.jenis]++; c.total++; });
     return c;
   }
@@ -1382,7 +1403,7 @@ sup,sub{font-size:.72em;line-height:0}
     var map = {}, order = [];
     data.forEach(function (q) {
       var k = norm(q.materi);
-      if (!map[k]) { map[k] = { key: k, name: String(q.materi).trim(), pg: 0, isian: 0, uraian: 0, total: 0 }; order.push(k); }
+      if (!map[k]) { map[k] = { key: k, name: String(q.materi).trim(), pg: 0, bs: 0, isian: 0, uraian: 0, total: 0 }; order.push(k); }
       if (map[k][q.jenis] !== undefined) map[k][q.jenis]++;
       map[k].total++;
     });
@@ -1448,7 +1469,7 @@ sup,sub{font-size:.72em;line-height:0}
     data.forEach(function (q) {
       if (!q.bacaan || !inMateri(q, keys)) return;
       var s = map[q.bacaan];
-      if (!s) { s = map[q.bacaan] = { id: q.bacaan, pg: 0, isian: 0, uraian: 0, total: 0, materi: [], materiKey: norm(q.materi) }; order.push(q.bacaan); }
+      if (!s) { s = map[q.bacaan] = { id: q.bacaan, pg: 0, bs: 0, isian: 0, uraian: 0, total: 0, materi: [], materiKey: norm(q.materi) }; order.push(q.bacaan); }
       if (s[q.jenis] !== undefined) s[q.jenis]++;
       s.total++;
       if (s.materi.indexOf(q.materi) < 0) s.materi.push(q.materi);
@@ -1474,7 +1495,7 @@ sup,sub{font-size:.72em;line-height:0}
   function generate(data, req, opts) {
     opts = opts || {};
     var rng = opts.rng || Math.random, keys = opts.materiKeys || [];
-    var exam = { pg: [], isian: [], uraian: [] }, info = {}, want = {};
+    var exam = { pg: [], bs: [], isian: [], uraian: [] }, info = {}, want = {};
     JENIS_KEYS.forEach(function (j) { want[j] = Math.max(0, parseInt(req[j], 10) || 0); });
     var stats = bacaanStats(data, keys), chosen = null, binfo = null;
     if (opts.bacaanIds && opts.bacaanIds.length) {
@@ -1562,6 +1583,7 @@ sup,sub{font-size:.72em;line-height:0}
       var txt = ls.length > 1 ? ls.slice(0, -1).join(', ') + ', atau ' + ls[ls.length - 1] : ls[0];
       return 'Berilah tanda silang (X) pada huruf ' + txt + ' di depan jawaban yang paling benar!';
     }
+    if (jenis === 'bs') return 'Berilah tanda centang (✓) pada kolom Benar atau Salah untuk setiap pernyataan!';
     if (jenis === 'isian') return 'Isilah titik-titik berikut dengan jawaban yang benar!';
     return 'Jawablah pertanyaan-pertanyaan berikut dengan benar!';
   }
@@ -1646,6 +1668,7 @@ sup,sub{font-size:.72em;line-height:0}
     '.sheet .opt .l{flex:none;width:0.6cm}' +
     '.sheet .opt .t{white-space:pre-line;overflow-wrap:anywhere;min-width:0}' +
     '.sheet .opts.row .opt .l{width:auto;margin-right:4pt}' +
+    '.sheet .bst{border-collapse:collapse;width:100%;margin:3pt 0 6pt}.sheet .bst th,.sheet .bst td{border:.75pt solid #000;padding:1pt 5pt;text-align:left;vertical-align:middle;line-height:1.35}.sheet .bst th{text-align:center;font-weight:bold}.sheet .bst .c{width:1.7cm}' +
     '.sheet .aline{height:18pt;border-bottom:1pt dotted #000}' +
     '.sheet .key-title{text-align:center;font-weight:bold}' +
     '.sheet .key-sub{text-align:center}' +
@@ -1703,9 +1726,13 @@ sup,sub{font-size:.72em;line-height:0}
   function qBlockHTML(sec, it, model, headHtml) {
     var set = model.set;
     var h = '<div class="blk">' + (headHtml || '');
-    h += '<div class="q"><div class="no">' + it.no + '.</div><div class="qb"><div class="qt">' + richHTML(it.soal) + '</div>';
+    var bs = sec.jenis === 'bs' ? splitBS(it.soal) : null;
+    if (bs && !bs.items.length) bs = null;
+    h += '<div class="q"><div class="no">' + it.no + '.</div><div class="qb"><div class="qt">' + richHTML(bs ? bs.stem : it.soal) + '</div>';
     if (it.gambar) h += '<div class="qimg">' + imgHTML(model, it.gambar, Q_IMG_W, Q_IMG_H) + '</div>';
     if (sec.jenis === 'pg') h += optsHTML(it, set);
+    if (bs) h += '<table class="bst"><thead><tr><th>Pernyataan</th><th class="c">Benar</th><th class="c">Salah</th></tr></thead><tbody>' +
+      bs.items.map(function (x) { return '<tr><td><span class="n">(' + esc(x.n) + ')</span> ' + richHTML(x.t) + '</td><td></td><td></td></tr>'; }).join('') + '</tbody></table>';
     if (sec.jenis === 'uraian') for (var i = 0; i < (set.garis || 0); i++) h += '<div class="aline"></div>';
     return h + '</div></div></div>';
   }
@@ -1902,6 +1929,18 @@ sup,sub{font-size:.72em;line-height:0}
     return out;
   }
 
+  function docxBS(items, W) {   // tabel pernyataan Benar/Salah
+    var cw = 964, w1 = W - IND - 2 * cw;
+    var bd = ['top', 'left', 'bottom', 'right', 'insideH', 'insideV'].map(function (k) { return '<w:' + k + ' w:val="single" w:sz="6" w:space="0" w:color="000000"/>'; }).join('');
+    function cell(w, runs, o) { return '<w:tc><w:tcPr><w:tcW w:w="' + w + '" w:type="dxa"/><w:vAlign w:val="center"/></w:tcPr>' + dxPara(runs, Object.assign({ single: true }, o)) + '</w:tc>'; }
+    function row(a, b, c, o, head) { return '<w:tr><w:trPr><w:cantSplit/>' + (head ? '<w:tblHeader/>' : '') + '</w:trPr>' + cell(w1, a, o) + cell(cw, b, { jc: 'center' }) + cell(cw, c, { jc: 'center' }) + '</w:tr>'; }
+    return '<w:tbl><w:tblPr><w:tblW w:w="' + (W - IND) + '" w:type="dxa"/><w:tblInd w:w="' + IND + '" w:type="dxa"/><w:tblBorders>' + bd + '</w:tblBorders><w:tblLayout w:type="fixed"/></w:tblPr>' +
+      '<w:tblGrid><w:gridCol w:w="' + w1 + '"/><w:gridCol w:w="' + cw + '"/><w:gridCol w:w="' + cw + '"/></w:tblGrid>' +
+      row(dxRun('Pernyataan', { b: true }), dxRun('Benar', { b: true }), dxRun('Salah', { b: true }), { jc: 'center', keepNext: true }, true) +
+      items.map(function (x, i) { return row(dxRun('(' + x.n + ')') + dxTab() + dxRich(x.t), '', '', { left: 454, hanging: 454, tabs: [{ pos: 454 }], keepNext: i < items.length - 1 }); }).join('') +
+      '</w:tbl><w:p><w:pPr><w:spacing w:before="0" w:after="0" w:line="120" w:lineRule="exact"/></w:pPr></w:p>';
+  }
+
   function docxBody(model) {
     var set = model.set, ctx = model.ctx, W = model.paper.wTw - 2268, b = '';
     // kop
@@ -1923,7 +1962,9 @@ sup,sub{font-size:.72em;line-height:0}
       b += dxPara(dxRun(sec.numeral + '. ' + sec.title, { b: true }), { keepNext: true, before: 120 });
       b += dxPara(dxRun(sec.petunjuk, { i: true }), { keepNext: true });
       sec.items.forEach(function (it) {
-        var hasAfter = sec.jenis === 'pg' || (sec.jenis === 'uraian' && set.garis > 0);
+        var bs = sec.jenis === 'bs' ? splitBS(it.soal) : null;
+        if (bs && !bs.items.length) bs = null;
+        var hasAfter = sec.jenis === 'pg' || !!bs || (sec.jenis === 'uraian' && set.garis > 0);
         if (it.passage) {
           var pp = it.passage, paras = paragraphs(pp.teks);
           b += dxPara(dxRun(passageLabel(pp), { i: true }), { keepNext: true, before: 120 });
@@ -1931,11 +1972,12 @@ sup,sub{font-size:.72em;line-height:0}
           if (pp.gambar) b += dxImagePara(model, pp.gambar, BC_IMG_W, BC_IMG_H, { keepNext: true, jc: 'center' });
           paras.forEach(function (x) { b += dxPara(dxRich(x), {}); });
         }
-        b += dxPara(dxRun(it.no + '.') + dxTab() + dxRich(it.soal), {
+        b += dxPara(dxRun(it.no + '.') + dxTab() + dxRich(bs ? bs.stem : it.soal), {
           keepNext: hasAfter || !!it.gambar, keepLines: true, left: IND, hanging: IND, tabs: [{ pos: IND }]
         });
         if (it.gambar) b += dxImagePara(model, it.gambar, Q_IMG_W, Q_IMG_H, { keepNext: hasAfter, left: IND });
         if (sec.jenis === 'pg') b += docxOptions(it, set, W);
+        if (bs) b += docxBS(bs.items, W);
         if (sec.jenis === 'uraian') {
           for (var i = 0; i < (set.garis || 0); i++) {
             b += dxPara(dxTab(), { keepNext: i < set.garis - 1, left: IND, tabs: [{ val: 'right', leader: 'dot', pos: W }] });
@@ -2022,6 +2064,7 @@ sup,sub{font-size:.72em;line-height:0}
   /* ---------- template impor ---------- */
   var TEMPLATE_CSV = '﻿kelas,mapel,materi,jenis,soal,a,b,c,d,e,kunci\r\n' +
     '3,Matematika,Perkalian,pg,"Hasil dari 6 x 7 adalah ...",36,42,48,54,,B\r\n' +
+    '3,Matematika,Perkalian,bs,"Tentukan Benar atau Salah!\n(1) 6 x 7 = 42.\n(2) 8 x 9 = 63.",,,,,,"(1) Benar, (2) Salah"\r\n' +
     '3,Matematika,Perkalian,isian,"8 x 9 = ...",,,,,,72\r\n' +
     '3,Matematika,Perkalian,uraian,"Ibu membeli 4 kantong apel. Setiap kantong berisi 6 apel. Berapa jumlah semua apel Ibu?",,,,,,"4 x 6 = 24 apel"\r\n';
   var TEXT_EXAMPLE = '1. Hasil dari 6 x 7 adalah ...\na. 36\nb. 42\nc. 48\nd. 54\nKunci: B\n\n' +
@@ -2029,7 +2072,7 @@ sup,sub{font-size:.72em;line-height:0}
     '3. [uraian] Ibu membeli 4 kantong apel. Setiap kantong berisi 6 apel. Berapa jumlah semua apel Ibu?\nKunci: 4 x 6 = 24 apel';
 
   return {
-    KELAS: KELAS, DEFAULT_MAPEL: DEFAULT_MAPEL, LETTERS: LETTERS, JENIS_KEYS: JENIS_KEYS, JENIS_LABEL: JENIS_LABEL,
+    KELAS: KELAS, DEFAULT_MAPEL: DEFAULT_MAPEL, LETTERS: LETTERS, JENIS_KEYS: JENIS_KEYS, JENIS_LABEL: JENIS_LABEL, splitBS: splitBS, bsKeys: bsKeys,
     esc: esc, norm: norm, slugify: slugify, partitionPath: partitionPath, partitionId: partitionId,
     dupKey: dupKey, lbl: lbl, romanKelas: romanKelas,
     cleanQuestion: cleanQuestion, validateQuestion: validateQuestion,
@@ -2131,6 +2174,23 @@ sup,sub{font-size:.72em;line-height:0}
     return 'application/octet-stream';
   }
 
+  /* gambar bawaan situs: kode "web-xxx" = berkas gambar/xxx.png di folder aplikasi ini (tidak memakan ruang database) */
+  var WEB_IMG = /^web-[A-Za-z0-9-]{1,36}$/, webCache = {};
+  function loadWebImage(id) {
+    if (!webCache[id]) {
+      webCache[id] = fetch('gambar/' + id.slice(4) + '.png').then(function (r) {
+        if (!r.ok) throw new Error('gambar tidak ditemukan');
+        return r.blob();
+      }).then(function (b) {
+        return new Promise(function (ok, no) { var f = new FileReader(); f.onload = function () { ok(String(f.result)); }; f.onerror = no; f.readAsDataURL(b); });
+      }).then(function (data) {
+        return new Promise(function (ok, no) { var im = new Image(); im.onload = function () { ok({ data: data, w: im.naturalWidth, h: im.naturalHeight }); }; im.onerror = no; im.src = data; });
+      });
+      webCache[id].catch(function () { delete webCache[id]; });
+    }
+    return webCache[id];
+  }
+
   var B = window.BACKEND = {
     name: 'supabase',
     caps: { refresh: true, code: false, print: true, sheetLink: false, paket: true, versionCheck: true },
@@ -2197,7 +2257,9 @@ sup,sub{font-size:.72em;line-height:0}
     removeBacaan: function (kelas, mapel, id) { return rpc('bs_bacaan_hapus', { p_kode: CODE, p_ids: [id] }); },
     saveImage: async function (img) { var r = await rpc('bs_gambar_simpan', { p_kode: CODE, p_img: { id: newId(), data: img.data, w: img.w, h: img.h } }); return r.id; },
     getImages: async function (ids) {
-      var out = {};
+      var out = {}, web = ids.filter(function (x) { return WEB_IMG.test(x); });
+      ids = ids.filter(function (x) { return !WEB_IMG.test(x); });
+      await Promise.all(web.map(async function (x) { try { out[x] = await loadWebImage(x); } catch (e) { /* gambar yang gagal dimuat dilewati */ } }));
       for (var i = 0; i < ids.length; i += 6) {
         var res = null;
         try { res = await rpc('bs_gambar_ambil', { p_kode: CODE, p_ids: ids.slice(i, i + 6) }); } catch (e) { continue; }   // gambar yang gagal dimuat dilewati
@@ -2207,6 +2269,7 @@ sup,sub{font-size:.72em;line-height:0}
       return out;
     },
     deleteImages: async function (ids) {
+      ids = ids.filter(function (x) { return !WEB_IMG.test(x); });   // gambar bawaan situs dipakai bersama, tidak dihapus
       for (var i = 0; i < ids.length; i += 100) {
         try { await rpc('bs_gambar_hapus', { p_kode: CODE, p_ids: ids.slice(i, i + 100) }); } catch (e) { /* sisa gambar yatim tidak berbahaya */ }
       }
@@ -2243,7 +2306,7 @@ sup,sub{font-size:.72em;line-height:0}
 (function () {
   'use strict';
   var BS = window.BS, B = window.BACKEND;
-  var VER = {"v":"1.5.3","tanggal":"2026-11-27","dibuat":"2026-11-27T03:47:33.375Z","log":[{"v":"1.5.3","tanggal":"2026-11-27","catatan":["Perbaikan: di komputer yang memasang font Hanacaraka, seluruh tulisan di kolom soal dan edit soal ikut berubah jadi bentuk aksara. Kini font Hanacaraka hanya dipakai untuk aksara Jawa, huruf Latin tetap normal."]},{"v":"1.5.2","tanggal":"2026-11-24","catatan":["Aksara Jawa: taling kini bisa ditulis tanpa simbol é atau è, cukup ketik e lalu tanda petik (contoh: ngombe' menjadi ngombé), atau klik tombol é di kotak pengubah."]},{"v":"1.5.1","tanggal":"2026-11-24","catatan":["Impor Massal: berkas teks (#kelas, #mapel, #materi, #bacaan) otomatis dibaca dalam mode Teks, tidak lagi salah dibaca sebagai tabel setelah impor CSV.","Mata pelajaran agama dipisah per agama: Islam, Kristen, Katolik, Hindu, Buddha, dan Konghucu."]},{"v":"1.5.0","tanggal":"2026-11-24","catatan":["Dukungan aksara Jawa: tombol \"Aksara Jawa\" di alat penulisan mengubah tulisan Latin jadi aksara Jawa (sandhangan, pasangan, murda, swara, rékan), lengkap dengan pratinjau dan simbol siap sisip.","Saat dicetak atau diunduh ke Word, aksara Jawa otomatis memakai font Hanacaraka 18 (font itu harus terpasang di komputer yang dipakai mencetak).","Soal Bahasa Jawa untuk mata pelajaran Muatan Lokal / Bahasa Daerah kelas 1 sampai 6, termasuk soal aksara Jawa."]},{"v":"1.4.0","tanggal":"2026-11-24","catatan":["Tombol \"Tambah soal otomatis\" untuk melengkapi kekurangan jumlah soal. Soal yang sudah ada, termasuk yang ditambah manual, tidak dihapus.","Pemberitahuan bila semua soal di bank sudah terpakai dan tidak ada lagi yang bisa ditambahkan.","Nomor versi tampil di bagian atas, dengan pemberitahuan bila situs sudah punya versi yang lebih baru."]},{"v":"1.3.0","tanggal":"2026-11-24","catatan":["Menu Pilih Soal Manual: cari kata di soal atau materi, centang soal, lihat jumlah terpilih dibanding jumlah yang diinginkan, simpan sebagai paket, dan ubah soal langsung ke database."]},{"v":"1.2.0","tanggal":"2026-11-24","catatan":["Ubah soal langsung dari lembar soal; perubahan ikut tersimpan di database.","Paket Tersimpan: simpan lembar soal, buka lagi untuk dicetak atau diperbaiki."]},{"v":"1.1.0","tanggal":"2026-11-24","catatan":["Pilih teks bacaan atau jumlah bacaan di pembuat soal otomatis.","Teks bacaan Bahasa Mandarin sepenuhnya berbahasa Mandarin."]},{"v":"1.0.0","catatan":["Versi awal: bank soal kelas 1 sampai 6, pembuat lembar soal otomatis, impor massal, cetak dan Word."]}]};   // diisi saat build: {v, tanggal, dibuat, log}
+  var VER = {"v":"1.6.0","tanggal":"2026-12-23","dibuat":"2026-12-23T14:30:00.000Z","log":[{"v":"1.6.0","tanggal":"2026-12-23","catatan":["500 soal Numerasi kelas 6 (Matematika) bergaya TKA: 340 pilihan ganda dan 160 benar/salah, dibagi dalam 8 materi berawalan Numerasi, banyak yang bergambar.","Jenis soal baru: Benar/Salah. Pernyataan dicetak sebagai tabel dengan kolom Benar dan Salah, di layar, cetak, dan Word."]},{"v":"1.5.3","tanggal":"2026-11-27","catatan":["Perbaikan: di komputer yang memasang font Hanacaraka, seluruh tulisan di kolom soal dan edit soal ikut berubah jadi bentuk aksara. Kini font Hanacaraka hanya dipakai untuk aksara Jawa, huruf Latin tetap normal."]},{"v":"1.5.2","tanggal":"2026-11-24","catatan":["Aksara Jawa: taling kini bisa ditulis tanpa simbol é atau è, cukup ketik e lalu tanda petik (contoh: ngombe' menjadi ngombé), atau klik tombol é di kotak pengubah."]},{"v":"1.5.1","tanggal":"2026-11-24","catatan":["Impor Massal: berkas teks (#kelas, #mapel, #materi, #bacaan) otomatis dibaca dalam mode Teks, tidak lagi salah dibaca sebagai tabel setelah impor CSV.","Mata pelajaran agama dipisah per agama: Islam, Kristen, Katolik, Hindu, Buddha, dan Konghucu."]},{"v":"1.5.0","tanggal":"2026-11-24","catatan":["Dukungan aksara Jawa: tombol \"Aksara Jawa\" di alat penulisan mengubah tulisan Latin jadi aksara Jawa (sandhangan, pasangan, murda, swara, rékan), lengkap dengan pratinjau dan simbol siap sisip.","Saat dicetak atau diunduh ke Word, aksara Jawa otomatis memakai font Hanacaraka 18 (font itu harus terpasang di komputer yang dipakai mencetak).","Soal Bahasa Jawa untuk mata pelajaran Muatan Lokal / Bahasa Daerah kelas 1 sampai 6, termasuk soal aksara Jawa."]},{"v":"1.4.0","tanggal":"2026-11-24","catatan":["Tombol \"Tambah soal otomatis\" untuk melengkapi kekurangan jumlah soal. Soal yang sudah ada, termasuk yang ditambah manual, tidak dihapus.","Pemberitahuan bila semua soal di bank sudah terpakai dan tidak ada lagi yang bisa ditambahkan.","Nomor versi tampil di bagian atas, dengan pemberitahuan bila situs sudah punya versi yang lebih baru."]},{"v":"1.3.0","tanggal":"2026-11-24","catatan":["Menu Pilih Soal Manual: cari kata di soal atau materi, centang soal, lihat jumlah terpilih dibanding jumlah yang diinginkan, simpan sebagai paket, dan ubah soal langsung ke database."]},{"v":"1.2.0","tanggal":"2026-11-24","catatan":["Ubah soal langsung dari lembar soal; perubahan ikut tersimpan di database.","Paket Tersimpan: simpan lembar soal, buka lagi untuk dicetak atau diperbaiki."]},{"v":"1.1.0","tanggal":"2026-11-24","catatan":["Pilih teks bacaan atau jumlah bacaan di pembuat soal otomatis.","Teks bacaan Bahasa Mandarin sepenuhnya berbahasa Mandarin."]},{"v":"1.0.0","catatan":["Versi awal: bank soal kelas 1 sampai 6, pembuat lembar soal otomatis, impor massal, cetak dan Word."]}]};   // diisi saat build: {v, tanggal, dibuat, log}
   var JK = BS.JENIS_KEYS, JL = BS.JENIS_LABEL, LET = BS.LETTERS, esc = BS.esc;
   function $(s, r) { return (r || document).querySelector(s); }
   function $$(s, r) { return Array.prototype.slice.call((r || document).querySelectorAll(s)); }
@@ -2265,16 +2328,16 @@ sup,sub{font-size:.72em;line-height:0}
     kelas: 3, mapel: 'Matematika', customMapel: [],
     data: [], bacaan: [], bacaanMap: {}, img: {}, imgMiss: {}, loading: true, loadErr: null, slow: false, sub: null, slowTimer: null, subSeq: 0,
     tab: 'gen',
-    gen: { sel: [], req: { pg: 10, isian: 5, uraian: 2 }, bmode: 'auto', bsel: [], bcount: 2, exam: null, used: null, view: 'list', manualSeq: 0, paket: null },
+    gen: { sel: [], req: { pg: 10, bs: 0, isian: 5, uraian: 2 }, bmode: 'auto', bsel: [], bcount: 2, exam: null, used: null, view: 'list', manualSeq: 0, paket: null },
     extraBacaan: {}, fillNote: null,
     upd: { state: '', remote: '', checking: false, at: 0 },
     paket: { list: [], loading: false, loaded: false, err: '', unsupported: false, seq: 0 },
-    pick: { materi: '', jenis: '', bacaan: '', show: '', q: '', limit: 40, target: { pg: 10, isian: 5, uraian: 2 } },
+    pick: { materi: '', jenis: '', bacaan: '', show: '', q: '', limit: 40, target: { pg: 10, bs: 0, isian: 5, uraian: 2 } },
     bank: { materi: '', jenis: '', q: '', sel: {}, limit: 40 },
     imp: { mode: 'text', items: null, busy: false, last: null },
     set: {
       sekolah: '', judul: 'Penilaian Harian', waktu: '', paper: 'A4', labelCase: 'lower', garis: 2,
-      ident: true, kunci: true, acak: true, petunjuk: { pg: '', isian: '', uraian: '' }
+      ident: true, kunci: true, acak: true, petunjuk: { pg: '', bs: '', isian: '', uraian: '' }
     },
     addForm: null
   };
@@ -2464,7 +2527,7 @@ sup,sub{font-size:.72em;line-height:0}
     var c = BS.countsByJenis(S.data);
     box.innerHTML = '<span>Tersedia di bank untuk ' + esc(scopeLabel()) + ':</span>' +
       '<span class="pill"><b>' + c.total + '</b> soal</span>' +
-      '<span class="pill">Pilihan ganda <b>' + c.pg + '</b></span><span class="pill">Isian <b>' + c.isian + '</b></span><span class="pill">Uraian <b>' + c.uraian + '</b></span>' +
+      '<span class="pill">Pilihan ganda <b>' + c.pg + '</b></span>' + (c.bs ? '<span class="pill">Benar/Salah <b>' + c.bs + '</b></span>' : '') + '<span class="pill">Isian <b>' + c.isian + '</b></span><span class="pill">Uraian <b>' + c.uraian + '</b></span>' +
       '<span class="pill">Materi <b>' + BS.materiList(S.data).length + '</b></span>';
   }
 
@@ -2524,7 +2587,7 @@ sup,sub{font-size:.72em;line-height:0}
     var m = {}; BS.bacaanStats(S.data, S.gen.sel).forEach(function (st) { m[st.id] = st; });
     return S.bacaan.filter(function (b) { return m[b.id]; }).map(function (b) { return m[b.id]; });
   }
-  function bcCounts(st) { return [st.pg && st.pg + ' PG', st.isian && st.isian + ' isian', st.uraian && st.uraian + ' uraian'].filter(Boolean).join(' · '); }
+  function bcCounts(st) { return [st.pg && st.pg + ' PG', st.bs && st.bs + ' B/S', st.isian && st.isian + ' isian', st.uraian && st.uraian + ' uraian'].filter(Boolean).join(' · '); }
   function availInfo(j) {   // jumlah soal yang bisa dipakai untuk jenis j sesuai cara memakai bacaan
     var base = S.data.filter(function (q) { return q.jenis === j && BS.inMateri(q, S.gen.sel); });
     var g = S.gen, n = g.req[j];
@@ -2591,7 +2654,7 @@ sup,sub{font-size:.72em;line-height:0}
     if (g.bmode === 'pilih') {
       if (!g.bsel.length) h = '<div>Belum ada bacaan yang dipilih.</div>';
       else {
-        var cs = {}, tot = { pg: 0, isian: 0, uraian: 0 };
+        var cs = {}, tot = { pg: 0, bs: 0, isian: 0, uraian: 0 };
         g.bsel.forEach(function (id) { cs[id] = 1; });
         bcStatsNow().forEach(function (st) { if (cs[st.id]) JK.forEach(function (j) { tot[j] += st[j]; }); });
         h = '<div><b>' + g.bsel.length + ' bacaan terpilih</b> membawa ' + JK.map(function (j) { return JL[j].toLowerCase() + ' ' + tot[j]; }).join(', ') + '.</div>';
@@ -2646,7 +2709,7 @@ sup,sub{font-size:.72em;line-height:0}
           '<div class="row w-only" style="justify-content:center"><button type="button" class="btn primary" data-goto="import">Impor banyak soal</button><button type="button" class="btn" data-goto="add">Tambah satu soal</button></div>';
       } else {
         var c = BS.countsByJenis(S.data);
-        h = '<h3>Siap membuat lembar soal</h3><p>Pilih materi dan jumlah tiap jenis soal di sebelah kiri, lalu klik <b>Buat soal otomatis</b>. Bank ini punya ' + c.total + ' soal: ' + c.pg + ' pilihan ganda, ' + c.isian + ' isian, ' + c.uraian + ' uraian.</p>';
+        h = '<h3>Siap membuat lembar soal</h3><p>Pilih materi dan jumlah tiap jenis soal di sebelah kiri, lalu klik <b>Buat soal otomatis</b>. Bank ini punya ' + c.total + ' soal: ' + c.pg + ' pilihan ganda, ' + (c.bs ? c.bs + ' benar/salah, ' : '') + c.isian + ' isian, ' + c.uraian + ' uraian.</p>';
       }
       $('#genEmpty').innerHTML = h;
     } else renderResult();
@@ -3009,7 +3072,7 @@ sup,sub{font-size:.72em;line-height:0}
   function paketSet() {
     var s = S.set;
     return { sekolah: s.sekolah, judul: s.judul, waktu: s.waktu, paper: s.paper, labelCase: s.labelCase, garis: s.garis, ident: !!s.ident, kunci: !!s.kunci,
-      petunjuk: { pg: s.petunjuk.pg, isian: s.petunjuk.isian, uraian: s.petunjuk.uraian } };
+      petunjuk: { pg: s.petunjuk.pg, bs: s.petunjuk.bs, isian: s.petunjuk.isian, uraian: s.petunjuk.uraian } };
   }
   function applyPaketSet(o) {
     if (!o || typeof o !== 'object') return;
@@ -3022,7 +3085,7 @@ sup,sub{font-size:.72em;line-height:0}
     syncSettingsUI(); saveLocal();
   }
   function paketPayload(nama, id, createdAt) {
-    var items = {}, bac = {}, meta = { total: 0, pg: 0, isian: 0, uraian: 0 };
+    var items = {}, bac = {}, meta = { total: 0, pg: 0, bs: 0, isian: 0, uraian: 0 };
     JK.forEach(function (j) {
       items[j] = S.gen.exam[j].map(function (q) {
         var o = { id: q.id, materi: q.materi, jenis: j, soal: q.soal, opsi: (q.opsi || []).slice(), kunci: q.kunci == null ? '' : q.kunci, gambar: q.gambar || '', bacaan: q.bacaan || '', createdAt: q.createdAt || 0 };
@@ -3035,7 +3098,7 @@ sup,sub{font-size:.72em;line-height:0}
     });
     meta.materi = examMateri();
     var data = { v: 1, items: items, bacaan: bac, set: paketSet() };
-    if (S.gen.used && S.gen.used.manual) { data.manual = true; meta.manual = true; data.target = { pg: S.pick.target.pg, isian: S.pick.target.isian, uraian: S.pick.target.uraian }; }
+    if (S.gen.used && S.gen.used.manual) { data.manual = true; meta.manual = true; data.target = { pg: S.pick.target.pg, bs: S.pick.target.bs, isian: S.pick.target.isian, uraian: S.pick.target.uraian }; }
     return { id: id || '', kelas: S.kelas, mapel: S.mapel, nama: nama, createdAt: createdAt || 0, meta: meta, data: data };
   }
   async function persistLocalImages() {   // gambar yang hanya ada di memori disimpan dulu, supaya paket masih bisa menampilkannya nanti
@@ -3097,7 +3160,7 @@ sup,sub{font-size:.72em;line-height:0}
     if (S.paket !== P) return;   // kelas atau mapel berganti selagi paket diambil
     if (!p || !p.data || typeof p.data.items !== 'object' || !p.data.items) { toast('Isi paket ini tidak bisa dibaca.', 'error'); return; }
     var live = {}; S.data.forEach(function (q) { live[q.id] = q; });
-    var ex = { pg: [], isian: [], uraian: [] }, keys = [];
+    var ex = { pg: [], bs: [], isian: [], uraian: [] }, keys = [];
     JK.forEach(function (j) {
       (Array.isArray(p.data.items[j]) ? p.data.items[j] : []).forEach(function (raw) {
         var q = paketItem(raw, j); if (!q) return;
@@ -3162,7 +3225,7 @@ sup,sub{font-size:.72em;line-height:0}
       var matTxt = mat.length ? mat.slice(0, 4).join(', ') + (mat.length > 4 ? ' dan ' + (mat.length - 4) + ' materi lain' : '') : '';
       return '<article class="qrow pk-card" data-id="' + esc(p.id) + '"><div class="qmain"><div class="qmeta"><span class="chip-static pk">Paket</span>' + (m.manual ? '<span class="chip-static">Dipilih manual</span>' : '') + (p.id === openId ? '<span class="chip-static">sedang dibuka</span>' : '') + '</div>' +
         '<div class="qtitle">' + esc(p.nama) + '</div>' +
-        '<div class="pk-meta">' + (m.total || 0) + ' soal: pilihan ganda ' + (m.pg || 0) + ', isian ' + (m.isian || 0) + ', uraian ' + (m.uraian || 0) + '</div>' +
+        '<div class="pk-meta">' + (m.total || 0) + ' soal: pilihan ganda ' + (m.pg || 0) + (m.bs ? ', benar/salah ' + m.bs : '') + ', isian ' + (m.isian || 0) + ', uraian ' + (m.uraian || 0) + '</div>' +
         (matTxt ? '<div class="pk-meta">Materi: ' + esc(matTxt) + '</div>' : '') +
         '<div class="pk-meta">Terakhir diubah ' + esc(fmtWaktu(p.updatedAt)) + '</div></div>' +
         '<div class="qact"><button type="button" class="btn sm primary" data-act="pk-open">Buka</button>' +
@@ -3230,8 +3293,8 @@ sup,sub{font-size:.72em;line-height:0}
     if (!g.exam) {
       var info = {};
       JK.forEach(function (j) { info[j] = { available: 0, short: 0, bacaanTrimmed: 0 }; });
-      g.exam = { pg: [], isian: [], uraian: [] };
-      g.used = { req: { pg: 0, isian: 0, uraian: 0 }, keys: [], info: info, bacaan: null, manual: true };
+      g.exam = { pg: [], bs: [], isian: [], uraian: [] };
+      g.used = { req: { pg: 0, bs: 0, isian: 0, uraian: 0 }, keys: [], info: info, bacaan: null, manual: true };
       g.paket = null; g.view = 'list';
     }
     g.used.manual = true; g.used.bacaan = null;
@@ -3333,7 +3396,7 @@ sup,sub{font-size:.72em;line-height:0}
       if (st.state === 'low') { bad.push(JL[j] + ' kurang ' + (S.pick.target[j] - c[j])); short += S.pick.target[j] - c[j]; }
       else if (st.state === 'over') bad.push(JL[j] + ' lebih ' + (c[j] - S.pick.target[j]));
     });
-    var SHORT = { pg: 'PG', isian: 'Isian', uraian: 'Uraian' };
+    var SHORT = { pg: 'PG', bs: 'B/S', isian: 'Isian', uraian: 'Uraian' };
     $('#pickMini').innerHTML = JK.map(function (j) {
       var st = pickStatus(j);
       return '<span class="' + (st.state === 'ok' ? 'ok' : st.state === 'off' ? 'off' : 'low') + '">' + SHORT[j] + ' ' + c[j] + '/' + S.pick.target[j] + (st.state === 'ok' ? ' ✓' : '') + '</span>';
@@ -3811,7 +3874,7 @@ sup,sub{font-size:.72em;line-height:0}
         JK.map(function (j) { return '<button type="button" data-jenis="' + j + '" aria-pressed="false">' + JL[j] + '</button>'; }).join('') + '</div></div>') +
       '<div class="field"><label for="' + id + '-bc">Teks bacaan (opsional)</label><select id="' + id + '-bc" class="bc-sel"></select><p class="hint bc-snip"></p></div>' +
       '<div class="rt-mount"></div>' +
-      '<div class="field"><label for="' + id + '-soal">Soal</label><textarea id="' + id + '-soal" data-rt="Soal" rows="3" placeholder="Tulis soal di sini. Untuk isian, beri titik-titik (....) pada bagian yang dikosongkan."></textarea></div>' +
+      '<div class="field"><label for="' + id + '-soal">Soal</label><textarea id="' + id + '-soal" data-rt="Soal" rows="3" placeholder="Tulis soal di sini. Untuk isian, beri titik-titik (....) pada bagian yang dikosongkan. Untuk benar/salah, tulis tiap pernyataan di baris baru: (1) ..., (2) ..., (3) ..."></textarea></div>' +
       '<div class="img-mount"></div>' +
       '<div class="pg-only"><span class="lab">Pilihan jawaban, lalu tandai satu sebagai kunci</span><div class="opt-rows">' + rows + '</div>' +
       '<button type="button" class="btn ghost sm" data-act="addE" style="margin-top:8px">' + ic('plus') + ' Pilihan e</button></div>' +
@@ -3863,7 +3926,7 @@ sup,sub{font-size:.72em;line-height:0}
       $$('[data-jenis]', el).forEach(function (b) { b.setAttribute('aria-pressed', String(b.dataset.jenis === st.jenis)); });
       $('.pg-only', el).hidden = st.jenis !== 'pg';
       $('.np-only', el).hidden = st.jenis === 'pg';
-      $('.kl', el).textContent = st.jenis === 'isian' ? 'Jawaban yang benar' : 'Kunci jawaban atau pedoman penilaian';
+      $('.kl', el).textContent = st.jenis === 'bs' ? 'Kunci tiap pernyataan, contoh: (1) Benar, (2) Salah, (3) Benar' : st.jenis === 'isian' ? 'Jawaban yang benar' : 'Kunci jawaban atau pedoman penilaian';
       $('.opt-row[data-i="4"]', el).hidden = !st.showE;
       $('[data-act=addE]', el).hidden = st.showE;
       updPrev();
@@ -4138,7 +4201,7 @@ sup,sub{font-size:.72em;line-height:0}
   function renderImpHelp() {
     $('#impHelp').innerHTML = S.imp.mode === 'text'
       ? '<ul><li>Awali tiap soal dengan nomor (1. 2. 3.) atau pisahkan soal dengan baris kosong.</li><li>Pilihan jawaban ditulis a. b. c. d. (boleh e), satu per baris atau sebaris.</li><li>Kunci ditulis di baris <b>Kunci:</b> berisi huruf (B) atau isi jawabannya.</li><li>Soal tanpa pilihan dianggap isian jika ada titik-titik, selain itu uraian. Untuk memaksa, awali soal dengan [isian] atau [uraian].</li><li>Rumus dan hanzi ikut dikenali: pecahan <b>{3/4}</b>, pangkat <b>x^2</b>, akar <b>√{16}</b>, hanzi dengan pinyin <b>[你好|nǐ hǎo]</b>. Lihat tombol Matematika dan Hanzi di tab Tambah Soal.</li><li>Soal dengan teks bacaan: tulis <b>#bacaan Judul</b>, teks bacaannya, lalu <b>#soal</b> dan soal-soalnya (contoh di bawah). Gambar tidak bisa diimpor, tambahkan lewat tombol Ubah pada soal setelah impor.</li><li>Satu berkas boleh memuat banyak kelas, mapel, dan materi: tulis <b>#kelas 3</b>, <b>#mapel IPA</b>, dan <b>#materi Nama Materi</b> di baris tersendiri. Pengaturan itu berlaku untuk soal dan bacaan sesudahnya sampai diganti.</li></ul><pre class="ex">' + esc(BS.TEXT_EXAMPLE) + '</pre><p class="hint">Contoh dengan bacaan:</p><pre class="ex">' + esc(BAC_EXAMPLE) + '</pre>'
-      : '<ul><li>Baris pertama boleh berisi judul kolom: <b>kelas, mapel, materi, jenis, soal, a, b, c, d, e, kunci</b>. Kolom kelas, mapel, dan materi boleh kosong atau dihilangkan.</li><li>Tanpa judul kolom, urutannya: jenis, soal, a, b, c, d, e, kunci.</li><li>Kolom jenis diisi pg, isian, atau uraian. Boleh dikosongkan, nanti dikenali dari ada tidaknya pilihan.</li><li>Kolom <b>bacaan</b> (opsional) berisi judul bacaan yang sudah ada di tab Teks Bacaan. Soal dengan judul yang sama akan memakai bacaan itu.</li><li>Tempel langsung dari Excel, atau unggah berkas .csv / .xlsx. Unduh template untuk contoh yang siap diisi.</li></ul>';
+      : '<ul><li>Baris pertama boleh berisi judul kolom: <b>kelas, mapel, materi, jenis, soal, a, b, c, d, e, kunci</b>. Kolom kelas, mapel, dan materi boleh kosong atau dihilangkan.</li><li>Tanpa judul kolom, urutannya: jenis, soal, a, b, c, d, e, kunci.</li><li>Kolom jenis diisi pg, bs (benar/salah), isian, atau uraian. Pada soal bs, tiap pernyataan ditulis di baris sendiri diawali (1), (2), (3), dan kuncinya ditulis (1) Benar, (2) Salah. Boleh dikosongkan, nanti dikenali dari ada tidaknya pilihan.</li><li>Kolom <b>bacaan</b> (opsional) berisi judul bacaan yang sudah ada di tab Teks Bacaan. Soal dengan judul yang sama akan memakai bacaan itu.</li><li>Tempel langsung dari Excel, atau unggah berkas .csv / .xlsx. Unduh template untuk contoh yang siap diisi.</li></ul>';
   }
   function setImpMode(m) {
     S.imp.mode = m;
@@ -4362,7 +4425,7 @@ sup,sub{font-size:.72em;line-height:0}
       var st = e.target.closest('[data-bstep]');
       if (st) { S.gen.bcount = Math.max(1, S.gen.bcount + Number(st.dataset.bstep)); renderBacaanPick(); renderReq(); return; }
       if (e.target.closest('#btnBcMatch')) {
-        var cs = {}, tot = { pg: 0, isian: 0, uraian: 0 };
+        var cs = {}, tot = { pg: 0, bs: 0, isian: 0, uraian: 0 };
         S.gen.bsel.forEach(function (id) { cs[id] = 1; });
         bcStatsNow().forEach(function (x) { if (cs[x.id]) JK.forEach(function (j) { tot[j] += x[j]; }); });
         if (!S.gen.bsel.length) { toast('Pilih bacaan dulu.', 'error'); return; }

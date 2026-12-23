@@ -1,5 +1,9 @@
 # Catatan perubahan · Kelas Juara
 
+## v1.4.1 (23 Desember 2026)
+- Soal bergambar dari Bank Soal (materi **Numerasi** kelas 6) kini tampil bersama gambarnya di misi, latihan, PR, pembahasan, dan halaman guru.
+- Soal jenis **Benar/Salah** di Bank Soal belum bisa dinilai otomatis di sini, jadi tidak ditampilkan dalam daftar soal PR.
+
 ## v1.4.0 (20 Desember 2026)
 **Avatar baru**
 - **Lumi si lumba-lumba** (gratis untuk semua siswa) dan **30 monster lucu** bertema jajanan Indonesia: Cilok, Klepon, Bakpao, Getuk, Serabi, Onde, Cimol, Dawet, Wingko, Lemper, Bolu, Putu, Cendol, Combro, Lupis, Kerupuk, Rengginang, Apem, Bakwan, Pempek, Lontong, Martabak, Risol, Kroket, Pastel, Siomay, Batagor, Molen, Gemblong, Dodol (🪙 150–450).
