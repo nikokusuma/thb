@@ -1,5 +1,12 @@
 # Catatan perubahan · Kelas Juara
 
+## v1.6.0 (23 Desember 2026)
+**Sesuai/Tidak Sesuai dan Fakta/Tidak Fakta**
+- Soal Benar/Salah dari Bank Soal kini bisa tampil dengan pilihan Sesuai/Tidak Sesuai atau Fakta/Tidak Fakta, mengikuti kalimat perintah di soalnya. Penilaian, draf PR, dan jawaban tersimpan bekerja seperti sebelumnya.
+- Materi baru dari Bank Soal: 7 topik **Literasi** kelas 6 (500 soal, 111 teks bacaan). Soal yang memakai bacaan muncul di latihan dan PR; misi harian memakai soal tanpa bacaan.
+- Kotak bacaan lebih tinggi, dan tepinya diberi bayangan bila teksnya masih bisa digeser.
+- **Database** (migrasi `kelas_juara_13_sesuai_fakta`): `kj__bs` mengenali kunci Sesuai, Tidak Sesuai, Fakta, Tidak Fakta, dan Bukan Fakta.
+
 ## v1.5.0 (23 Desember 2026)
 **Soal Benar/Salah**
 - Soal jenis Benar/Salah dari Bank Soal kini bisa dikerjakan di misi harian, latihan, ulang soal, dan PR. Siswa memilih Benar atau Salah untuk setiap pernyataan.

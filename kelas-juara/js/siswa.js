@@ -396,7 +396,7 @@ const Siswa = {
       if (!j || kurangBS.length || (q.jenis !== 'pg' && $$('.isi-jawab').some(x => !x.value.trim()))) {
         kurangBS.forEach(r => r.classList.add('kurang'));
         $('#kartu-soal').classList.remove('goyang'); void $('#kartu-soal').offsetWidth; $('#kartu-soal').classList.add('goyang');
-        toast(q.jenis === 'pg' ? 'Pilih salah satu jawaban dulu, ya.' : q.jenis === 'bs' ? 'Pilih Benar atau Salah untuk semua pernyataan dulu, ya.' : 'Isi jawabanmu dulu, ya.'); return;
+        toast(q.jenis === 'pg' ? 'Pilih salah satu jawaban dulu, ya.' : q.jenis === 'bs' ? `Pilih ${labelBS(q.soal).join(' atau ')} untuk semua pernyataan dulu, ya.` : 'Isi jawabanmu dulu, ya.'); return;
       }
       btn.disabled = true;
       const h0 = P.hasil[q.id] || { c: 0 };

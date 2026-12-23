@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Bank Soal SD</title>
-<meta name="bs-version" content="1.6.0">
+<meta name="bs-version" content="1.7.0">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Tinos:ital,wght@0,400;0,700;1,400;1,700&family=Noto+Serif+SC:wght@400;700&display=swap" rel="stylesheet">
@@ -439,7 +439,7 @@ details.pick-sel > summary{cursor:pointer;font-weight:800;font-size:14.5px}
 .sheet .kitem .kv{white-space:pre-line;min-width:0;flex:1}
 .sheet .bc-label{font-style:italic}
 .sheet .bc-title{font-weight:bold;text-align:center}
-.sheet .bc-p{white-space:pre-line;overflow-wrap:anywhere}
+.sheet .bc-p{white-space:pre-line;overflow-wrap:anywhere}.sheet .bc-p.ps{padding-top:5pt}
 .sheet .bc-img{text-align:center;padding:3pt 0}
 .sheet .qimg{padding:3pt 0}
 .sheet .qimg img,.sheet .bc-img img{display:inline-block;max-width:100%}
@@ -797,7 +797,23 @@ sup,sub{font-size:.72em;line-height:0}
     });
     return { stem: stem.join('\n').trim(), items: items };
   }
-  function bsKeys(kunci) { return (String(kunci == null ? '' : kunci).match(/\b(?:benar|salah)\b|\b[BS]\b/gi) || []).map(function (x) { return /^b/i.test(x) ? 'Benar' : 'Salah'; }); }
+  var BS_KEY_RE = /\b(?:(?:tidak|bukan)\s+)?(?:benar|salah|sesuai|fakta)\b|\b[BS]\b/gi;
+  function bsKeys(kunci) {
+    return (String(kunci == null ? '' : kunci).match(BS_KEY_RE) || []).map(function (x) {
+      return /^(tidak|bukan)\s/i.test(x) === /(salah|^s)$/i.test(x) ? 'Benar' : 'Salah';
+    });
+  }
+  // nama dua kolom jawaban, dibaca dari pengantar soal ("Tentukan Sesuai atau Tidak Sesuai ...") atau dari kuncinya
+  function bsLabel(q) {
+    var s = splitBS(q && q.soal).stem, k = String((q && q.kunci) || ''), m;
+    if (/\bsesuai\s*(?:atau|\/)\s*tidak\s+sesuai\b/i.test(s)) return ['Sesuai', 'Tidak Sesuai'];
+    if ((m = /\bfakta\s*(?:atau|\/)\s*(tidak|bukan)\s+fakta\b/i.exec(s))) return ['Fakta', /^b/i.test(m[1]) ? 'Bukan Fakta' : 'Tidak Fakta'];
+    if (/\b(?:benar|salah)\b/i.test(k)) return ['Benar', 'Salah'];
+    if (/\bsesuai\b/i.test(k)) return ['Sesuai', 'Tidak Sesuai'];
+    if (/\bfakta\b/i.test(k)) return ['Fakta', /\bbukan\b/i.test(k) ? 'Bukan Fakta' : 'Tidak Fakta'];
+    return ['Benar', 'Salah'];
+  }
+  function jenisLabel(q) { return q.jenis === 'bs' ? bsLabel(q).join('/') : JENIS_LABEL[q.jenis]; }
 
   /* ---------- pembersihan & validasi ---------- */
   function cleanQuestion(q) {
@@ -828,7 +844,7 @@ sup,sub{font-size:.72em;line-height:0}
       var bsN = splitBS(q.soal).items.length, bsK = bsKeys(q.kunci).length;
       if (!bsN) errors.push('Tulis tiap pernyataan di baris sendiri, diawali (1), (2), (3), dan seterusnya');
       else if (!q.kunci || !String(q.kunci).trim()) errors.push('Kunci jawaban belum diisi');
-      else if (bsK !== bsN) errors.push('Kunci harus memuat Benar atau Salah untuk ' + bsN + ' pernyataan');
+      else if (bsK !== bsN) errors.push('Kunci harus memuat ' + bsLabel(q).join(' atau ') + ' untuk ' + bsN + ' pernyataan');
     } else if (q.jenis === 'isian') {
       if (!q.kunci || !String(q.kunci).trim()) errors.push('Kunci jawaban belum diisi');
     } else if (!q.kunci || !String(q.kunci).trim()) {
@@ -840,14 +856,14 @@ sup,sub{font-size:.72em;line-height:0}
   /* ---------- parsing impor: teks biasa ---------- */
   var KEY_RE = /^\s*(?:kunci(?:\s+jawaban)?|jawaban|jawab|kj)\s*[:=]\s*(.*)$/i;
   var NUM_RE = /^\s*(\d{1,3})\s*[.)]\s+(.*)$/;
-  var TAG_RE = /^\s*\[\s*(pg|pilihan\s*ganda|bs|benar\s*(?:\/|-|atau)?\s*salah|isian|uraian|essay|esai)\s*\]\s*/i;
+  var TAG_RE = /^\s*\[\s*(pg|pilihan\s*ganda|bs|benar\s*(?:\/|-|atau)?\s*salah|sesuai\s*(?:\/|-|atau)?\s*tidak\s*sesuai|fakta\s*(?:\/|-|atau)?\s*(?:tidak|bukan)\s*fakta|isian|uraian|essay|esai)\s*\]\s*/i;
   var OPT_RE = /^\s*\(?([a-eA-E])\s*[.)]\s*(.*)$/;
 
   function jenisFromWord(w) {
     var t = norm(w).replace(/[.\-_]/g, ' ').replace(/\s+/g, ' ').trim();
     if (!t) return null;
     if (/^(pg|pilihan ganda|pil ganda|ganda|multiple choice|mc)$/.test(t)) return 'pg';
-    if (/^(bs|b\/s|benar ?(\/|atau)? ?salah)$/.test(t)) return 'bs';
+    if (/^(bs|b\/s|benar ?(\/|atau)? ?salah|sesuai ?(\/|atau)? ?tidak sesuai|fakta ?(\/|atau)? ?(tidak|bukan) fakta)$/.test(t)) return 'bs';
     if (/^(isian|isian singkat|isi|isi singkat)$/.test(t)) return 'isian';
     if (/^(uraian|essay|esai|uraian singkat)$/.test(t)) return 'uraian';
     return null;
@@ -1577,13 +1593,13 @@ sup,sub{font-size:.72em;line-height:0}
     return 1;
   }
   function paperSize(p) { return p === 'F4' ? { name: 'F4', wMm: 215, hMm: 330, wTw: 12189, hTw: 18709 } : { name: 'A4', wMm: 210, hMm: 297, wTw: 11906, hTw: 16838 }; }
-  function defaultPetunjuk(jenis, labelCase, maxOpts) {
+  function defaultPetunjuk(jenis, labelCase, maxOpts, pasangan) {   // pasangan: daftar nama kolom soal bs yang dipakai
     if (jenis === 'pg') {
       var ls = []; for (var i = 0; i < (maxOpts || 4); i++) ls.push(lbl(i, labelCase));
       var txt = ls.length > 1 ? ls.slice(0, -1).join(', ') + ', atau ' + ls[ls.length - 1] : ls[0];
       return 'Berilah tanda silang (X) pada huruf ' + txt + ' di depan jawaban yang paling benar!';
     }
-    if (jenis === 'bs') return 'Berilah tanda centang (✓) pada kolom Benar atau Salah untuk setiap pernyataan!';
+    if (jenis === 'bs') return 'Berilah tanda centang (✓) pada kolom ' + (pasangan && pasangan.length > 1 ? 'yang tepat' : (pasangan && pasangan[0] || 'Benar/Salah').replace('/', ' atau ')) + ' untuk setiap pernyataan!';
     if (jenis === 'isian') return 'Isilah titik-titik berikut dengan jawaban yang benar!';
     return 'Jawablah pertanyaan-pertanyaan berikut dengan benar!';
   }
@@ -1598,9 +1614,11 @@ sup,sub{font-size:.72em;line-height:0}
     var sections = order.map(function (j, i) {
       var custom = set.petunjuk && set.petunjuk[j] && String(set.petunjuk[j]).trim();
       total += exam[j].length;
+      var psg = null;
+      if (j === 'bs') psg = exam.bs.map(function (q) { return bsLabel(q).join('/'); }).filter(function (x, n, a) { return a.indexOf(x) === n; });
       var sec = {
-        jenis: j, numeral: ROMAN[i], title: SECTION_TITLE[j],
-        petunjuk: custom || defaultPetunjuk(j, set.labelCase, maxOpts),
+        jenis: j, numeral: ROMAN[i], title: psg ? (psg.length > 1 ? psg.join(', ').replace(/, ([^,]*)$/, ' DAN $1') : psg[0].replace('/', ' ATAU ')).toUpperCase() : SECTION_TITLE[j],
+        petunjuk: custom || defaultPetunjuk(j, set.labelCase, maxOpts, psg),
         items: exam[j].map(function (q, k) {
           return { no: k + 1, soal: q.soal, opsi: q.opsi || [], kunci: q.kunci || '', cols: j === 'pg' ? optionCols(q.opsi || []) : 0, materi: q.materi,
             gambar: q.gambar || '', bacaan: q.bacaan || '' };
@@ -1668,14 +1686,14 @@ sup,sub{font-size:.72em;line-height:0}
     '.sheet .opt .l{flex:none;width:0.6cm}' +
     '.sheet .opt .t{white-space:pre-line;overflow-wrap:anywhere;min-width:0}' +
     '.sheet .opts.row .opt .l{width:auto;margin-right:4pt}' +
-    '.sheet .bst{border-collapse:collapse;width:100%;margin:3pt 0 6pt}.sheet .bst th,.sheet .bst td{border:.75pt solid #000;padding:1pt 5pt;text-align:left;vertical-align:middle;line-height:1.35}.sheet .bst th{text-align:center;font-weight:bold}.sheet .bst .c{width:1.7cm}' +
+    '.sheet .bst{border-collapse:collapse;width:100%;margin:3pt 0 6pt}.sheet .bst th,.sheet .bst td{border:.75pt solid #000;padding:1pt 5pt;text-align:left;vertical-align:middle;line-height:1.35}.sheet .bst th{text-align:center;font-weight:bold}.sheet .bst .c{width:1.7cm}.sheet .bst.lb .c{width:1.95cm}' +
     '.sheet .aline{height:18pt;border-bottom:1pt dotted #000}' +
     '.sheet .key-title{text-align:center;font-weight:bold}' +
     '.sheet .key-sub{text-align:center}' +
     '.sheet .kgrid{display:grid;grid-template-columns:repeat(5,1fr);margin-left:0.8cm}' +
     '.sheet .kitem{display:flex;align-items:baseline}.sheet .kitem .no{flex:none;width:0.8cm}.sheet .kitem .kv{white-space:pre-line;min-width:0;flex:1}' +
     '.sheet .bc-label{font-style:italic}.sheet .bc-title{font-weight:bold;text-align:center}' +
-    '.sheet .bc-p{white-space:pre-line;overflow-wrap:anywhere}.sheet .bc-img{text-align:center;padding:3pt 0}.sheet .qimg{padding:3pt 0}' +
+    '.sheet .bc-p{white-space:pre-line;overflow-wrap:anywhere}.sheet .bc-p.ps{padding-top:5pt}.sheet .bc-img{text-align:center;padding:3pt 0}.sheet .qimg{padding:3pt 0}' +
     '.sheet .qimg img,.sheet .bc-img img{display:inline-block;max-width:100%}.sheet .img-missing{font-style:italic;color:#666}' +
     '.sheet .zh{font-size:' + ZH_STYLE.hanziPt + 'pt}.sheet .py,.sheet .zh rt{font-size:' + ZH_STYLE.pinyinPt + 'pt}' +
     '.sheet .jv{font-size:' + JV_STYLE.pt + 'pt;line-height:1.35}' +
@@ -1720,7 +1738,7 @@ sup,sub{font-size:.72em;line-height:0}
     if (p.gambar) first += '<div class="bc-img">' + imgHTML(model, p.gambar, BC_IMG_W, BC_IMG_H) + '</div>';
     if (paras.length) first += '<div class="bc-p">' + richHTML(paras[0]) + '</div>';
     var out = [first];
-    paras.slice(1).forEach(function (x) { out.push('<div class="bc-p">' + richHTML(x) + '</div>'); });
+    paras.slice(1).forEach(function (x) { out.push('<div class="bc-p ps">' + richHTML(x) + '</div>'); });
     return out;
   }
   function qBlockHTML(sec, it, model, headHtml) {
@@ -1731,7 +1749,8 @@ sup,sub{font-size:.72em;line-height:0}
     h += '<div class="q"><div class="no">' + it.no + '.</div><div class="qb"><div class="qt">' + richHTML(bs ? bs.stem : it.soal) + '</div>';
     if (it.gambar) h += '<div class="qimg">' + imgHTML(model, it.gambar, Q_IMG_W, Q_IMG_H) + '</div>';
     if (sec.jenis === 'pg') h += optsHTML(it, set);
-    if (bs) h += '<table class="bst"><thead><tr><th>Pernyataan</th><th class="c">Benar</th><th class="c">Salah</th></tr></thead><tbody>' +
+    var lb = bs ? bsLabel(it) : null;
+    if (bs) h += '<table class="bst' + (lb[1].length > 6 ? ' lb' : '') + '"><thead><tr><th>Pernyataan</th><th class="c">' + lb[0] + '</th><th class="c">' + lb[1] + '</th></tr></thead><tbody>' +
       bs.items.map(function (x) { return '<tr><td><span class="n">(' + esc(x.n) + ')</span> ' + richHTML(x.t) + '</td><td></td><td></td></tr>'; }).join('') + '</tbody></table>';
     if (sec.jenis === 'uraian') for (var i = 0; i < (set.garis || 0); i++) h += '<div class="aline"></div>';
     return h + '</div></div></div>';
@@ -1929,14 +1948,14 @@ sup,sub{font-size:.72em;line-height:0}
     return out;
   }
 
-  function docxBS(items, W) {   // tabel pernyataan Benar/Salah
-    var cw = 964, w1 = W - IND - 2 * cw;
+  function docxBS(items, W, lb) {   // tabel pernyataan Benar/Salah, Sesuai/Tidak Sesuai, atau Fakta/Tidak Fakta
+    var cw = lb[1].length > 6 ? 1106 : 964, w1 = W - IND - 2 * cw;
     var bd = ['top', 'left', 'bottom', 'right', 'insideH', 'insideV'].map(function (k) { return '<w:' + k + ' w:val="single" w:sz="6" w:space="0" w:color="000000"/>'; }).join('');
     function cell(w, runs, o) { return '<w:tc><w:tcPr><w:tcW w:w="' + w + '" w:type="dxa"/><w:vAlign w:val="center"/></w:tcPr>' + dxPara(runs, Object.assign({ single: true }, o)) + '</w:tc>'; }
     function row(a, b, c, o, head) { return '<w:tr><w:trPr><w:cantSplit/>' + (head ? '<w:tblHeader/>' : '') + '</w:trPr>' + cell(w1, a, o) + cell(cw, b, { jc: 'center' }) + cell(cw, c, { jc: 'center' }) + '</w:tr>'; }
     return '<w:tbl><w:tblPr><w:tblW w:w="' + (W - IND) + '" w:type="dxa"/><w:tblInd w:w="' + IND + '" w:type="dxa"/><w:tblBorders>' + bd + '</w:tblBorders><w:tblLayout w:type="fixed"/></w:tblPr>' +
       '<w:tblGrid><w:gridCol w:w="' + w1 + '"/><w:gridCol w:w="' + cw + '"/><w:gridCol w:w="' + cw + '"/></w:tblGrid>' +
-      row(dxRun('Pernyataan', { b: true }), dxRun('Benar', { b: true }), dxRun('Salah', { b: true }), { jc: 'center', keepNext: true }, true) +
+      row(dxRun('Pernyataan', { b: true }), dxRun(lb[0], { b: true }), dxRun(lb[1], { b: true }), { jc: 'center', keepNext: true }, true) +
       items.map(function (x, i) { return row(dxRun('(' + x.n + ')') + dxTab() + dxRich(x.t), '', '', { left: 454, hanging: 454, tabs: [{ pos: 454 }], keepNext: i < items.length - 1 }); }).join('') +
       '</w:tbl><w:p><w:pPr><w:spacing w:before="0" w:after="0" w:line="120" w:lineRule="exact"/></w:pPr></w:p>';
   }
@@ -1970,14 +1989,14 @@ sup,sub{font-size:.72em;line-height:0}
           b += dxPara(dxRun(passageLabel(pp), { i: true }), { keepNext: true, before: 120 });
           if (pp.judul && pp.judul.trim()) b += dxPara(dxRich(pp.judul, { b: true }), { keepNext: true, jc: 'center' });
           if (pp.gambar) b += dxImagePara(model, pp.gambar, BC_IMG_W, BC_IMG_H, { keepNext: true, jc: 'center' });
-          paras.forEach(function (x) { b += dxPara(dxRich(x), {}); });
+          paras.forEach(function (x, i) { b += dxPara(dxRich(x), i ? { before: 100 } : {}); });
         }
         b += dxPara(dxRun(it.no + '.') + dxTab() + dxRich(bs ? bs.stem : it.soal), {
           keepNext: hasAfter || !!it.gambar, keepLines: true, left: IND, hanging: IND, tabs: [{ pos: IND }]
         });
         if (it.gambar) b += dxImagePara(model, it.gambar, Q_IMG_W, Q_IMG_H, { keepNext: hasAfter, left: IND });
         if (sec.jenis === 'pg') b += docxOptions(it, set, W);
-        if (bs) b += docxBS(bs.items, W);
+        if (bs) b += docxBS(bs.items, W, bsLabel(it));
         if (sec.jenis === 'uraian') {
           for (var i = 0; i < (set.garis || 0); i++) {
             b += dxPara(dxTab(), { keepNext: i < set.garis - 1, left: IND, tabs: [{ val: 'right', leader: 'dot', pos: W }] });
@@ -2072,7 +2091,7 @@ sup,sub{font-size:.72em;line-height:0}
     '3. [uraian] Ibu membeli 4 kantong apel. Setiap kantong berisi 6 apel. Berapa jumlah semua apel Ibu?\nKunci: 4 x 6 = 24 apel';
 
   return {
-    KELAS: KELAS, DEFAULT_MAPEL: DEFAULT_MAPEL, LETTERS: LETTERS, JENIS_KEYS: JENIS_KEYS, JENIS_LABEL: JENIS_LABEL, splitBS: splitBS, bsKeys: bsKeys,
+    KELAS: KELAS, DEFAULT_MAPEL: DEFAULT_MAPEL, LETTERS: LETTERS, JENIS_KEYS: JENIS_KEYS, JENIS_LABEL: JENIS_LABEL, splitBS: splitBS, bsKeys: bsKeys, bsLabel: bsLabel, jenisLabel: jenisLabel,
     esc: esc, norm: norm, slugify: slugify, partitionPath: partitionPath, partitionId: partitionId,
     dupKey: dupKey, lbl: lbl, romanKelas: romanKelas,
     cleanQuestion: cleanQuestion, validateQuestion: validateQuestion,
@@ -2306,7 +2325,7 @@ sup,sub{font-size:.72em;line-height:0}
 (function () {
   'use strict';
   var BS = window.BS, B = window.BACKEND;
-  var VER = {"v":"1.6.0","tanggal":"2026-12-23","dibuat":"2026-12-23T14:30:00.000Z","log":[{"v":"1.6.0","tanggal":"2026-12-23","catatan":["500 soal Numerasi kelas 6 (Matematika) bergaya TKA: 340 pilihan ganda dan 160 benar/salah, dibagi dalam 8 materi berawalan Numerasi, banyak yang bergambar.","Jenis soal baru: Benar/Salah. Pernyataan dicetak sebagai tabel dengan kolom Benar dan Salah, di layar, cetak, dan Word."]},{"v":"1.5.3","tanggal":"2026-11-27","catatan":["Perbaikan: di komputer yang memasang font Hanacaraka, seluruh tulisan di kolom soal dan edit soal ikut berubah jadi bentuk aksara. Kini font Hanacaraka hanya dipakai untuk aksara Jawa, huruf Latin tetap normal."]},{"v":"1.5.2","tanggal":"2026-11-24","catatan":["Aksara Jawa: taling kini bisa ditulis tanpa simbol é atau è, cukup ketik e lalu tanda petik (contoh: ngombe' menjadi ngombé), atau klik tombol é di kotak pengubah."]},{"v":"1.5.1","tanggal":"2026-11-24","catatan":["Impor Massal: berkas teks (#kelas, #mapel, #materi, #bacaan) otomatis dibaca dalam mode Teks, tidak lagi salah dibaca sebagai tabel setelah impor CSV.","Mata pelajaran agama dipisah per agama: Islam, Kristen, Katolik, Hindu, Buddha, dan Konghucu."]},{"v":"1.5.0","tanggal":"2026-11-24","catatan":["Dukungan aksara Jawa: tombol \"Aksara Jawa\" di alat penulisan mengubah tulisan Latin jadi aksara Jawa (sandhangan, pasangan, murda, swara, rékan), lengkap dengan pratinjau dan simbol siap sisip.","Saat dicetak atau diunduh ke Word, aksara Jawa otomatis memakai font Hanacaraka 18 (font itu harus terpasang di komputer yang dipakai mencetak).","Soal Bahasa Jawa untuk mata pelajaran Muatan Lokal / Bahasa Daerah kelas 1 sampai 6, termasuk soal aksara Jawa."]},{"v":"1.4.0","tanggal":"2026-11-24","catatan":["Tombol \"Tambah soal otomatis\" untuk melengkapi kekurangan jumlah soal. Soal yang sudah ada, termasuk yang ditambah manual, tidak dihapus.","Pemberitahuan bila semua soal di bank sudah terpakai dan tidak ada lagi yang bisa ditambahkan.","Nomor versi tampil di bagian atas, dengan pemberitahuan bila situs sudah punya versi yang lebih baru."]},{"v":"1.3.0","tanggal":"2026-11-24","catatan":["Menu Pilih Soal Manual: cari kata di soal atau materi, centang soal, lihat jumlah terpilih dibanding jumlah yang diinginkan, simpan sebagai paket, dan ubah soal langsung ke database."]},{"v":"1.2.0","tanggal":"2026-11-24","catatan":["Ubah soal langsung dari lembar soal; perubahan ikut tersimpan di database.","Paket Tersimpan: simpan lembar soal, buka lagi untuk dicetak atau diperbaiki."]},{"v":"1.1.0","tanggal":"2026-11-24","catatan":["Pilih teks bacaan atau jumlah bacaan di pembuat soal otomatis.","Teks bacaan Bahasa Mandarin sepenuhnya berbahasa Mandarin."]},{"v":"1.0.0","catatan":["Versi awal: bank soal kelas 1 sampai 6, pembuat lembar soal otomatis, impor massal, cetak dan Word."]}]};   // diisi saat build: {v, tanggal, dibuat, log}
+  var VER = {"v":"1.7.0","tanggal":"2026-12-23","dibuat":"2026-12-23T16:00:00.000Z","log":[{"v":"1.7.0","tanggal":"2026-12-23","catatan":["500 soal Literasi kelas 6 (Bahasa Indonesia) bergaya TKA dengan 111 teks bacaan: cerita, puisi, dongeng, drama, teks informasi, pidato, wawancara, dan perbandingan dua teks, dibagi dalam 7 materi berawalan Literasi.","Soal Benar/Salah kini juga bisa memakai kolom Sesuai/Tidak Sesuai dan Fakta/Tidak Fakta. Nama kolom mengikuti kalimat perintah di soalnya, di layar, cetak, dan Word.","Bait puisi dan paragraf bacaan kini diberi jarak di lembar cetak dan Word."]},{"v":"1.6.0","tanggal":"2026-12-23","catatan":["500 soal Numerasi kelas 6 (Matematika) bergaya TKA: 340 pilihan ganda dan 160 benar/salah, dibagi dalam 8 materi berawalan Numerasi, banyak yang bergambar.","Jenis soal baru: Benar/Salah. Pernyataan dicetak sebagai tabel dengan kolom Benar dan Salah, di layar, cetak, dan Word."]},{"v":"1.5.3","tanggal":"2026-11-27","catatan":["Perbaikan: di komputer yang memasang font Hanacaraka, seluruh tulisan di kolom soal dan edit soal ikut berubah jadi bentuk aksara. Kini font Hanacaraka hanya dipakai untuk aksara Jawa, huruf Latin tetap normal."]},{"v":"1.5.2","tanggal":"2026-11-24","catatan":["Aksara Jawa: taling kini bisa ditulis tanpa simbol é atau è, cukup ketik e lalu tanda petik (contoh: ngombe' menjadi ngombé), atau klik tombol é di kotak pengubah."]},{"v":"1.5.1","tanggal":"2026-11-24","catatan":["Impor Massal: berkas teks (#kelas, #mapel, #materi, #bacaan) otomatis dibaca dalam mode Teks, tidak lagi salah dibaca sebagai tabel setelah impor CSV.","Mata pelajaran agama dipisah per agama: Islam, Kristen, Katolik, Hindu, Buddha, dan Konghucu."]},{"v":"1.5.0","tanggal":"2026-11-24","catatan":["Dukungan aksara Jawa: tombol \"Aksara Jawa\" di alat penulisan mengubah tulisan Latin jadi aksara Jawa (sandhangan, pasangan, murda, swara, rékan), lengkap dengan pratinjau dan simbol siap sisip.","Saat dicetak atau diunduh ke Word, aksara Jawa otomatis memakai font Hanacaraka 18 (font itu harus terpasang di komputer yang dipakai mencetak).","Soal Bahasa Jawa untuk mata pelajaran Muatan Lokal / Bahasa Daerah kelas 1 sampai 6, termasuk soal aksara Jawa."]},{"v":"1.4.0","tanggal":"2026-11-24","catatan":["Tombol \"Tambah soal otomatis\" untuk melengkapi kekurangan jumlah soal. Soal yang sudah ada, termasuk yang ditambah manual, tidak dihapus.","Pemberitahuan bila semua soal di bank sudah terpakai dan tidak ada lagi yang bisa ditambahkan.","Nomor versi tampil di bagian atas, dengan pemberitahuan bila situs sudah punya versi yang lebih baru."]},{"v":"1.3.0","tanggal":"2026-11-24","catatan":["Menu Pilih Soal Manual: cari kata di soal atau materi, centang soal, lihat jumlah terpilih dibanding jumlah yang diinginkan, simpan sebagai paket, dan ubah soal langsung ke database."]},{"v":"1.2.0","tanggal":"2026-11-24","catatan":["Ubah soal langsung dari lembar soal; perubahan ikut tersimpan di database.","Paket Tersimpan: simpan lembar soal, buka lagi untuk dicetak atau diperbaiki."]},{"v":"1.1.0","tanggal":"2026-11-24","catatan":["Pilih teks bacaan atau jumlah bacaan di pembuat soal otomatis.","Teks bacaan Bahasa Mandarin sepenuhnya berbahasa Mandarin."]},{"v":"1.0.0","catatan":["Versi awal: bank soal kelas 1 sampai 6, pembuat lembar soal otomatis, impor massal, cetak dan Word."]}]};   // diisi saat build: {v, tanggal, dibuat, log}
   var JK = BS.JENIS_KEYS, JL = BS.JENIS_LABEL, LET = BS.LETTERS, esc = BS.esc;
   function $(s, r) { return (r || document).querySelector(s); }
   function $$(s, r) { return Array.prototype.slice.call((r || document).querySelectorAll(s)); }
@@ -3361,7 +3380,7 @@ sup,sub{font-size:.72em;line-height:0}
       box.innerHTML = shown.map(function (q) {
         var on = !!inEx[q.id];
         return '<article class="qrow pickrow' + (on ? ' picked' : '') + '" data-id="' + esc(q.id) + '"><label class="qsel"><input type="checkbox" data-act="pick"' + (on ? ' checked' : '') + ' aria-label="Pilih soal ini"></label>' +
-          '<div class="qmain"><div class="qmeta"><span class="badge j-' + q.jenis + '">' + JL[q.jenis] + '</span><span class="chip-static">' + esc(q.materi) + '</span>' + bcChip(q) + (on ? '<span class="chip-static pk">Terpilih</span>' : '') + '</div>' + qBodyHTML(q) + '</div>' +
+          '<div class="qmain"><div class="qmeta"><span class="badge j-' + q.jenis + '">' + (BS.jenisLabel(q) || '') + '</span><span class="chip-static">' + esc(q.materi) + '</span>' + bcChip(q) + (on ? '<span class="chip-static pk">Terpilih</span>' : '') + '</div>' + qBodyHTML(q) + '</div>' +
           '<div class="qact w-only"><button type="button" class="btn sm" data-act="edit" title="Ubah isi soal ini di bank soal">' + ic('edit') + ' Ubah</button></div></article>';
       }).join('');
     }
@@ -3926,7 +3945,7 @@ sup,sub{font-size:.72em;line-height:0}
       $$('[data-jenis]', el).forEach(function (b) { b.setAttribute('aria-pressed', String(b.dataset.jenis === st.jenis)); });
       $('.pg-only', el).hidden = st.jenis !== 'pg';
       $('.np-only', el).hidden = st.jenis === 'pg';
-      $('.kl', el).textContent = st.jenis === 'bs' ? 'Kunci tiap pernyataan, contoh: (1) Benar, (2) Salah, (3) Benar' : st.jenis === 'isian' ? 'Jawaban yang benar' : 'Kunci jawaban atau pedoman penilaian';
+      $('.kl', el).textContent = st.jenis === 'bs' ? 'Kunci tiap pernyataan, contoh: (1) Benar, (2) Salah, (3) Benar. Boleh juga Sesuai/Tidak Sesuai atau Fakta/Tidak Fakta' : st.jenis === 'isian' ? 'Jawaban yang benar' : 'Kunci jawaban atau pedoman penilaian';
       $('.opt-row[data-i="4"]', el).hidden = !st.showE;
       $('[data-act=addE]', el).hidden = st.showE;
       updPrev();
@@ -4138,7 +4157,7 @@ sup,sub{font-size:.72em;line-height:0}
     } else {
       box.innerHTML = shown.map(function (q) {
         return '<article class="qrow" data-id="' + esc(q.id) + '"><label class="qsel"><input type="checkbox" data-act="sel"' + (S.bank.sel[q.id] ? ' checked' : '') + ' aria-label="Pilih soal ini"></label>' +
-          '<div class="qmain"><div class="qmeta"><span class="badge j-' + q.jenis + '">' + JL[q.jenis] + '</span><span class="chip-static">' + esc(q.materi) + '</span>' + bcChip(q) + '</div>' + qBodyHTML(q) + '</div>' +
+          '<div class="qmain"><div class="qmeta"><span class="badge j-' + q.jenis + '">' + (BS.jenisLabel(q) || '') + '</span><span class="chip-static">' + esc(q.materi) + '</span>' + bcChip(q) + '</div>' + qBodyHTML(q) + '</div>' +
           '<div class="qact w-only"><button type="button" class="btn sm" data-act="edit">' + ic('edit') + ' Ubah</button><button type="button" class="btn sm" data-act="del">' + ic('trash') + ' Hapus</button></div></article>';
       }).join('');
     }
@@ -4201,7 +4220,7 @@ sup,sub{font-size:.72em;line-height:0}
   function renderImpHelp() {
     $('#impHelp').innerHTML = S.imp.mode === 'text'
       ? '<ul><li>Awali tiap soal dengan nomor (1. 2. 3.) atau pisahkan soal dengan baris kosong.</li><li>Pilihan jawaban ditulis a. b. c. d. (boleh e), satu per baris atau sebaris.</li><li>Kunci ditulis di baris <b>Kunci:</b> berisi huruf (B) atau isi jawabannya.</li><li>Soal tanpa pilihan dianggap isian jika ada titik-titik, selain itu uraian. Untuk memaksa, awali soal dengan [isian] atau [uraian].</li><li>Rumus dan hanzi ikut dikenali: pecahan <b>{3/4}</b>, pangkat <b>x^2</b>, akar <b>√{16}</b>, hanzi dengan pinyin <b>[你好|nǐ hǎo]</b>. Lihat tombol Matematika dan Hanzi di tab Tambah Soal.</li><li>Soal dengan teks bacaan: tulis <b>#bacaan Judul</b>, teks bacaannya, lalu <b>#soal</b> dan soal-soalnya (contoh di bawah). Gambar tidak bisa diimpor, tambahkan lewat tombol Ubah pada soal setelah impor.</li><li>Satu berkas boleh memuat banyak kelas, mapel, dan materi: tulis <b>#kelas 3</b>, <b>#mapel IPA</b>, dan <b>#materi Nama Materi</b> di baris tersendiri. Pengaturan itu berlaku untuk soal dan bacaan sesudahnya sampai diganti.</li></ul><pre class="ex">' + esc(BS.TEXT_EXAMPLE) + '</pre><p class="hint">Contoh dengan bacaan:</p><pre class="ex">' + esc(BAC_EXAMPLE) + '</pre>'
-      : '<ul><li>Baris pertama boleh berisi judul kolom: <b>kelas, mapel, materi, jenis, soal, a, b, c, d, e, kunci</b>. Kolom kelas, mapel, dan materi boleh kosong atau dihilangkan.</li><li>Tanpa judul kolom, urutannya: jenis, soal, a, b, c, d, e, kunci.</li><li>Kolom jenis diisi pg, bs (benar/salah), isian, atau uraian. Pada soal bs, tiap pernyataan ditulis di baris sendiri diawali (1), (2), (3), dan kuncinya ditulis (1) Benar, (2) Salah. Boleh dikosongkan, nanti dikenali dari ada tidaknya pilihan.</li><li>Kolom <b>bacaan</b> (opsional) berisi judul bacaan yang sudah ada di tab Teks Bacaan. Soal dengan judul yang sama akan memakai bacaan itu.</li><li>Tempel langsung dari Excel, atau unggah berkas .csv / .xlsx. Unduh template untuk contoh yang siap diisi.</li></ul>';
+      : '<ul><li>Baris pertama boleh berisi judul kolom: <b>kelas, mapel, materi, jenis, soal, a, b, c, d, e, kunci</b>. Kolom kelas, mapel, dan materi boleh kosong atau dihilangkan.</li><li>Tanpa judul kolom, urutannya: jenis, soal, a, b, c, d, e, kunci.</li><li>Kolom jenis diisi pg, bs (benar/salah), isian, atau uraian. Pada soal bs, tiap pernyataan ditulis di baris sendiri diawali (1), (2), (3), dan kuncinya ditulis (1) Benar, (2) Salah. Untuk kolom Sesuai/Tidak Sesuai atau Fakta/Tidak Fakta, tulis di soal "Tentukan Sesuai atau Tidak Sesuai" dan kuncinya (1) Sesuai, (2) Tidak Sesuai. Kolom jenis boleh dikosongkan, nanti dikenali dari ada tidaknya pilihan.</li><li>Kolom <b>bacaan</b> (opsional) berisi judul bacaan yang sudah ada di tab Teks Bacaan. Soal dengan judul yang sama akan memakai bacaan itu.</li><li>Tempel langsung dari Excel, atau unggah berkas .csv / .xlsx. Unduh template untuk contoh yang siap diisi.</li></ul>';
   }
   function setImpMode(m) {
     S.imp.mode = m;
@@ -4269,7 +4288,7 @@ sup,sub{font-size:.72em;line-height:0}
         (typeof q.bacaanTeks === 'string' && q.bacaanTeks ? '<br><span class="hint">Bacaan: ' + esc(q.bacaanJudul || '(tanpa judul)') + (q.bacaanNew ? ' (baru)' : ' (sudah ada)') + '</span>' : (q.bacaan ? '<br><span class="hint">Bacaan: ' + esc(bcLabel(S.bacaanMap[q.bacaan] || { judul: q.bacaanJudul })) + '</span>' : ''));
       return '<tr><td>' + (i + 1) + '</td><td class="st"><span class="' + cls + '">' + label + '</span>' +
         (notes.length ? '<ul>' + notes.map(function (n) { return '<li>' + esc(n) + '</li>'; }).join('') + '</ul>' : '') + '</td>' +
-        '<td>' + JL[q.jenis] + '</td><td>Kls ' + esc(q.kelas) + '<br>' + esc(q.mapel) + '<br><span class="hint">' + esc(q.materi || '-') + '</span></td>' +
+        '<td>' + (BS.jenisLabel(q) || '') + '</td><td>Kls ' + esc(q.kelas) + '<br>' + esc(q.mapel) + '<br><span class="hint">' + esc(q.materi || '-') + '</span></td>' +
         '<td class="soal">' + soal + '</td><td class="soal">' + esc(q.kunci ? (q.jenis === 'pg' ? q.kunci.toUpperCase() : q.kunci) : '-') + '</td></tr>';
     }).join('');
     h += '<div class="card stack"><div class="res-bar"><div><b>' + items.length + ' soal terbaca.</b> <span class="hint">' + st.ok + ' siap disimpan' + (st.dup ? ', ' + st.dup + ' sudah ada' : '') + (st.bad ? ', ' + st.bad + ' perlu diperbaiki' : '') + '.</span></div>' +
