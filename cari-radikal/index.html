@@ -3,292 +3,41 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Cari Hanzi per Radikal · 部首</title>
-<meta name="app-version" content="1.0.0">
-<meta name="description" content="Pilih atau ketik radikal (部首), lalu muncul semua hanzi yang memakainya lengkap dengan pinyin dan arti bahasa Indonesia.">
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 64 64%22%3E%3Crect width=%2264%22 height=%2264%22 rx=%2216%22 fill=%22%23ffc928%22/%3E%3Ctext x=%2232%22 y=%2246%22 font-size=%2240%22 text-anchor=%22middle%22 fill=%22%2314213d%22%3E%E9%83%A8%3C/text%3E%3C/svg%3E">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;800&family=Plus+Jakarta+Sans:wght@400;600;700&display=swap" rel="stylesheet">
-<!-- huruf cadangan khusus bentuk radikal yang jarang ada di font bawaan (⺮ ⺗ ⺊ ⺌ ⺳ ⺀) -->
-<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@500&text=%E2%BA%AE%E2%BA%97%E2%BA%8A%E2%BA%8C%E2%BA%B3%E2%BA%80&display=swap" rel="stylesheet">
+<meta name="referrer" content="origin">
+<title>Alamat baru · Ruang Aplikasi THB</title>
 <style>
-:root{
-  --red:#e63946; --red-d:#b8212e; --blue:#1d4ed8; --blue-d:#13307f; --yellow:#ffc928; --yellow-d:#e0a800;
-  --ink:#14213d; --ink-2:#4a5578; --paper:#fffaf0; --card:#fff; --line:#e7e1d3; --ok:#15803d;
-  --font:"Plus Jakarta Sans",system-ui,"Segoe UI",Roboto,Arial,sans-serif;
-  --display:"Baloo 2",var(--font);
-  --zh:"Noto Sans SC","PingFang SC","Microsoft YaHei","Hiragino Sans GB","Source Han Sans SC",sans-serif;
-}
-*{box-sizing:border-box}
-html{-webkit-text-size-adjust:100%}
-body{margin:0;font-family:var(--font);color:var(--ink);background:var(--paper);min-height:100vh}
-button,select,input{font:inherit;color:inherit}
-[hidden]{display:none!important}
-.zh{font-family:var(--zh)}
-
-/* ---------- kepala ---------- */
-.top{position:relative;overflow:hidden;background:var(--blue);color:#fff;padding:16px 18px 44px}
-.top::before{content:"";position:absolute;width:240px;height:240px;border-radius:50%;background:var(--red);right:-70px;top:-130px}
-.top::after{content:"";position:absolute;width:120px;height:120px;background:var(--yellow);left:-40px;bottom:-80px;transform:rotate(30deg);border-radius:22px}
-.top .in{max-width:1180px;margin:0 auto;position:relative;z-index:1;display:flex;align-items:center;gap:14px;flex-wrap:wrap}
-.back{display:inline-flex;align-items:center;gap:6px;color:#fff;text-decoration:none;font-weight:700;font-size:14px;border:2px solid #fff;border-radius:999px;padding:5px 12px 5px 8px}
-.back:hover{background:rgba(255,255,255,.15)}
-.back svg{width:18px;height:18px}
-.title{display:flex;align-items:center;gap:12px;flex:1 1 auto;min-width:240px}
-.logo{width:50px;height:50px;flex:0 0 50px;border-radius:14px;background:var(--yellow);display:grid;place-items:center;box-shadow:4px 4px 0 var(--red);color:var(--ink);font-family:var(--zh);font-weight:700;font-size:30px}
-h1{font-family:var(--display);font-size:clamp(24px,4.4vw,38px);line-height:1;margin:0}
-h1 span{color:var(--yellow);font-family:var(--zh);font-weight:700;font-size:.8em;margin-left:6px}
-.top p{margin:4px 0 0;color:#dbe4ff;font-size:14px}
-.ver{font-size:12px;font-weight:800;background:var(--yellow);color:var(--ink);border:2px solid var(--ink);border-radius:999px;padding:3px 10px}
-
-/* ---------- umum ---------- */
-.wrap{max-width:1180px;margin:0 auto;padding:0 16px}
-.card{background:var(--card);border:3px solid var(--ink);border-radius:20px;box-shadow:6px 6px 0 var(--c,var(--blue));padding:16px}
-.btn{display:inline-flex;align-items:center;justify-content:center;gap:7px;border:3px solid var(--ink);background:#fff;border-radius:14px;padding:10px 16px;font-weight:700;font-size:15px;cursor:pointer;box-shadow:3px 3px 0 var(--ink);transition:transform .08s,box-shadow .08s;white-space:nowrap;text-decoration:none}
-.btn:hover{transform:translate(-1px,-1px);box-shadow:4px 4px 0 var(--ink)}
-.btn:active{transform:translate(2px,2px);box-shadow:1px 1px 0 var(--ink)}
-.btn:disabled{opacity:.45;cursor:not-allowed;transform:none;box-shadow:3px 3px 0 var(--ink)}
-.btn.red{background:var(--red);color:#fff}
-.btn.blue{background:var(--blue);color:#fff}
-.btn.yellow{background:var(--yellow)}
-.btn.sm{padding:6px 11px;font-size:14px;border-radius:11px;box-shadow:2px 2px 0 var(--ink)}
-.btn svg{width:20px;height:20px;flex:0 0 20px}
-.btn.sm svg{width:17px;height:17px;flex-basis:17px}
-:focus-visible{outline:3px solid var(--yellow);outline-offset:2px}
-
-/* ---------- input ---------- */
-.inputbar{margin-top:-28px;position:relative;z-index:2;--c:var(--yellow)}
-.inputbar form{display:flex;gap:10px;flex-wrap:wrap}
-.inputbar input{flex:1 1 260px;min-width:0;border:3px solid var(--ink);border-radius:14px;padding:10px 14px;font-size:clamp(22px,3.4vw,30px);font-family:var(--zh);background:#fff;outline:0}
-.inputbar input:focus{border-color:var(--blue)}
-.inputbar input::placeholder{font-family:var(--font);font-size:15px;color:#8a90a8}
-.hints{display:flex;flex-wrap:wrap;gap:7px;align-items:center;margin-top:12px;font-size:13px;color:var(--ink-2)}
-.hints b{font-weight:700;margin-right:2px}
-.chip{border:2px solid var(--ink);background:var(--paper);border-radius:999px;padding:3px 11px;font-family:var(--zh);font-size:17px;cursor:pointer;line-height:1.35}
-.chip:hover{background:var(--yellow)}
-.chip small{font-family:var(--font);font-size:11px;color:var(--ink-2);margin-left:3px}
-.msg{margin:10px 0 0;font-size:14px;font-weight:600;color:var(--red-d)}
-.sugg{margin-top:12px}
-.sugg p{margin:0 0 8px;font-size:14px;font-weight:600}
-
-/* ---------- pemilih radikal ---------- */
-.picker{margin-top:22px;--c:var(--red)}
-.picker-head{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:6px}
-.picker-head h2{font-family:var(--display);font-size:22px;margin:0;flex:1 1 auto}
-.picker-head .note{font-size:12.5px;color:var(--ink-2)}
-.grp{margin-top:14px}
-.grp h3{margin:0 0 8px;font-size:13px;font-weight:800;text-transform:uppercase;letter-spacing:.06em;color:var(--ink-2);display:flex;align-items:center;gap:8px}
-.grp h3::after{content:"";flex:1;border-top:2px dashed var(--line)}
-.rgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(78px,1fr));gap:8px}
-.rt{position:relative;display:flex;flex-direction:column;align-items:center;gap:1px;border:2.5px solid var(--ink);border-radius:13px;background:#fff;padding:6px 4px 5px;cursor:pointer;box-shadow:2px 2px 0 var(--ink);min-height:78px}
-.rt:hover{background:#fff6d6;transform:translate(-1px,-1px);box-shadow:3px 3px 0 var(--ink)}
-.rt .z{font-family:var(--zh);font-size:30px;line-height:1.15}
-.rt .m{font-size:11px;font-weight:700;color:var(--ink-2);max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.rt .c{position:absolute;top:-8px;right:-6px;background:var(--blue);color:#fff;font-size:10.5px;font-weight:800;border-radius:999px;padding:1px 6px;border:2px solid var(--ink)}
-.rt.none{opacity:.5}
-.rt.none .c{background:#9aa1b9}
-.rt[aria-current="true"]{background:var(--yellow);box-shadow:3px 3px 0 var(--red)}
-.pop .rgrid{grid-template-columns:repeat(auto-fill,minmax(86px,1fr))}
-.pop .rt{background:#fff6d6}
-.pop .rt .z{font-size:34px}
-
-/* ---------- hasil ---------- */
-#result{margin-top:24px}
-.radinfo{display:flex;gap:18px;align-items:flex-start;flex-wrap:wrap;--c:var(--red)}
-.rad-big{flex:0 0 auto;min-width:104px;height:104px;padding:0 10px;border:3px solid var(--ink);border-radius:18px;background:var(--yellow);display:grid;place-items:center;font-family:var(--zh);font-size:66px;line-height:1;box-shadow:4px 4px 0 var(--blue)}
-.rad-txt{flex:1 1 300px;min-width:0}
-.rad-txt h2{margin:0;font-family:var(--display);font-size:clamp(22px,3vw,30px);line-height:1.1}
-.rad-txt h2 .py{color:var(--blue);font-family:var(--font);font-weight:700;font-size:.72em;margin-left:6px}
-.rad-name{margin-top:4px;font-size:15px;color:var(--ink-2)}
-.rad-name .zh{color:var(--ink);font-weight:700}
-.stat{margin:10px 0 0;font-size:14.5px;line-height:1.55}
-.stat b{color:var(--red-d)}
-.vchips{display:flex;gap:7px;flex-wrap:wrap;align-items:center;margin-top:10px;font-size:13px;font-weight:700;color:var(--ink-2)}
-.vchips .chip[aria-pressed="true"]{background:var(--red);color:#fff}
-.vchips .chip[aria-pressed="true"] small{color:#ffe1e3}
-.vchips .chip.all{font-family:var(--font);font-size:13.5px;font-weight:700;padding:5px 12px}
-.tools{display:flex;gap:10px 16px;flex-wrap:wrap;align-items:center;margin:22px 0 6px;font-size:14px}
-.tools label{display:inline-flex;align-items:center;gap:6px;font-weight:700}
-.tools select{border:2.5px solid var(--ink);border-radius:11px;padding:6px 8px;background:#fff;font-weight:600}
-.tools .tg{display:inline-flex;align-items:center;gap:6px;border:2.5px solid var(--ink);border-radius:999px;padding:5px 12px;background:#fff;cursor:pointer;font-weight:700;user-select:none}
-.tools .tg input{width:17px;height:17px;accent-color:var(--red);margin:0}
-.tools .sp{flex:1 1 auto}
-.sec{display:flex;align-items:center;gap:10px;margin:22px 0 12px;font-family:var(--display);font-size:22px}
-.sec .dot{width:16px;height:16px;border-radius:5px;border:2.5px solid var(--ink);background:var(--red);flex:0 0 16px}
-.sec.b .dot{background:var(--blue)}
-.sec .n{font-family:var(--font);font-size:13px;font-weight:800;background:var(--ink);color:#fff;border-radius:999px;padding:2px 10px}
-.sec small{font-family:var(--font);font-size:13px;font-weight:600;color:var(--ink-2)}
-.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(128px,1fr));gap:12px}
-.hz{position:relative;display:flex;flex-direction:column;align-items:center;text-align:center;gap:2px;border:3px solid var(--ink);border-radius:16px;background:#fff;padding:10px 8px 10px;cursor:pointer;box-shadow:3px 3px 0 var(--ink);min-height:150px}
-.hz:hover{transform:translate(-1px,-1px);box-shadow:4px 4px 0 var(--red)}
-.hz .z{font-family:var(--zh);font-size:48px;line-height:1.15}
-.hz .p{font-weight:800;color:var(--blue);font-size:15.5px;line-height:1.25}
-.hz .a{font-size:13px;line-height:1.3;color:var(--ink-2);display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
-.hz .a.en{font-style:italic}
-.hz .lv{position:absolute;top:6px;left:6px;font-size:10px;font-weight:800;background:var(--yellow);border:1.5px solid var(--ink);border-radius:6px;padding:0 4px;line-height:15px}
-.hz .st{position:absolute;top:6px;right:7px;font-size:10.5px;font-weight:700;color:#8a90a8}
-.hz.rare{background:#f7f5ef;border-style:dashed}
-.grid.no-p .hz .p,.grid.no-a .hz .a{visibility:hidden}
-.empty{padding:18px;border:3px dashed var(--line);border-radius:16px;color:var(--ink-2);font-size:14.5px;text-align:center;background:#fff}
-.more{display:flex;justify-content:center;margin-top:14px}
-
-/* ---------- detail ---------- */
-dialog{border:3px solid var(--ink);border-radius:22px;padding:0;max-width:min(860px,94vw);width:100%;max-height:94vh;overflow:auto;box-shadow:8px 8px 0 var(--blue);color:var(--ink);background:var(--paper)}
-dialog::backdrop{background:rgba(20,33,61,.55)}
-.dl{display:grid;grid-template-columns:minmax(0,320px) minmax(0,1fr);gap:20px;padding:20px}
-.dl .box{position:relative;background:#fff;border:3px solid var(--ink);border-radius:18px;aspect-ratio:1;overflow:hidden}
-.dl .box svg{width:100%;height:100%;display:block}
-.dl .box .txt{position:absolute;inset:0;display:grid;place-items:center;font-family:var(--zh);font-size:200px;line-height:1}
-.legend{display:flex;gap:12px;flex-wrap:wrap;margin-top:10px;font-size:13px;font-weight:700;color:var(--ink-2)}
-.legend i{display:inline-block;width:14px;height:14px;border-radius:4px;border:2px solid var(--ink);vertical-align:-2px;margin-right:5px}
-.dl h2{margin:0;font-family:var(--display);font-size:34px;line-height:1.1;color:var(--blue)}
-.dl .ar{font-size:18px;font-weight:600;margin:6px 0 0;line-height:1.45}
-.dl .ar.en{font-style:italic}
-.dl .ar small{display:block;font-size:12.5px;color:var(--ink-2);font-weight:600;font-style:normal}
-.facts{margin:16px 0 0;display:grid;grid-template-columns:auto 1fr;gap:9px 14px;font-size:14.5px;align-items:center}
-.facts dt{font-weight:800;color:var(--ink-2)}
-.facts dd{margin:0;display:flex;gap:6px;flex-wrap:wrap;align-items:center}
-.facts .chip{font-size:20px}
-.acts{display:flex;gap:9px;flex-wrap:wrap;margin-top:18px}
-.dnav{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:12px 20px;border-top:3px solid var(--ink);background:#fff;border-radius:0 0 19px 19px}
-.dnav .pos{font-size:13px;font-weight:700;color:var(--ink-2)}
-.xbtn{position:absolute;top:10px;right:10px;width:40px;height:40px;border-radius:12px;border:3px solid var(--ink);background:#fff;font-size:22px;font-weight:800;cursor:pointer;line-height:1;box-shadow:2px 2px 0 var(--ink);z-index:2}
-.dwrap{position:relative}
-
-footer{text-align:center;padding:22px 16px 28px;color:var(--ink-2);font-size:12.5px;border-top:4px solid var(--yellow);margin-top:34px;line-height:1.6}
-footer a{color:var(--blue)}
-.print-head{display:none}
-
-@media (max-width:720px){
-  .dl{grid-template-columns:1fr;gap:14px;padding:58px 16px 16px}
-  .dl .box{max-width:250px;margin:0 auto;width:100%}
-  .legend{justify-content:center}
-  .dl h2{font-size:28px}
-  .grid{grid-template-columns:repeat(auto-fill,minmax(104px,1fr));gap:9px}
-  .hz{min-height:132px;padding:9px 5px}
-  .hz .z{font-size:40px}
-  .rad-big{min-width:84px;height:84px;font-size:52px}
-}
-@media print{
-  body{background:#fff}
-  .top,.inputbar,.picker,.tools,footer,dialog,.vchips,.more,.no-print{display:none!important}
-  .print-head{display:block;font-size:12px;color:#555;margin-bottom:6px}
-  .card{box-shadow:none;border-width:2px}
-  .radinfo{padding:10px}
-  .rad-big{box-shadow:none;height:70px;min-width:70px;font-size:46px}
-  .grid{grid-template-columns:repeat(6,1fr);gap:6px}
-  .hz{box-shadow:none;border-width:1.5px;min-height:0;padding:6px 4px;break-inside:avoid}
-  .hz .z{font-size:34px}
-  .hz .a{-webkit-line-clamp:3}
-  .sec{margin:14px 0 8px;font-size:18px;break-after:avoid}
-}
-@media (prefers-reduced-motion:reduce){.btn,.rt,.hz{transition:none}}
+body{margin:0;min-height:100vh;display:grid;place-items:center;background:#1d4ed8;color:#14213d;font:18px/1.5 "Plus Jakarta Sans",system-ui,"Segoe UI",Roboto,sans-serif;padding:20px;box-sizing:border-box}
+main{background:#fffaf0;border:4px solid #14213d;border-radius:20px;padding:26px;max-width:460px;box-shadow:8px 8px 0 #ffc928}
+h1{margin:0 0 8px;font-size:26px;line-height:1.2}p{margin:0 0 14px}
+a{display:block;background:#e63946;color:#fff;text-align:center;text-decoration:none;font-weight:700;padding:12px;border-radius:12px;border:3px solid #14213d;overflow-wrap:anywhere}
 </style>
 </head>
 <body>
-<header class="top">
-  <div class="in">
-    <a class="back" href="../"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg>Ruang Aplikasi</a>
-    <div class="title">
-      <div class="logo">部</div>
-      <div>
-        <h1>Cari Hanzi per Radikal<span>部首</span></h1>
-        <p>Pilih atau ketik radikal → muncul semua hanzi yang memakainya, lengkap dengan pinyin dan arti.</p>
-      </div>
-    </div>
-    <span class="ver" id="ver">v1.0.0</span>
-  </div>
-</header>
-
-<main class="wrap">
-  <section class="card inputbar">
-    <form id="form" autocomplete="off">
-      <input id="q" type="search" placeholder="Ketik radikal (氵, 木, 口…), pinyin (shui) atau artinya (air)" aria-label="Radikal yang dicari" enterkeyhint="search">
-      <button class="btn red" type="submit"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg>Cari</button>
-      <button class="btn yellow" type="button" id="btnPicker"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg>Daftar radikal</button>
-    </form>
-    <div class="hints" id="pop"><b>Populer:</b></div>
-    <p class="msg" id="msg" hidden></p>
-    <div class="sugg" id="sugg" hidden></div>
-  </section>
-
-  <section class="card picker" id="picker">
-    <div class="picker-head">
-      <h2>Pilih radikal</h2>
-      <span class="note">Angka biru = jumlah hanzi umum yang memakai radikal itu. Diurutkan menurut jumlah goresan.</span>
-    </div>
-    <div id="pickerBody"></div>
-  </section>
-
-  <section id="result" hidden>
-    <div class="print-head" id="printHead"></div>
-    <div class="card radinfo" id="radinfo"></div>
-    <div class="tools">
-      <label>Urutkan
-        <select id="sort">
-          <option value="f">Paling sering dipakai</option>
-          <option value="s">Jumlah goresan</option>
-          <option value="p">Pinyin A–Z</option>
-        </select>
-      </label>
-      <label>Tingkat
-        <select id="hsk">
-          <option value="0">Semua</option>
-          <option value="1">HSK 1</option>
-          <option value="2">HSK 1–2</option>
-          <option value="3">HSK 1–3</option>
-          <option value="4">HSK 1–4</option>
-          <option value="5">HSK 1–5</option>
-          <option value="6">HSK 1–6</option>
-        </select>
-      </label>
-      <label class="tg" title="Sembunyikan pinyin untuk latihan menebak"><input type="checkbox" id="showP" checked>Pinyin</label>
-      <label class="tg" title="Sembunyikan arti untuk latihan menebak"><input type="checkbox" id="showA" checked>Arti</label>
-      <label class="tg" title="Tambahkan ±3.150 hanzi yang jarang dipakai (artinya dalam bahasa Inggris)"><input type="checkbox" id="showR">Hanzi jarang</label>
-      <span class="sp"></span>
-      <button class="btn sm" type="button" id="btnPrint"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linejoin="round"><path d="M7 9V3h10v6"/><rect x="3" y="9" width="18" height="8" rx="2"/><path d="M7 14h10v7H7z"/></svg>Cetak daftar</button>
-    </div>
-    <div id="secs"></div>
-  </section>
+<main>
+<h1>Aplikasi ini pindah alamat</h1>
+<p>Halaman baru terbuka otomatis. Simpan alamat barunya, ya.</p>
+<a id="a" href="https://thbwebapp.github.io/thb/">thbwebapp.github.io/thb</a>
 </main>
-
-<dialog id="dlg" aria-label="Rincian hanzi">
-  <div class="dwrap">
-    <button class="xbtn" type="button" id="dClose" aria-label="Tutup">×</button>
-    <div class="dl">
-      <div>
-        <div class="box" id="dBox"></div>
-        <div class="legend" id="dLegend"></div>
-      </div>
-      <div>
-        <h2 id="dPy"></h2>
-        <p class="ar" id="dAr"></p>
-        <dl class="facts" id="dFacts"></dl>
-        <div class="acts">
-          <button class="btn blue sm" type="button" id="dSpeak"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9v6h4l5 4V5L8 9z"/><path d="M16.5 8.5a5 5 0 010 7M19 6a8.5 8.5 0 010 12"/></svg>Dengar</button>
-          <button class="btn yellow sm" type="button" id="dPlay"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M7 4.5v15l13-7.5z"/></svg>Goresan</button>
-          <a class="btn sm" id="dOrder" href="../urutan-goresan/" target="_blank" rel="noopener">Urutan goresan ↗</a>
-        </div>
-      </div>
-    </div>
-    <div class="dnav">
-      <button class="btn sm" type="button" id="dPrev">← Sebelumnya</button>
-      <span class="pos" id="dPos"></span>
-      <button class="btn sm" type="button" id="dNext">Berikutnya →</button>
-    </div>
-  </div>
-</dialog>
-
-<footer>
-  Cari Hanzi per Radikal <b id="verF">v1.0.0</b> · Ruang Aplikasi THB<br>
-  3.545 hanzi umum (semua hanzi 通用规范汉字表 tingkat 1 + HSK 1–6) dengan arti bahasa Indonesia, plus ±3.150 hanzi jarang (arti bahasa Inggris).<br>
-  Data: <a href="https://github.com/skishore/makemeahanzi" target="_blank" rel="noopener">Make Me a Hanzi</a> (LGPL / Arphic PL) ·
-  <a href="https://github.com/ruddfawcett/hanziDB.csv" target="_blank" rel="noopener">hanziDB</a> (MIT) ·
-  <a href="https://github.com/zh-lx/pinyin-pro" target="_blank" rel="noopener">pinyin-pro</a> (MIT). Tingkat HSK mengikuti HSK 1–6.
-</footer>
-
-<script src="data-umum.js"></script>
-<script src="app.js"></script>
+<script>
+/* Pengalih alamat lama v1.0.0: membawa progres yang tersimpan di peramban ke alamat baru (tanpa PIN, sandi, atau sesi login). */
+(function () {
+  'use strict';
+  var BARU = 'https://thbwebapp.github.io';
+  var KUNCI = ['thb-aan-v1', 'gl1', 'tebakvocab.v1', 'rantai-makanan-v1', 'rantai-makanan-sinema', 'spasial.soal.v1',
+    'video-cerita-draft-v1', 'cr-set', 'ugh-set', 'ugh-recent', 'lgh-set', 'lgh-recent', 'lgh-draft',
+    'sk-draf-v1', 'sk-paket-saya', 'sk-suara', 'lb:progres:coba', 'bs.v1'];
+  var ke = location.pathname + location.search + location.hash, alamat = BARU + ke;
+  document.getElementById('a').href = alamat;
+  try {
+    var data = {}, ada = false;
+    KUNCI.forEach(function (k) { var v = localStorage.getItem(k); if (v !== null) { data[k] = v; ada = true; } });
+    if (ada) {
+      var isi = encodeURIComponent(JSON.stringify({ ke: ke, data: data }));
+      if (isi.length < 1000000) alamat = BARU + '/thb/pindah.html#' + isi;
+    }
+  } catch (e) {}
+  location.replace(alamat);
+})();
+</script>
 </body>
 </html>

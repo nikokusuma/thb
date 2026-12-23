@@ -3,190 +3,41 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>THB · Ruang Aplikasi Belajar</title>
-<meta name="portal-version" content="1.0.4">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;800&family=Plus+Jakarta+Sans:wght@400;600;700&display=swap" rel="stylesheet">
+<meta name="referrer" content="origin">
+<title>Alamat baru · Ruang Aplikasi THB</title>
 <style>
-:root{
-  --red:#e63946; --red-d:#b8212e; --blue:#1d4ed8; --blue-d:#13307f; --yellow:#ffc928; --yellow-d:#e0a800;
-  --ink:#14213d; --ink-2:#4a5578; --paper:#fffaf0; --card:#ffffff;
-  --font:"Plus Jakarta Sans",system-ui,"Segoe UI",Roboto,Arial,sans-serif;
-  --display:"Baloo 2",var(--font);
-}
-*{box-sizing:border-box}
-body{margin:0;font-family:var(--font);color:var(--ink);background:var(--paper);min-height:100vh}
-header{position:relative;overflow:hidden;background:var(--blue);color:#fff;padding:34px 20px 70px}
-header::before{content:"";position:absolute;width:340px;height:340px;border-radius:50%;background:var(--red);right:-90px;top:-150px}
-header::after{content:"";position:absolute;width:180px;height:180px;background:var(--yellow);left:-50px;bottom:-110px;transform:rotate(30deg);border-radius:28px}
-.wrap{max-width:1100px;margin:0 auto;position:relative;z-index:1}
-.brand{display:flex;align-items:center;gap:14px}
-.logo{width:56px;height:56px;border-radius:16px;background:var(--yellow);display:grid;place-items:center;box-shadow:4px 4px 0 var(--red)}
-h1{font-family:var(--display);font-size:clamp(28px,5vw,44px);line-height:1;margin:0}
-h1 span{color:var(--yellow)}
-.sub{margin:12px 0 0;max-width:560px;color:#dbe4ff;font-size:16px}
-.tools{max-width:1100px;margin:-30px auto 0;padding:0 20px;position:relative;z-index:2;display:flex;gap:10px;flex-wrap:wrap}
-.search{flex:1 1 260px;display:flex;align-items:center;gap:8px;background:#fff;border:3px solid var(--ink);border-radius:16px;padding:0 14px;box-shadow:5px 5px 0 var(--yellow)}
-.search input{border:0;outline:0;font:inherit;font-size:16px;padding:13px 0;width:100%;background:transparent;color:var(--ink)}
-.chips{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
-.chip{font:inherit;font-weight:700;font-size:14px;border:3px solid var(--ink);background:#fff;color:var(--ink);border-radius:999px;padding:9px 14px;cursor:pointer}
-.chip[aria-pressed="true"]{background:var(--red);color:#fff}
-main{max-width:1100px;margin:0 auto;padding:30px 20px 50px}
-.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:20px}
-.app{display:flex;flex-direction:column;gap:12px;text-decoration:none;color:inherit;background:var(--card);border:3px solid var(--ink);border-radius:20px;padding:18px;box-shadow:6px 6px 0 var(--c,var(--blue));transition:transform .15s,box-shadow .15s}
-.app:hover,.app:focus-visible{transform:translate(-3px,-3px);box-shadow:9px 9px 0 var(--c,var(--blue));outline:none}
-.app:active{transform:translate(2px,2px);box-shadow:3px 3px 0 var(--c,var(--blue))}
-.ic{width:64px;height:64px;border-radius:18px;display:grid;place-items:center;background:var(--c,var(--blue));color:#fff;border:3px solid var(--ink)}
-.ic svg{width:36px;height:36px}
-.ic b{font-family:var(--display);font-size:30px}
-.app h2{font-family:var(--display);font-size:22px;line-height:1.1;margin:0}
-.app p{margin:0;color:var(--ink-2);font-size:14px;line-height:1.45;flex:1}
-.tag{align-self:flex-start;font-size:12px;font-weight:700;padding:4px 10px;border-radius:999px;background:var(--paper);border:2px solid var(--ink)}
-.new{position:relative}
-.new::after{content:"BARU";position:absolute;top:12px;right:12px;background:var(--yellow);border:2px solid var(--ink);font-size:11px;font-weight:800;padding:2px 8px;border-radius:999px}
-.empty,.note{text-align:center;color:var(--ink-2);padding:30px}
-footer{text-align:center;padding:20px;color:var(--ink-2);font-size:13px;border-top:4px solid var(--yellow)}
-footer i{display:inline-block;width:12px;height:12px;border-radius:3px;margin:0 2px;vertical-align:middle}
-@media (prefers-reduced-motion:reduce){.app{transition:none}}
+body{margin:0;min-height:100vh;display:grid;place-items:center;background:#1d4ed8;color:#14213d;font:18px/1.5 "Plus Jakarta Sans",system-ui,"Segoe UI",Roboto,sans-serif;padding:20px;box-sizing:border-box}
+main{background:#fffaf0;border:4px solid #14213d;border-radius:20px;padding:26px;max-width:460px;box-shadow:8px 8px 0 #ffc928}
+h1{margin:0 0 8px;font-size:26px;line-height:1.2}p{margin:0 0 14px}
+a{display:block;background:#e63946;color:#fff;text-align:center;text-decoration:none;font-weight:700;padding:12px;border-radius:12px;border:3px solid #14213d;overflow-wrap:anywhere}
 </style>
 </head>
 <body>
-<header>
-  <div class="wrap">
-    <div class="brand">
-      <div class="logo" aria-hidden="true"><svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="#14213d" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10l9-6 9 6-9 6z"/><path d="M7 12.5V17c3 2 7 2 10 0v-4.5"/></svg></div>
-      <h1>Ruang Aplikasi <span>THB</span></h1>
-    </div>
-    <p class="sub">Semua aplikasi belajar dan alat guru dalam satu tempat. Pilih menu untuk membuka aplikasinya.</p>
-  </div>
-</header>
-
-<div class="tools">
-  <label class="search"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#14213d" stroke-width="2.5" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg>
-    <input id="q" type="search" placeholder="Cari aplikasi…" aria-label="Cari aplikasi"></label>
-  <div class="chips" id="chips"></div>
-</div>
-
 <main>
-  <div class="grid" id="grid"></div>
-  <p class="empty" id="empty" hidden>Tidak ada aplikasi yang cocok.</p>
+<h1>Aplikasi ini pindah alamat</h1>
+<p>Halaman baru terbuka otomatis. Simpan alamat barunya, ya.</p>
+<a id="a" href="https://thbwebapp.github.io/thb/">thbwebapp.github.io/thb</a>
 </main>
-<footer><i style="background:var(--red)"></i><i style="background:var(--blue)"></i><i style="background:var(--yellow)"></i>
-  &nbsp;Menu bertambah otomatis setiap ada folder aplikasi baru · Portal v1.0.4</footer>
-
 <script>
-/* ===== Pengaturan =====
-   Menu dibaca otomatis dari isi repo GitHub: setiap folder yang berisi index.html menjadi satu menu.
-   Folder baru langsung muncul (dengan ikon huruf otomatis). Untuk mengatur nama/ikon/warna sendiri,
-   tambahkan berkas app.json di folder aplikasi, contoh:
-   {"nama":"Nama Aplikasi","ikon":"🎨","warna":"merah","kategori":"Game","deskripsi":"..."}  */
-const OWNER = 'nikokusuma', REPO = 'thb', BRANCH = 'main';
-const HIDE = ['nusablok-apk'];  // folder yang tidak dijadikan menu
-
-const C = {merah:'#e63946', biru:'#1d4ed8', kuning:'#e0a800'};
-const I = { // ikon garis sederhana (24x24)
-  soal:'<path d="M6 3h9l4 4v14H6z"/><path d="M14 3v5h5"/><path d="M9 13l2 2 4-4"/><path d="M9 18h6"/>',
-  rapor:'<path d="M4 5c3-1 5-1 8 1v14c-3-2-5-2-8-1z"/><path d="M20 5c-3-1-5-1-8 1v14c3-2 5-2 8-1z"/>',
-  kubus:'<path d="M12 3l8 4.5v9L12 21l-8-4.5v-9z"/><path d="M4 7.5l8 4.5 8-4.5M12 12v9"/>',
-  model:'<circle cx="12" cy="5" r="2.5"/><path d="M12 8v7M7 11h10M9 21l3-6 3 6"/>',
-  baju:'<path d="M8 3l-5 3 2 5 3-1v11h8V10l3 1 2-5-5-3c-1 2-2 3-4 3S9 5 8 3z"/>',
-  blok:'<rect x="3" y="3" width="8" height="8"/><rect x="13" y="3" width="8" height="8"/><rect x="3" y="13" width="8" height="8"/><rect x="13" y="13" width="8" height="8"/>',
-  kode:'<path d="M8 7l-5 5 5 5M16 7l5 5-5 5M14 4l-4 16"/>',
-  daun:'<path d="M5 19C5 9 11 4 20 4c0 9-5 15-15 15z"/><path d="M5 19l8-8"/>',
-  palet:'<path d="M12 3a9 9 0 100 18c1.5 0 2-1 2-2s-1-2 0-3 2-1 4-1 3-1 3-3c0-5-4-9-9-9z"/><circle cx="7.5" cy="11" r="1.2"/><circle cx="10" cy="7" r="1.2"/><circle cx="15" cy="7" r="1.2"/>',
-  film:'<rect x="3" y="5" width="18" height="14" rx="2"/><path d="M10 9l5 3-5 3z"/>',
-  kamera:'<path d="M3 7h4l2-3h6l2 3h4v12H3z"/><circle cx="12" cy="13" r="4"/>',
-  buku:'<path d="M4 4h12a3 3 0 013 3v13H7a3 3 0 01-3-3z"/><path d="M8 9h7M8 13h5"/>',
-  app:'<rect x="4" y="4" width="16" height="16" rx="4"/><path d="M9 12h6M12 9v6"/>',
-  puzzle:'<path d="M4 8h4a2 2 0 114 0h4v4a2 2 0 110 4v4H4v-4a2 2 0 100-4z"/>',
-  lumba:'<path d="M2.5 16C4 10.5 8.5 7.3 14 7.6c2.6.2 4.4 1.3 5.4 2.6l2.3.9-2.5.8"/><path d="M19.2 11.9c-1.7.3-3.6.2-5.6.4-4.3.5-7.3 2.2-9.4 5"/><path d="M10.6 8.1l1.3-3.6 2.6 3.3"/><path d="M3.8 17.2l-2.3 2.6M3.8 17.2l3.2 1.6"/><path d="M11 12.8l-1.4 2.7"/><circle cx="16.4" cy="9.6" r=".7" fill="currentColor"/>',
-  piala:'<path d="M8 4h8v5a4 4 0 01-8 0z"/><path d="M8 6H5a3 3 0 003 4M16 6h3a3 3 0 01-3 4"/><path d="M12 13v4M8 20h8M9 17h6"/>'
-};
-const META = {
-  'bank-soal':{nama:'Bank Soal SD',ikon:'soal',warna:'biru',kategori:'Alat Guru',deskripsi:'Susun dan cetak soal ujian kelas 1–6.'},
-  'sampul':{nama:'Cetak Rapor SD',ikon:'rapor',warna:'merah',kategori:'Alat Guru',deskripsi:'Sampul, identitas sekolah dan siswa, siap cetak.'},
-  'spasial':{nama:'Spasial',ikon:'kubus',warna:'kuning',kategori:'Pelajaran',deskripsi:'Tumpukan kubus 3D: gambar tampak depan, samping, atas.'},
-  'belajar-3d':{nama:'Belajar 3D',ikon:'kubus',warna:'biru',kategori:'Pelajaran',deskripsi:'Bangun ruang, rangka, pernapasan, peta dunia dalam 3D.'},
-  '3Dmodel':{nama:'Koleksi Model 3D',ikon:'model',warna:'merah',kategori:'Alat Guru',deskripsi:'Pratinjau model 3D lengkap dengan animasi.'},
-  '3D-fashion':{nama:'3D Fashion',ikon:'baju',warna:'merah',kategori:'Game',deskripsi:'Rancang busana, belanja kain, ikut peragaan.'},
-  'nusablok':{nama:'NusaBlok',ikon:'blok',warna:'kuning',kategori:'Game',deskripsi:'Petualangan dunia blok sambil belajar.'},
-  'penjaga-kode':{nama:'Penjaga Kode',ikon:'kode',warna:'biru',kategori:'Game',deskripsi:'Belajar koding lewat petualangan Nusantara.'},
-  'kelas-juara':{nama:'Kelas Juara',ikon:'lumba',warna:'biru',kategori:'Pelajaran',deskripsi:'Misi harian, materi & latihan per kelas, PR dari guru, koin dan toko avatar (Komo, Lumi si lumba-lumba, 30 monster lucu).'},
-  'lab-blok':{nama:'Lab Blok',ikon:'puzzle',warna:'biru',kategori:'Pelajaran',deskripsi:'Pemrograman visual blok ala Scratch: Dasar–Akhir, Detektif Bug, misi uji, progres per akun.'},
-  'rantai-makanan':{nama:'Rantai Makanan',ikon:'daun',warna:'kuning',kategori:'Pelajaran',deskripsi:'Rantai dan jaring-jaring makanan di 5 ekosistem.'},
-  'unsur-rupa':{nama:'Unsur Rupa',ikon:'palet',warna:'merah',kategori:'Pelajaran',deskripsi:'Titik, garis, bidang, gelap terang pada benda.'},
-  'urutan-goresan':{nama:'Urutan Goresan Hanzi',ikon:'笔',warna:'merah',kategori:'Pelajaran',deskripsi:'Ketik hanzi, lihat goresannya muncul satu per satu sesuai urutan.'},
-  'grammar-lab':{nama:'Grammar Lab',ikon:'buku',warna:'biru',kategori:'Pelajaran',deskripsi:'Grammar bahasa Inggris SD–SMA: penjelasan dan 310 latihan soal.'},
-  'video-cerita':{nama:'Video Cerita',ikon:'film',warna:'biru',kategori:'Video',deskripsi:'Ubah cerita jadi video animasi 2D.'},
-  'video-faceless':{nama:'Video Faceless',ikon:'kamera',warna:'kuning',kategori:'Video',deskripsi:'Ketik topik, video langsung jadi.'}
-};
-const ORDER = Object.keys(META);
-const CACHE = 'thb-portal-apps-v1';
-
-function pretty(s){return s.replace(/[-_]+/g,' ').replace(/\b\w/g,m=>m.toUpperCase())}
-function esc(s){return String(s).replace(/[&<>"]/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[m]))}
-function colorOf(w,i){return C[w]||w||[C.merah,C.biru,C.kuning][i%3]}
-
-async function listFolders(){
-  const r = await fetch(`https://api.github.com/repos/${OWNER}/${REPO}/git/trees/${BRANCH}?recursive=1`);
-  if(!r.ok) throw new Error('github '+r.status);
-  const t = (await r.json()).tree || [];
-  const dirs = t.filter(x=>x.type==='blob' && /^[^/]+\/index\.html$/.test(x.path)).map(x=>x.path.split('/')[0]);
-  const withJson = new Set(t.filter(x=>/^[^/]+\/app\.json$/.test(x.path)).map(x=>x.path.split('/')[0]));
-  return dirs.filter(d=>!d.startsWith('.') && !HIDE.includes(d)).map(d=>({dir:d,json:withJson.has(d)}));
-}
-async function readJson(d){try{const r=await fetch(`${d}/app.json`,{cache:'no-cache'});return r.ok?await r.json():{}}catch(e){return {}}}
-async function readTitle(d){try{const r=await fetch(`${d}/index.html`);const m=(await r.text()).match(/<title>([^<]*)/i);return m?m[1].split(/[·|–—-]/)[0].trim():''}catch(e){return ''}}
-
-async function load(){
-  let folders;
-  try{ folders = await listFolders(); }
-  catch(e){
-    try{ folders = JSON.parse(localStorage.getItem(CACHE)); }catch(_){}
-    if(!folders) folders = ORDER.map(d=>({dir:d}));
-  }
-  const known = JSON.parse(localStorageGet('thb-portal-known')||'null');
-  const apps = await Promise.all(folders.map(async f=>{
-    let m = Object.assign({}, META[f.dir]||{});
-    if(f.json) Object.assign(m, await readJson(f.dir));
-    if(!m.nama){ m.nama = (await readTitle(f.dir)) || pretty(f.dir); }
-    m.dir=f.dir; m.isNew = known && !known.includes(f.dir);
-    return m;
-  }));
-  apps.sort((a,b)=>{const ia=ORDER.indexOf(a.dir),ib=ORDER.indexOf(b.dir);return (ia<0?999:ia)-(ib<0?999:ib)||a.nama.localeCompare(b.nama)});
-  try{localStorage.setItem(CACHE,JSON.stringify(folders));localStorage.setItem('thb-portal-known',JSON.stringify(folders.map(f=>f.dir)))}catch(e){}
-  return apps;
-}
-function localStorageGet(k){try{return localStorage.getItem(k)}catch(e){return null}}
-
-function icon(a){
-  if(a.ikon && I[a.ikon]) return `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${I[a.ikon]}</svg>`;
-  if(a.ikon) return `<b>${esc(a.ikon)}</b>`;
-  return `<b>${esc(a.nama.charAt(0).toUpperCase())}</b>`;
-}
-let APPS=[], cat='Semua';
-function render(){
-  const q = document.getElementById('q').value.trim().toLowerCase();
-  const list = APPS.filter(a=>(cat==='Semua'||(a.kategori||'Lainnya')===cat) && (a.nama+' '+(a.deskripsi||'')+' '+a.dir).toLowerCase().includes(q));
-  document.getElementById('grid').innerHTML = list.map((a,i)=>`
-    <a class="app${a.isNew?' new':''}" href="${encodeURI(a.dir)}/" style="--c:${colorOf(a.warna,i)}">
-      <div class="ic">${icon(a)}</div>
-      <h2>${esc(a.nama)}</h2>
-      <p>${esc(a.deskripsi||'Buka aplikasi '+a.nama+'.')}</p>
-      <span class="tag">${esc(a.kategori||'Lainnya')}</span>
-    </a>`).join('');
-  document.getElementById('empty').hidden = list.length>0;
-}
-function chips(){
-  const cats = ['Semua',...new Set(APPS.map(a=>a.kategori||'Lainnya'))];
-  const el = document.getElementById('chips');
-  el.innerHTML = cats.map(c=>`<button class="chip" aria-pressed="${c===cat}">${esc(c)}</button>`).join('');
-  el.querySelectorAll('.chip').forEach(b=>b.onclick=()=>{cat=b.textContent;chips();render()});
-}
-document.getElementById('q').addEventListener('input',render);
-document.getElementById('grid').innerHTML='<p class="note">Memuat menu…</p>';
-load().then(a=>{APPS=a;chips();render()});
+/* Pengalih alamat lama v1.0.0: membawa progres yang tersimpan di peramban ke alamat baru (tanpa PIN, sandi, atau sesi login). */
+(function () {
+  'use strict';
+  var BARU = 'https://thbwebapp.github.io';
+  var KUNCI = ['thb-aan-v1', 'gl1', 'tebakvocab.v1', 'rantai-makanan-v1', 'rantai-makanan-sinema', 'spasial.soal.v1',
+    'video-cerita-draft-v1', 'cr-set', 'ugh-set', 'ugh-recent', 'lgh-set', 'lgh-recent', 'lgh-draft',
+    'sk-draf-v1', 'sk-paket-saya', 'sk-suara', 'lb:progres:coba', 'bs.v1'];
+  var ke = location.pathname + location.search + location.hash, alamat = BARU + ke;
+  document.getElementById('a').href = alamat;
+  try {
+    var data = {}, ada = false;
+    KUNCI.forEach(function (k) { var v = localStorage.getItem(k); if (v !== null) { data[k] = v; ada = true; } });
+    if (ada) {
+      var isi = encodeURIComponent(JSON.stringify({ ke: ke, data: data }));
+      if (isi.length < 1000000) alamat = BARU + '/thb/pindah.html#' + isi;
+    }
+  } catch (e) {}
+  location.replace(alamat);
+})();
 </script>
 </body>
 </html>
